@@ -148,6 +148,56 @@ function viewAiPlaceholder() {
 
 function notFound() { app.innerHTML = `<h1>페이지를 찾을 수 없습니다</h1><p><a href="#/">처음으로</a></p>`; }
 
+// 의원 화면: 레포의 인적사항 자료(gzip)를 쓴다
+let MEMBERS = null;
+async function members() {
+  if (!MEMBERS) {
+    const d = await loadStatic('nwvrqwxyaytdsfvhu');
+    MEMBERS = d ? d.rows : [];
+  }
+  return MEMBERS;
+}
+
+async function viewMembers() {
+  const rows = await members();
+  const parties = [...new Set(rows.map(r => r.POLY_NM).filter(Boolean))].sort();
+  app.innerHTML = `
+    <h1>국회의원</h1>
+    <p class="muted">인적사항 ${rows.length}명 (기준: 저장된 자료 · 갱신일은 상세 화면 하단)</p>
+    <input type="search" id="mq" placeholder="이름, 정당, 위원회">
+    <p><select id="mp" style="width:100%;padding:10px;font-size:15px;border:1px solid var(--line);border-radius:10px">
+      <option value="">전체 정당</option>${parties.map(p => `<option>${esc(p)}</option>`).join('')}
+    </select></p>
+    <div id="mlist"></div>`;
+  const draw = () => {
+    const q = document.getElementById('mq').value.trim();
+    const party = document.getElementById('mp').value;
+    const hits = rows.filter(r =>
+      (!party || r.POLY_NM === party) &&
+      (!q || [r.HG_NM, r.POLY_NM, r.CMIT_NM].join(' ').includes(q))).slice(0, 60);
+    document.getElementById('mlist').innerHTML = hits.map(r => `
+      <a class="card" href="#/member/${esc(r.MONA_CD)}">${esc(r.HG_NM)} <span class="muted">${esc(r.POLY_NM || '')}</span>
+      <small>${esc(r.CMIT_NM || '')} · ${esc(r.REELE_GBN_NM || '')}</small></a>`).join('') || '<p class="muted">일치하는 의원이 없습니다.</p>';
+  };
+  document.getElementById('mq').addEventListener('input', draw);
+  document.getElementById('mp').addEventListener('change', draw);
+  draw();
+}
+
+async function viewMember(mona) {
+  const rows = await members();
+  const m = rows.find(r => r.MONA_CD === mona);
+  if (!m) return notFound();
+  const fields = [['정당', m.POLY_NM], ['지역구', m.ORIG_NM], ['선수', m.REELE_GBN_NM], ['당선 대수', m.UNITS],
+    ['소속 위원회', m.CMIT_NM], ['위원회 이력', m.CMITS], ['성별', m.SEX_GBN_NM], ['생년월일', m.BTH_DATE],
+    ['직업', m.JOB_RES_NM], ['선거구 구분', m.ELECT_GBN_NM], ['한자명', m.HJ_NM], ['영문명', m.ENG_NM]];
+  app.innerHTML = `
+    <h1>${esc(m.HG_NM)}</h1>
+    <p class="muted">${esc(m.POLY_NM || '')} · ${esc(m.ORIG_NM || '')}</p>
+    <table>${fields.filter(f => f[1]).map(f => `<tr><th>${f[0]}</th><td>${esc(f[1])}</td></tr>`).join('')}</table>
+    <p class="muted">출처: 열린국회정보 「국회의원 인적사항」 (코드 nwvrqwxyaytdsfvhu)</p>`;
+}
+
 function route() {
   const h = location.hash.replace(/^#\/?/, '');
   const [a, b] = h.split('/');
@@ -158,6 +208,8 @@ function route() {
   if (a === 'search') return viewSearch();
   if (a === 'all') return viewAll();
   if (a === 'ai') return viewAiPlaceholder();
+  if (a === 'members') return viewMembers();
+  if (a === 'member') return viewMember(decodeURIComponent(b));
   return notFound();
 }
 
