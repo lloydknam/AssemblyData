@@ -53,7 +53,10 @@ def resolve(extra, key, age):
             scode, field = v[1:].split(".", 1)
             body = get_page(scode, key, age, 1)
             rows, _ = rows_and_total(body, scode)
-            out[k] = str(rows[0][field]) if rows else ""
+            if not rows or field not in rows[0]:
+                keys = list(rows[0].keys())[:30] if rows else []
+                raise RuntimeError(f"시드 {scode}.{field} 없음, 행 필드: {keys}")
+            out[k] = str(rows[0][field])
         else:
             out[k] = v
     return out

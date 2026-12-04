@@ -108,7 +108,8 @@
   "CURR_COMMITTEE": "법제사법위원회"
  },
  "ALLBILL": {
-  "ERACO": "제22대"
+  "ERACO": "제22대",
+  "AGE": "22"
  },
  "BILLCNTMAIN": {
   "ERACO": "제22대"
@@ -165,10 +166,12 @@
   "ERACO": "제22대"
  },
  "npeslxqbanwkimebr": {
-  "TAKING_DATE": "2026-12-04"
+  "TAKING_DATE": "2026-12-04",
+  "AGE": "22"
  },
  "nojepdqqaweusdfbi": {
-  "BILL_ID": "@TVBPMBILL11.BILL_ID"
+  "BILL_ID": "@TVBPMBILL11.BILL_ID",
+  "AGE": "22"
  },
  "BILLINFOPPSR": {
   "BILL_ID": "@TVBPMBILL11.BILL_ID"
@@ -214,5 +217,8 @@
  },
  "NAMEMBERLEGIPTT": {
   "NAAS_CD": "@nwvrqwxyaytdsfvhu.MONA_CD"
+ },
+ "NAMEMBEREVENT": {
+  "AGE": "22"
  }
 }
