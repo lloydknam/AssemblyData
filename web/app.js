@@ -324,7 +324,22 @@ async function viewMember(mona) {
     <h1>${esc(m.HG_NM)}</h1>
     <p class="muted">${esc(m.POLY_NM || '')} · ${esc(m.ORIG_NM || '')}</p>
     <table>${fields.filter(f => f[1]).map(f => `<tr><th>${f[0]}</th><td>${esc(f[1])}</td></tr>`).join('')}</table>
-    <p class="muted">출처: 열린국회정보 「국회의원 인적사항」 (코드 nwvrqwxyaytdsfvhu)</p>`;
+    <section class="sec"><div class="row"><h2>발의 법률안</h2><span class="muted" id="bcount">불러오는 중…</span></div>
+      <div id="bills"></div></section>
+    <p class="muted">출처: 열린국회정보 「국회의원 인적사항」·「국회의원 발의법률안」</p>`;
+  try {
+    const r = await fetch(`${WORKER_URL}/raw/nzmimeepazxkubdpn?AGE=22&pIndex=1&pSize=100&PROPOSER=${encodeURIComponent(m.HG_NM)}`);
+    const body = await r.json();
+    const rowsB = (body.nzmimeepazxkubdpn?.[1]?.row || []).filter(b => Object.values(b).some(v => String(v).includes(m.HG_NM)));
+    document.getElementById('bcount').textContent = `최근 100건 중 ${rowsB.length}건`;
+    document.getElementById('bills').innerHTML = rowsB.length ? rowsB.slice(0, 30).map(b => `
+      <div class="card"><strong>${esc(b.BILL_NAME || b.BILL_NM || '')}</strong>
+        <small>${esc(b.PROPOSE_DT || b.PROPOSE_DATE || '')}</small></div>`).join('')
+      : '<p class="muted">표시할 발의 법률안이 없습니다.</p>';
+  } catch (e) {
+    document.getElementById('bcount').textContent = '';
+    document.getElementById('bills').innerHTML = '<p class="muted">발의 자료를 불러오지 못했습니다.</p>';
+  }
 }
 
 function route() {
