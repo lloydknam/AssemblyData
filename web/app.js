@@ -59,17 +59,51 @@ async function viewApi(code) {
   const a = c.apis.find(x => x.code === code);
   if (!a) return notFound();
   const stat = await loadStatic(code).catch(() => null);
-  const live = stat ? null : await loadLive(code).catch(() => null);
   const example = `https://open.assembly.go.kr/portal/openapi/${a.code}?KEY=발급받은키&Type=json&pIndex=1&pSize=5`;
   app.innerHTML = `
     <h1>${esc(a.name)}</h1>
     <p class="muted">${esc(a.org)} · 메뉴: <a href="#/menu/${c.menus.findIndex(m => m.name === a.menu)}">${esc(a.menu)}</a></p>
-    ${stat ? `<p class="muted">저장된 자료 ${stat.count}건 · 갱신 ${esc(stat.fetched_at)}</p>${rowsTable(stat.rows.slice(0, 20))}`
-      : live ? `<p class="muted">실시간 조회(최근 5건)</p>${rowsTable(live[Object.keys(live)[0]]?.[1]?.row || [])}`
-      : `<div class="notice">${DATA_NOTE}</div>`}
+    ${stat ? `<h2>저장된 자료</h2><p class="muted">${stat.count}건 · 갱신 ${esc(stat.fetched_at)}</p>${rowsTable(stat.rows.slice(0, 20))}` : ''}
+    <h2>실시간 조회</h2>
+    ${WORKER_URL ? `
+      <p class="muted">필수 인자가 있는 API는 한 줄에 하나씩 <code>이름=값</code>으로 적고 조회하세요. 예: <code>DATE=2026-12-01</code></p>
+      <textarea id="params" rows="3" style="width:100%;font-size:14px" placeholder="AGE=22"></textarea>
+      <p><button class="ghost" id="go" type="button">조회</button> <span id="state" class="muted"></span></p>
+      <div id="live"></div>` : `<div class="notice">실시간 조회 주소가 아직 연결되지 않았습니다.</div>`}
     <h2>호출 주소 (키는 서버에서만 붙음)</h2>
     <pre>${esc(example)}</pre>
     <p class="muted">API 코드: <code>${esc(a.code)}</code></p>`;
+  if (!WORKER_URL) return;
+  const run = async () => {
+    const state = document.getElementById('state');
+    const live = document.getElementById('live');
+    const q = new URLSearchParams({ pSize: '20' });
+    for (const line of document.getElementById('params').value.split('\n')) {
+      const i = line.indexOf('=');
+      if (i > 0) q.set(line.slice(0, i).trim(), line.slice(i + 1).trim());
+    }
+    state.textContent = '조회 중…';
+    try {
+      const r = await fetch(`${WORKER_URL}/raw/${encodeURIComponent(code)}?${q}`);
+      const body = await r.json();
+      const block = body[code];
+      if (!block) {
+        const res = body.RESULT || body.error || {};
+        live.innerHTML = `<div class="notice">${esc(res.CODE || res.error || r.status)} ${esc(res.MESSAGE || '')}</div>`;
+      } else {
+        const head = block[0].head;
+        const total = head.find(h => 'list_total_count' in h)?.list_total_count ?? 0;
+        const rows = block[1]?.row || [];
+        state.textContent = `전체 ${total}건 중 ${rows.length}건`;
+        live.innerHTML = rowsTable(rows);
+      }
+    } catch (e) {
+      live.innerHTML = `<div class="notice">조회에 실패했습니다. 잠시 뒤 다시 시도해 주세요.</div>`;
+    }
+    state.textContent ||= '';
+  };
+  document.getElementById('go').addEventListener('click', run);
+  run();
 }
 
 function rowsTable(rows) {

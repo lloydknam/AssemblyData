@@ -58,13 +58,23 @@ export default {
     const age = url.searchParams.get("age") || "22";
     const pIndex = Math.max(1, Number(url.searchParams.get("pIndex") || 1));
     const pSize = Math.min(100, Math.max(1, Number(url.searchParams.get("pSize") || 100)));
-    const cacheKey = `raw:${code}:${age}:${pIndex}:${pSize}`;
+    // 그 밖의 요청인자(예: DATE, UNIT_CD)는 그대로 전달한다. 키 이름은 영문·숫자·_만 허용.
+    const extra = [];
+    for (const [k, v] of url.searchParams) {
+      if (["age", "pindex", "psize"].includes(k.toLowerCase())) continue;
+      if (!/^[A-Za-z_][A-Za-z0-9_]{0,40}$/.test(k) || v.length > 200) return json({ error: "bad_param" }, 400, cors);
+      if (["KEY", "TYPE"].includes(k.toUpperCase())) continue;
+      extra.push([k, v]);
+    }
+    extra.sort();
+    const cacheKey = `raw:${code}:${age}:${pIndex}:${pSize}:${extra.map(([k, v]) => k + "=" + v).join("&")}`;
 
     const hit = await env.CACHE.get(cacheKey);
     if (hit) return new Response(hit, { headers: { "Content-Type": "application/json; charset=utf-8", "X-Cache": "HIT", ...cors } });
 
     const q = new URLSearchParams({ KEY: env.ASSEMBLY_KEY, Type: "json", pIndex: String(pIndex), pSize: String(pSize) });
     q.set("AGE", age); // 의안 계열 API는 AGE가 필요하고, 나머지는 무시한다
+    for (const [k, v] of extra) q.set(k, v);
     const upstream = await fetch(`${BASE}${code}?${q}`, { headers: { "User-Agent": "Mozilla/5.0 assembly-terminal" } });
     const text = await upstream.text();
     if (!upstream.ok) return json({ error: "upstream", status: upstream.status }, 502, cors);
