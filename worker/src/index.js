@@ -46,6 +46,23 @@ export default {
     if (request.method !== "GET") return json({ error: "method" }, 405, cors);
     if (url.pathname === "/health") return json({ ok: true }, 200, cors);
 
+    // 법제처 법령 검색 (소관부처 매핑용). 키(LAW_OC)는 secret에만 둔다.
+    if (url.pathname === "/law") {
+      if (await rateLimited(env, request.headers.get("CF-Connecting-IP") || "anon")) {
+        return json({ error: "rate_limited" }, 429, cors);
+      }
+      const q = (url.searchParams.get("q") || "").trim().slice(0, 100);
+      if (!q || !env.LAW_OC) return json({ error: "bad_request" }, 400, cors);
+      const r = await fetch(`https://www.law.go.kr/DRF/lawSearch.do?OC=${encodeURIComponent(env.LAW_OC)}&target=law&type=XML&display=20&query=${encodeURIComponent(q)}`);
+      const xml = await r.text();
+      const laws = [...xml.matchAll(/<law id="\d+">([\s\S]*?)<\/law>/g)].map(mm => {
+        const g = tag => ((mm[1].match(new RegExp(`<${tag}>([\\s\\S]*?)<\\/${tag}>`)) || [])[1] || "").replace(/<[^>]+>/g, "").trim();
+        return { 법령명: g("법령명한글"), 소관부처: g("소관부처명"), 법령구분: g("법령구분명"), 시행일자: g("시행일자"), 공포일자: g("공포일자"), 상세링크: g("법령상세링크") };
+      });
+      const total = Number((xml.match(/<totalCnt>(\d+)<\/totalCnt>/) || [])[1] || 0);
+      return json({ total, laws }, 200, { ...cors, "Cache-Control": "max-age=3600" });
+    }
+
     const m = url.pathname.match(/^\/raw\/([A-Za-z0-9_]+)$/);
     if (!m) return json({ error: "not_found" }, 404, cors);
     const code = m[1];

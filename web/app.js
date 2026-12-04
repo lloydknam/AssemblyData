@@ -171,6 +171,17 @@ async function aiSources(q) {
       }
     } catch (e) { /* 실시간 자료가 없어도 AI 검색은 계속 */ }
   }
+  // 3) 법제처: 법령명 검색 결과 (소관부처 포함)
+  if (WORKER_URL && kws.length) {
+    try {
+      const r = await fetch(`${WORKER_URL}/law?q=${encodeURIComponent(kws[0])}`);
+      const j = await r.json();
+      for (const l of (j.laws || []).slice(0, 5)) {
+        sources.push({ kind: '사업', title: l.법령명, source: '법제처 국가법령정보 · 법령 검색',
+          facts: `소관부처 ${l.소관부처 || '-'}, 법령구분 ${l.법령구분 || '-'}, 공포일 ${l.공포일자 || '-'}, 시행일 ${l.시행일자 || '-'}` });
+      }
+    } catch (e) { /* 법령 검색 실패해도 계속 */ }
+  }
   return sources;
 }
 
