@@ -109,7 +109,8 @@
  },
  "ALLBILL": {
   "ERACO": "제22대",
-  "AGE": "22"
+  "AGE": "22",
+  "DAE_NUM": "22"
  },
  "BILLCNTMAIN": {
   "ERACO": "제22대"
@@ -167,7 +168,8 @@
  },
  "npeslxqbanwkimebr": {
   "TAKING_DATE": "2026-12-04",
-  "AGE": "22"
+  "AGE": "22",
+  "CT1": "본회의"
  },
  "nojepdqqaweusdfbi": {
   "BILL_ID": "@TVBPMBILL11.BILL_ID",
