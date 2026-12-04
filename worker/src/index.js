@@ -9,7 +9,7 @@ import ALLOW from "../allow.json";
 
 const BASE = "https://open.assembly.go.kr/portal/openapi/";
 const TTL = 60 * 60 * 6;
-const PER_MIN = 60;
+const PER_MIN = 120; // 원본 호출(캐시 미스)만 센다
 const ALLOWED = new Set(ALLOW);
 
 function corsHeaders(origin, env) {
@@ -29,11 +29,14 @@ function json(body, status, headers) {
   });
 }
 
-async function rateLimited(env, ip) {
+// 분당 호출 제한: KV 쓰기 한도(무료 1,000회/일)를 아끼려고 인스턴스 메모리에서 센다 (대략적인 제한)
+const HITS = new Map();
+function rateLimited(env, ip) {
   const minute = Math.floor(Date.now() / 60000);
-  const key = `rl:${ip}:${minute}`;
-  const n = Number((await env.CACHE.get(key)) || 0) + 1;
-  await env.CACHE.put(key, String(n), { expirationTtl: 120 });
+  const key = `${ip}:${minute}`;
+  const n = (HITS.get(key) || 0) + 1;
+  HITS.set(key, n);
+  if (HITS.size > 5000) for (const k of HITS.keys()) if (!k.endsWith(`:${minute}`)) HITS.delete(k);
   return n > PER_MIN;
 }
 
@@ -48,7 +51,7 @@ export default {
 
     // 법제처 법령 검색 (소관부처 매핑용). 키(LAW_OC)는 secret에만 둔다.
     if (url.pathname === "/law") {
-      if (await rateLimited(env, request.headers.get("CF-Connecting-IP") || "anon")) {
+      if (rateLimited(env, request.headers.get("CF-Connecting-IP") || "anon")) {
         return json({ error: "rate_limited" }, 429, cors);
       }
       const q = (url.searchParams.get("q") || "").trim().slice(0, 100);
@@ -68,10 +71,6 @@ export default {
     const code = m[1];
     if (!ALLOWED.has(code)) return json({ error: "not_allowed" }, 403, cors);
 
-    if (await rateLimited(env, request.headers.get("CF-Connecting-IP") || "anon")) {
-      return json({ error: "rate_limited" }, 429, cors);
-    }
-
     const age = url.searchParams.get("age") || "22";
     const pIndex = Math.max(1, Number(url.searchParams.get("pIndex") || 1));
     const pSize = Math.min(100, Math.max(1, Number(url.searchParams.get("pSize") || 100)));
@@ -86,8 +85,23 @@ export default {
     extra.sort();
     const cacheKey = `raw:${code}:${age}:${pIndex}:${pSize}:${extra.map(([k, v]) => k + "=" + v).join("&")}`;
 
-    const hit = await env.CACHE.get(cacheKey);
-    if (hit) return new Response(hit, { headers: { "Content-Type": "application/json; charset=utf-8", "X-Cache": "HIT", ...cors } });
+    const okHeaders = { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=600", ...cors };
+    // 1) 엣지 캐시 (KV 읽기·쓰기를 아낀다)
+    const edge = caches.default;
+    const edgeKey = new Request(`https://cache.assembly-terminal/${encodeURIComponent(cacheKey)}`);
+    const eh = await edge.match(edgeKey);
+    if (eh) return new Response(await eh.text(), { headers: { ...okHeaders, "X-Cache": "EDGE" } });
+    // 2) KV 캐시
+    let hit = null;
+    try { hit = await env.CACHE.get(cacheKey); } catch (e) { /* KV 한도 초과 등: 그냥 원본을 묻는다 */ }
+    if (hit) {
+      await edge.put(edgeKey, new Response(hit, { headers: { "Cache-Control": `max-age=${TTL}` } }));
+      return new Response(hit, { headers: { ...okHeaders, "X-Cache": "HIT" } });
+    }
+    // 3) 원본 호출만 횟수를 센다
+    if (rateLimited(env, request.headers.get("CF-Connecting-IP") || "anon")) {
+      return json({ error: "rate_limited" }, 429, cors);
+    }
 
     const q = new URLSearchParams({ KEY: env.ASSEMBLY_KEY, Type: "json", pIndex: String(pIndex), pSize: String(pSize) });
     q.set("AGE", age); // 의안 계열 API는 AGE가 필요하고, 나머지는 무시한다
@@ -100,7 +114,8 @@ export default {
     if (!text.includes('"INFO-000"') && !text.includes('"INFO-200"')) {
       return new Response(text, { status: 502, headers: { "Content-Type": "application/json; charset=utf-8", ...cors } });
     }
-    await env.CACHE.put(cacheKey, text, { expirationTtl: TTL });
-    return new Response(text, { headers: { "Content-Type": "application/json; charset=utf-8", "X-Cache": "MISS", ...cors } });
+    await edge.put(edgeKey, new Response(text, { headers: { "Cache-Control": `max-age=${TTL}` } }));
+    try { await env.CACHE.put(cacheKey, text, { expirationTtl: TTL }); } catch (e) { /* KV 쓰기 한도 초과: 엣지 캐시만 쓴다 */ }
+    return new Response(text, { headers: { ...okHeaders, "X-Cache": "MISS" } });
   },
 };
