@@ -1,9 +1,9 @@
-# probe 2026-12-04T16:21:28Z
+# probe 2026-12-04T16:36:53Z
 OK ncnpwqimabagvdmky: 11/11건, 1페이지
 OK nxycgjkkayfqaynjz: 209/209건, 1페이지
 OK njnuvjckavvwaohhj: 27/27건, 1페이지
 OK ntmgtbxwaqrkrklzn: 112/112건, 1페이지
-OK npbizvcmabezbhcez: 184/184건, 1페이지
+OK npbizvcmabezbhcez: 185/185건, 1페이지
 OK nbxjdyrjaommhkiza: 84/84건, 1페이지
 OK nrvsawtaauyihadij: 59/59건, 1페이지
 OK nksbnuwbamgztpotg: 70/70건, 1페이지
@@ -27,7 +27,7 @@ OK nswsyvysaidgdhsch: 1000/5022건, 2페이지
 FAIL nzbyfwhwaoanttzje: RuntimeError 응답 없음: INFO-200 해당하는 데이터가 없습니다.
 OK ninnagrlaelvtzfnt: 1000/138626건, 2페이지
 OK ndauywbhawaofrtlq: 17/17건, 1페이지
-FAIL ncsrgzrwabonoefxi: RuntimeError 응답 없음: INFO-200 해당하는 데이터가 없습니다.
+OK ncsrgzrwabonoefxi: 167/167건, 1페이지
 OK naqdzohuagtisumcw: 9/9건, 1페이지
 OK npggiwnfaihlruyso: 1000/5976건, 2페이지
 OK nxlcxbbkapsrjayur: 1000/2566건, 2페이지
@@ -163,7 +163,7 @@ OK nknalejkafmvgzmpt: 339/339건, 1페이지
 OK npbzvuwvasdqldskm: 5/5건, 1페이지
 OK nufjqmgtawuzxhila: 1000/1527건, 2페이지
 OK nauvppbxargkmyovh: 1000/4338건, 2페이지
-FAIL nqfvrbsdafrmuzixe: RuntimeError 응답 없음: INFO-200 해당하는 데이터가 없습니다.
+OK nqfvrbsdafrmuzixe: 109/109건, 1페이지
 OK negnlnyvatsjwocar: 299/299건, 1페이지
 OK nexgtxtmaamffofof: 610/610건, 1페이지
 OK nuizrfvoaepvwrjtz: 1/1건, 1페이지
@@ -193,7 +193,7 @@ OK VCONFATTACRCLIST: 382/382건, 1페이지
 OK VCONFATTEXPLANLIST: 1000/2020건, 2페이지
 OK VCONFATTATBLIST: 295/295건, 1페이지
 OK VCONFBLLLIST: 5/5건, 1페이지
-FAIL VCONFBILLLIST: TimeoutError The read operation timed out
+OK VCONFBILLLIST: 1000/212711건, 2페이지
 FAIL VCONFBILLCONFLIST: RuntimeError 응답 없음: INFO-200 해당하는 데이터가 없습니다.
 OK nkimylolanvseqagq: 1000/1836건, 2페이지
 OK NAMEMBERLEGISCHEDULE: 131/131건, 1페이지
@@ -206,7 +206,7 @@ OK CLAWSTATE: 9/9건, 1페이지
 OK CLAWLEGI: 25/25건, 1페이지
 OK WEBCASTREALTIEM: 28/28건, 1페이지
 OK WEBCASTVCONF: 1000/15717건, 2페이지
-FAIL NAMEMBERLEGIPTT: URLError <urlopen error timed out>
+FAIL NAMEMBERLEGIPTT: RuntimeError 응답 없음: INFO-200 해당하는 데이터가 없습니다.
 OK NANETPBLMYEAR: 46/46건, 1페이지
 OK NANETPBLMLEGINEW: 312/312건, 1페이지
 OK EVENTSCHEDULEMUSEUM: 31/31건, 1페이지
@@ -257,7 +257,7 @@ OK PTTCNTMAIN: 21/21건, 1페이지
 OK AUDITREPORTRESULT: 358/358건, 1페이지
 OK ENBCONFBILL: 1000/1485건, 2페이지
 OK ALLNABOPBLM: 1000/2541건, 2페이지
-FAIL NAMEMBEREVENT: RuntimeError 응답 없음: ERROR-300 필수 값이 누락되어 있습니다. 요청인자를 참고 하십시오.
+OK NAMEMBEREVENT: 1000/28130건, 2페이지
 OK VCONFBUDGETCONFLIST: 53/53건, 1페이지
 OK VCONFSPCCONFLIST: 80/80건, 1페이지
 OK VCONFAPIGCONFLIST: 427/427건, 1페이지
@@ -270,4 +270,4 @@ OK VCONFSNACONFLIST: 6/6건, 1페이지
 FAIL VCONFFDCONFLIST: RuntimeError 응답 없음: INFO-200 해당하는 데이터가 없습니다.
 FAIL VCONFATTAPPENDIXLIST: RuntimeError 응답 없음: INFO-200 해당하는 데이터가 없습니다.
 OK VCONFATTQNALIST: 1000/3129건, 2페이지
-완료: 성공 243, 실패 28
+완료: 성공 247, 실패 24
