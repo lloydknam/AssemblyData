@@ -30,6 +30,15 @@ async function loadLive(code) {
 
 function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 
+async function billStats() {
+  const r = await fetch(`${WORKER_URL}/raw/BILLCNTMAIN?ERACO=${encodeURIComponent('제22대')}&pSize=20`);
+  const body = await r.json();
+  const rows = body.BILLCNTMAIN?.[1]?.row || [];
+  const sum = k => rows.reduce((a, b) => a + (Number(b[k]) || 0), 0);
+  return { rcp: sum('RCP_CNT'), proc: sum('PROC_CNT'), rsvt: sum('RSVT_CNT'),
+    members: rows.find(b => b.BIL_DIV_NM2 === '의원발의')?.RCP_CNT || 0 };
+}
+
 async function viewHome() {
   app.innerHTML = `
     <section class="sec"><div class="row"><h2>의원 현황 · 22대</h2><a class="more" href="#/members">목록 보기</a></div>
@@ -62,23 +71,28 @@ async function viewHome() {
     document.getElementById('party').innerHTML = '<span class="muted">의원 데이터를 불러오지 못했습니다.</span>';
   }
 
-  // 2)·3) 실시간: 22대 의안 목록 (Worker 경유)
+  // 2) 입법 깔때기: 의안 통계 (Worker 경유, 22대 처리 의안통계)
+  try {
+    const st = await billStats();
+    const bar = (label, n, color) => `<div class="bar-row"><span class="lbl">${label}</span>
+      <div class="bar"><i style="width:${Math.round(n / st.rcp * 100)}%;background:${color}"></i></div>
+      <b class="mono">${Number(n).toLocaleString()}</b></div>`;
+    document.getElementById('funnel').innerHTML = bar('접수·발의', st.rcp, '#1E40AF') + bar('계류', st.rsvt, '#3B82F6') + bar('처리', st.proc, '#C2410C') +
+      `<small class="muted">의원발의 ${Number(st.members).toLocaleString()}건 · 출처: 열린국회정보 처리 의안통계(총괄)</small>`;
+  } catch (e) {
+    document.getElementById('funnel').innerHTML = '<span class="muted">의안 통계를 불러오지 못했습니다.</span>';
+  }
+
+  // 3) 최근 발의 의안 (Worker 경유)
   try {
     const r = await fetch(`${WORKER_URL}/raw/TVBPMBILL11?AGE=22&pIndex=1&pSize=5`);
     const body = await r.json();
-    const parts = body.TVBPMBILL11 || [];
-    const total = parts[0]?.head?.[0]?.list_total_count || 0;
-    const rows = parts[1]?.row || [];
-    document.getElementById('funnel').innerHTML = `
-      <div class="bar-row"><span class="lbl">발의</span>
-        <div class="bar"><i style="width:100%;background:#1E40AF"></i></div><b class="mono">${Number(total).toLocaleString()}</b></div>
-      <small class="muted">상정·소위·법사위·가결 단계는 의안 상태 집계 API 연결 후 표시됩니다.</small>`;
+    const rows = body.TVBPMBILL11?.[1]?.row || [];
     document.getElementById('recent').innerHTML = rows.length ? rows.map(b => `
       <div class="card"><strong>${esc(b.BILL_NAME)}</strong>
         <small>${esc(b.PROPOSE_DT || '')} · 발의 ${esc(b.PROPOSER || '-')}</small></div>`).join('')
       : '<span class="muted">의안 자료가 없습니다.</span>';
   } catch (e) {
-    document.getElementById('funnel').innerHTML = '<span class="muted">의안 데이터를 불러오지 못했습니다.</span>';
     document.getElementById('recent').innerHTML = '';
   }
 }
