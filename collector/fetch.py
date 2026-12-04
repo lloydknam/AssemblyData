@@ -46,17 +46,24 @@ def rows_and_total(body, code):
 
 
 def resolve(extra, key, age):
-    """값이 "@코드.필드"면 그 목록 API의 첫 행에서 필드 값을 가져온다 (probe용 시드)."""
+    """값이 "@코드.필드" (여러 개면 "|"로 이어서 앞에서부터 시도)면 목록 API 첫 행에서 가져온다 (probe용 시드)."""
     out = {}
     for k, v in (extra or {}).items():
         if isinstance(v, str) and v.startswith("@"):
-            scode, field = v[1:].split(".", 1)
-            body = get_page(scode, key, age, 1)
-            rows, _ = rows_and_total(body, scode)
-            if not rows or field not in rows[0]:
-                keys = list(rows[0].keys())[:30] if rows else []
-                raise RuntimeError(f"시드 {scode}.{field} 없음, 행 필드: {keys}")
-            out[k] = str(rows[0][field])
+            errs = []
+            for ref in v[1:].split("|"):
+                scode, field = ref.split(".", 1)
+                try:
+                    rows, _ = rows_and_total(get_page(scode, key, age, 1), scode)
+                except RuntimeError as e:
+                    errs.append(f"{scode}: {e}")
+                    continue
+                if rows and field in rows[0]:
+                    out[k] = str(rows[0][field])
+                    break
+                errs.append(f"{scode}.{field} 없음, 행 필드: {list(rows[0].keys())[:20] if rows else []}")
+            else:
+                raise RuntimeError("시드 실패 " + " / ".join(errs))
         else:
             out[k] = v
     return out
