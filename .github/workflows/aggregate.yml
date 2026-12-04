@@ -5,6 +5,7 @@ on:
     - cron: "47 20 * * *"   # 매일 05:47 KST
 permissions:
   contents: write
+  actions: write
 concurrency:
   group: aggregate
   cancel-in-progress: false
@@ -29,3 +30,8 @@ jobs:
           git diff --cached --quiet && exit 0
           git commit -m "data: 차트용 집계 갱신 $(date -u +%F)"
           for i in 1 2 3; do git pull --rebase origin main && git push && break; sleep 5; done
+      - name: 사이트 다시 배포 (봇 커밋은 배포를 자동으로 부르지 않음)
+        if: ${{ github.event.inputs.mode != 'probe' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run deploy.yml -R ${{ github.repository }} --ref main
