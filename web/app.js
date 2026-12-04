@@ -11,7 +11,7 @@ async function catalog() {
 }
 
 // Worker 주소. 배포 후 여기에 넣는다. 비어 있으면 실시간 조회를 끈다.
-const WORKER_URL = '';
+const WORKER_URL = 'https://assembly-terminal.lloydnam.workers.dev';
 
 async function loadStatic(code) {
   // 레포의 작은 기준 자료(gzip JSON). 브라우저의 DecompressionStream으로 푼다.
