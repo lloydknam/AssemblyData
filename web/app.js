@@ -426,12 +426,14 @@ async function viewBill(id) {
       ${odd.length ? `<h2 style="font-size:15px;margin-top:14px">반대·기권한 의원</h2><div class="chips">${odd.map(r => `<a href="#/member/${E(r.MONA_CD)}" style="border-color:${VOTE[r.RESULT_VOTE_MOD]}">${esc(r.HG_NM)} <small>${esc(r.POLY_NM)} · ${esc(r.RESULT_VOTE_MOD)}</small></a>`).join('')}</div>` : ''}`);
   }).catch(() => fill('bvote', '<h2>본회의 표결</h2>' + fail('표결 자료를 불러오지 못했습니다.')));
 
-  api('BILLINFOPPSR', { BILL_ID: id, pSize: 100 }).then(async ({ rows }) => {
+  apiAll('BILLINFOPPSR', { BILL_ID: id }, 3).then(async ({ rows }) => {
     if (!rows.length) { fill('bppsr', `<p>${esc(d.PPSR)}</p>`); return; }
     const ms = await members();
-    const names = rows.map(r => ({ n: pick(r, 'PPSR_NM', 'HG_NM', 'PPSR'), k: pick(r, 'REP_DIV', 'PPSR_DIV', 'KIND'), p: pick(r, 'POLY_NM') }));
-    fill('bppsr', `<p class="sub">${rows.length}명</p><div class="chips">${names.map(x => { const m = ms.find(y => y.HG_NM === x.n); return m
-      ? `<a href="#/member/${E(m.MONA_CD)}" style="border-color:${pc(m.POLY_NM)}">${esc(x.n)}${/대표/.test(x.k) ? ' <small>대표</small>' : ''}</a>` : `<span class="tag">${esc(x.n)}</span>`; }).join('')}</div>`);
+    const ppl = rows.map(r => ({ n: nz(r.PPSR_NM), p: nz(r.PPSR_POLY_NM), rep: nz(r.REP_DIV) === '대표발의', role: nz(r.PPSR_ROLE), cd: nz(r.NASS_CD) || ms.find(m => m.HG_NM === nz(r.PPSR_NM))?.MONA_CD }))
+      .sort((x, y) => (y.rep - x.rep) || pord(x.p) - pord(y.p));
+    const fake = ppl.filter(x => x.p).map(x => ({ POLY_NM: x.p }));
+    fill('bppsr', `<p class="sub">${ppl.length}명 · ${esc(nz(rows[0].PPSR_CN))}</p>${fake.length ? voteStackParty(fake) : ''}
+      <div class="chips">${ppl.map(x => x.cd ? `<a href="#/member/${E(x.cd)}" style="border-color:${pc(x.p)}">${esc(x.n)}${x.rep ? ' <small>대표</small>' : x.role && x.role !== '발의자' ? ` <small>${esc(x.role)}</small>` : ''}</a>` : `<span class="tag">${esc(x.n)}</span>`).join('')}</div>`);
   }).catch(() => fill('bppsr', `<p>${esc(d.PPSR)}</p>`));
 
   Promise.all([api('BILLJUDGECONF', { BILL_ID: id, pSize: 50 }).catch(() => ({ rows: [] })), api('BILLLWJUDGECONF', { BILL_ID: id, pSize: 50 }).catch(() => ({ rows: [] }))]).then(([a, b]) => {
