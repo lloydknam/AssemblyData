@@ -59,8 +59,8 @@ main{max-width:960px;margin:auto;padding:6px 16px 28px;min-height:60vh}
 @media (max-width:720px){.grid2{grid-template-columns:1fr}}
 /* KPI */
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
-.kpi{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:12px 14px;text-decoration:none;display:block;transition:border-color .18s,transform .18s}
-a.kpi:hover{border-color:var(--accent);transform:translateY(-2px)}
+.kpi{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:12px 14px;text-decoration:none;display:block;transition:border-color .15s,background .15s}
+a.kpi:hover{border-color:var(--accent);background:#131d1a}
 .kpi b{display:block;font-size:26px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1.2}
 .kpi span{color:var(--sub);font-size:12.5px}
 .kpi.g b{color:var(--accent)}.kpi.w b{color:var(--warn)}.kpi.y b{color:#ffd84d}
@@ -111,7 +111,7 @@ a.brow:hover .l{color:var(--accent)}
 .step::after{content:"";position:absolute;top:11px;left:-50%;width:100%;height:2px;background:var(--line2)}
 .step:first-child::after{display:none}
 .step b{display:block;color:var(--ink);font-size:12.5px;font-weight:700}
-.step.done::before{background:var(--accent);border-color:var(--accent);box-shadow:0 0 10px rgba(40,204,149,.6)}
+.step.done::before{background:var(--accent);border-color:var(--accent)}
 .step.done::after{background:var(--accent)}
 .step.now::before{border-color:var(--accent);animation:pulse 1.6s ease-in-out infinite}
 @keyframes pulse{50%{box-shadow:0 0 0 6px rgba(40,204,149,.18)}}
@@ -119,7 +119,7 @@ a.brow:hover .l{color:var(--accent)}
 /* 트리맵 (예산 지도 타일) */
 .stage{position:relative;height:max(360px,calc(100dvh - 280px));border-radius:14px;overflow:hidden;margin:4px 0 10px}
 .tile{position:absolute;border:2px solid var(--bg);border-radius:12px;padding:8px 9px;text-align:left;cursor:pointer;overflow:hidden;line-height:1.2;text-decoration:none;color:#06121f;transition:filter .15s,transform .2s;animation:tin .45s cubic-bezier(.2,.8,.2,1) backwards}
-.tile:hover{filter:brightness(1.12);z-index:2}
+.tile:hover{filter:brightness(1.12) saturate(1.1);z-index:2}
 .tile b{display:block;font-size:13px;font-weight:800;word-break:keep-all;overflow-wrap:anywhere}
 .tile span{display:block;font-size:11.5px;font-variant-numeric:tabular-nums;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tile.big b{font-size:18px}.tile.big span{font-size:13px}
@@ -173,4 +173,106 @@ footer .lab-note{display:block;color:#d0342c;font-size:11px}
   .page-h{font-size:22px}
   .brow .l{flex-basis:84px}
 }
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ---------- 동적 차트 ---------- */
+.chart{position:relative}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart text{fill:var(--sub);font-size:11px;font-family:inherit}
+.chart .grid{stroke:var(--line);stroke-width:1}
+.chart .grid.mid{stroke:var(--line2);stroke-dasharray:3 3}
+.lc{height:220px}
+.lc .ln{fill:none;stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.6s cubic-bezier(.4,0,.2,1) forwards;vector-effect:non-scaling-stroke}
+.lc .area{opacity:0;animation:fadeA .8s .9s forwards}
+.lc .cross{stroke:var(--sub);stroke-dasharray:3 3;vector-effect:non-scaling-stroke}
+.lc .dot{stroke:var(--bg);stroke-width:2;vector-effect:non-scaling-stroke}
+.lc .hit{cursor:crosshair}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes fadeA{to{opacity:1}}
+.tip{position:absolute;top:6px;left:0;opacity:0;pointer-events:none;background:rgba(14,18,23,.94);border:1px solid var(--line2);border-radius:10px;padding:6px 10px;font-size:12px;transition:opacity .15s,left .08s;min-width:130px;backdrop-filter:blur(6px)}
+.tip b{display:block;font-size:12.5px}.tip span{display:block;color:var(--sub)}.tip i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px}
+.sc circle{opacity:.85;animation:pop .5s cubic-bezier(.2,1.4,.4,1) backwards;transition:r .15s,opacity .15s;cursor:pointer}
+.sc a:hover circle{opacity:1;r:6;stroke:#fff;stroke-width:1.5}
+@keyframes pop{from{opacity:0;r:0}}
+/* 막대 경주 */
+.race-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.race-rng{flex:1;accent-color:var(--accent)}
+.race-lbl{font-size:20px;font-weight:800;color:var(--accent);min-width:78px;text-align:right}
+.race{position:relative}
+.race-row{position:absolute;top:0;left:0;right:0;height:26px;display:flex;align-items:center;gap:8px;text-decoration:none;transition:transform .36s cubic-bezier(0.16,1,0.3,1),opacity .25s;will-change:transform}
+.race-row .rn{flex:0 0 64px;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.race-row .rb{flex:1;height:18px;background:var(--card2);border-radius:5px;overflow:hidden}
+.race-row .rb i{display:block;width:100%;height:100%;border-radius:5px;transform-origin:left center;transform:scaleX(0);transition:transform .36s cubic-bezier(0.16,1,0.3,1)}
+.race-row .rv{flex:0 0 40px;text-align:right;font-size:13px}
+.race-row:hover .rn{color:var(--accent)}
+/* 고리 게이지 */
+.rings{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.ring{position:relative;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:12px 8px 10px;text-align:center}
+.ring svg{width:84px;height:84px;transform:rotate(-90deg);display:block;margin:0 auto}
+.ring circle{fill:none;stroke-width:7}
+.ring .rbg{stroke:var(--line)}
+.ring .rfg{stroke-linecap:round;stroke-dasharray:0 100;transition:stroke-dasharray 1.4s cubic-bezier(.2,.8,.2,1)}
+.ring>b{position:absolute;top:38px;left:0;right:0;font-size:17px;font-weight:800}
+.ring>b small{font-size:11px;color:var(--sub)}
+.ring>span{display:block;font-size:12.5px;color:var(--sub);margin-top:4px}
+.ring>small{display:block;font-size:11px}
+/* 미니 막대 */
+.spark{display:flex;align-items:flex-end;gap:2px;height:56px;margin:6px 0}
+.spark i{flex:1;height:var(--h);min-height:2px;border-radius:2px 2px 0 0;opacity:.85;animation:grow .7s cubic-bezier(.2,.8,.2,1) backwards;transform-origin:bottom}
+.spark i:hover{opacity:1}
+@keyframes grow{from{transform:scaleY(0)}}
+/* 실시간 띠 */
+.ticker{max-width:952px;margin:0 auto 6px;overflow:hidden;white-space:nowrap;border-bottom:1px solid var(--line);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);font-size:13px;padding:5px 0}
+.ticker .tk{display:inline-block;animation:tick 70s linear infinite}
+.ticker:hover .tk{animation-play-state:paused}
+.ticker a{text-decoration:none;margin-right:28px;color:var(--note-ink)}
+.ticker a b{color:var(--accent);margin-right:6px;font-size:11px}
+.ticker a:hover{color:var(--ink)}
+@keyframes tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+/* 프로필 아바타: 정당색 고리 + 이니셜 */
+.ava{position:relative;background:conic-gradient(from 210deg,var(--pc),color-mix(in srgb,var(--pc) 35%,#fff),var(--pc))!important;padding:3px;color:var(--pc)!important;box-shadow:0 3px 10px rgba(0,0,0,.35)}
+.ava>em{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;font-style:normal;background:radial-gradient(circle at 30% 25%,color-mix(in srgb,var(--pc) 30%,#151b24),#0b0f14 70%);color:#fff;font-weight:800}
+.ava>sup{position:absolute;right:-4px;bottom:-2px;background:var(--bg);border:1.5px solid var(--pc);color:var(--ink);border-radius:999px;font-size:10px;line-height:1;padding:2px 4px;font-weight:800}
+.dl{font-size:12px;padding:5px 11px}
+.toolbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:flex-end;margin:-4px 0 8px}
+.sim{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:560px){.sim{grid-template-columns:1fr}}
+.card{transition:border-color .2s}
+a.card:hover{border-color:#334055}
+
+/* ---------- 아이콘 ---------- */
+.ic{width:15px;height:15px;flex:none}
+.btn .ic{margin-left:-2px}
+/* 순위 띠 */
+.strip{margin:6px 0 10px}
+.strip-h{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.strip-h span{font-size:13.5px;font-weight:700}
+.strip-h b{font-size:20px;font-weight:800}
+.strip svg{display:block;width:100%;height:auto;margin-top:2px}
+.strip .axis{stroke:var(--line)}
+.strip .crowd circle{fill:#5a6880;opacity:.45}
+.strip .med{stroke:var(--sub);stroke-dasharray:2 3}
+.strip text{fill:var(--sub);font-size:11px}
+/* ---------- 브라우저 기본 표면도 팔레트로 ---------- */
+::selection{background:rgba(40,204,149,.35);color:#fff}
+html{scrollbar-color:#2f3a4b var(--bg);accent-color:var(--accent);caret-color:var(--accent)}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-track{background:var(--bg)}::-webkit-scrollbar-thumb{background:#2a3342;border-radius:8px;border:2px solid var(--bg)}::-webkit-scrollbar-thumb:hover{background:#3a475b}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+a{text-underline-offset:3px}
+.num,td.n,.kpi b,.brow b{font-variant-numeric:tabular-nums}
+/* 페이지 전환: 짧은 투명도만 (작업 화면은 기다리게 하지 않는다) */
+.fade-in>*{animation:fin .18s ease-out backwards}
+.fade-in>*:nth-child(n){animation-delay:0s}
+@keyframes fin{from{opacity:0}}
+/* 반원 의석: 이 사이트의 한 장면. 자리가 정당 순서대로 채워진다 */
+.hemi circle{animation:seat .5s cubic-bezier(0.16,1,0.3,1) backwards}
+@keyframes seat{from{opacity:0;transform:scale(.2);transform-box:fill-box;transform-origin:center}}
+/* 화면 밖·숨김일 때 흐르는 띠 멈춤 */
+body.hidden .ticker .tk{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){
+  .ticker{overflow-x:auto;mask-image:none}.ticker .tk{animation:none}
+  .lc .ln{animation:none;stroke-dashoffset:0}.lc .area{animation:none;opacity:1}
+  .hemi circle,.sc circle,.spark i,.tile{animation:none}
+  .race-row,.race-row .rb i{transition:opacity .2s}
+  body::before{animation:none}
+  .step.now::before,.live i{animation:none}
+}
