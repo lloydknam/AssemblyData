@@ -235,6 +235,49 @@ async function viewBudget() {
     </section>`;
 }
 
+const SIDO_TILES = [
+  ['서울', '서울'], ['인천', '인천'], ['경기', '경기'], ['강원', '강원'],
+  ['세종', '세종'], ['대전', '대전'], ['충북', '충북'], ['충남', '충남'],
+  ['광주·전남', '광주·전남'], ['전북', '전북'], ['경북', '경북'], ['대구', '대구'],
+  ['울산', '울산'], ['경남', '경남'], ['부산', '부산'], ['제주', '제주'],
+  ['비례대표', '비례대표'],
+];
+function sidoOf(orig) {
+  const t = (orig || '').split(' ')[0];
+  if (t.startsWith('세종')) return '세종';
+  if (t.startsWith('전남광주')) return '광주·전남';
+  if (t === '비례대표') return '비례대표';
+  return t;
+}
+async function viewMap(pick = '') {
+  const rows = await members();
+  const byS = {};
+  rows.forEach(r => { const k = sidoOf(r.ORIG_NM); (byS[k] = byS[k] || []).push(r); });
+  const max = Math.max(...SIDO_TILES.map(([k]) => (byS[k] || []).length), 1);
+  const shade = n => { const a = 0.12 + 0.88 * (n / max); return `rgba(30,64,175,${a.toFixed(2)})`; };
+  app.innerHTML = `
+    <section class="sec"><div class="row"><h2>지역구 · 22대</h2><span class="muted">타일을 누르면 의원 목록</span></div>
+      <div class="tiles">${SIDO_TILES.map(([k, label]) => {
+        const n = (byS[k] || []).length;
+        const dark = n / max > 0.5;
+        return `<button class="tile${pick === k ? ' on' : ''}" data-s="${esc(k)}" style="background:${shade(n)};color:${dark ? '#fff' : '#0F172A'}">
+          <strong>${esc(label)}</strong><span class="mono">${n}</span></button>`;
+      }).join('')}</div>
+    </section>
+    <div id="tlist"></div>
+    <p class="muted">출처: 열린국회정보 국회의원 인적사항 (지역구·비례대표 소재지 기준, 2026-12-04 저장분)</p>`;
+  const show = k => {
+    const list = byS[k] || [];
+    document.getElementById('tlist').innerHTML = `<h2>${esc(k)} · ${list.length}명</h2>` + (list.length
+      ? list.map(r => `<a class="card" href="#/member/${esc(r.MONA_CD)}"><div class="row"><strong>${esc(r.HG_NM)}</strong><span class="muted">${esc(r.POLY_NM || '')}</span></div><small>${esc(r.ORIG_NM || '')}</small></a>`).join('')
+      : '<p class="muted">의원이 없습니다.</p>');
+  };
+  document.querySelectorAll('.tile').forEach(b => b.addEventListener('click', () => {
+    location.hash = `#/map/${encodeURIComponent(b.dataset.s)}`;
+  }));
+  if (pick) show(pick);
+}
+
 async function viewMenu(id) {
   const c = await catalog();
   const menu = c.menus[Number(id)];
@@ -510,6 +553,7 @@ function route() {
   if (a === 'search') return viewSearch(decodeURIComponent(b || ''));
   if (a === 'all') return viewAll();
   if (a === 'budget') return viewBudget();
+  if (a === 'map') return viewMap(decodeURIComponent(b || ''));
   if (a === 'votes') return viewVotes(Math.max(1, Number(c || 1)));
   if (a === 'minutes') return viewMinutes(Math.max(1, Number(c || 1)));
   if (a === 'ai') return viewAiPlaceholder();
