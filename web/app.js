@@ -161,7 +161,7 @@ async function votesData() {
     s.attend = s.on ? (s.on - s['-']) / s.on : 0;
     s.loyal = s.line ? s.agree / s.line : 0;
   }
-  VOTES = { updated: d.updated, mem, bills, stat, byCode: Object.fromEntries(mem.map(m => [m.c, m])) };
+  VOTES = { updated: d.updated, mem, bills, all: d.bills, stat, byCode: Object.fromEntries(mem.map(m => [m.c, m])) };
   return VOTES;
 }
 const ym = d => String(d || '').slice(0, 7);
@@ -494,7 +494,7 @@ async function membersRank(ms) {
     fill('rk-att', list.slice().sort((a, b) => a.s.attend - b.s.attend).slice(0, 10).map(x => row(x, x.s.attend, (x.s.attend * 100).toFixed(1) + '%')).join(''));
     const dmax = Math.max(1, ...list.map(x => x.s.line - x.s.agree));
     fill('rk-dis', list.slice().sort((a, b) => (b.s.line - b.s.agree) - (a.s.line - a.s.agree)).slice(0, 10).map(x => row(x, (x.s.line - x.s.agree) / dmax, fmt(x.s.line - x.s.agree) + '표')).join(''));
-    fill('rk-note', document.getElementById('rk-note').innerHTML + ` 표결 ${fmt(V.bills.length)}건 기준 · 갱신 ${esc(V.updated)}`);
+    fill('rk-note', document.getElementById('rk-note').innerHTML + ` 표결 ${fmt(V.all.length)}건 가운데 의원별 기록 ${fmt(V.bills.length)}건 기준 · 갱신 ${esc(V.updated)}`);
     DL.mstat = async () => {
       let lead = {};
       try { (await billsLite()).rows.forEach(r => { if (r.mona) lead[r.mona] = (lead[r.mona] || 0) + 1; }); } catch (e) { }
@@ -605,7 +605,7 @@ async function viewMember(mona) {
     fill('mstrip', `<div class="kpis" style="margin-bottom:10px"><div class="kpi"><b>${fmt(st.on)}</b><span>재임 중 표결</span></div><div class="kpi g"><b>${fmt(st.Y)}</b><span>찬성</span></div><div class="kpi"><b style="color:var(--no)">${fmt(st.N)}</b><span>반대</span></div><div class="kpi"><b style="color:var(--abs)">${fmt(st.A)}</b><span>기권</span></div><div class="kpi"><b style="color:var(--sub)">${fmt(st['-'])}</b><span>불참</span></div></div>`
       + rankStrip(peers.map(t => t.attend), st.attend, { label: '출석률', color: pc(m.POLY_NM) })
       + rankStrip(peers.map(t => t.loyal), st.loyal, { label: '당 다수 의견과 같은 선택', color: pc(m.POLY_NM) })
-      + `<p class="notice">점 하나가 의원 한 명입니다. 세로선은 중앙값. '당 다수 의견'은 같은 정당 의원들이 가장 많이 고른 선택으로, 공식 당론과 다를 수 있습니다. 갱신 ${esc(V.updated)}</p>`);
+      + `<p class="notice">점 하나가 의원 한 명입니다. 세로선은 중앙값. '당 다수 의견'은 같은 정당 의원들이 가장 많이 고른 선택으로, 공식 당론과 다를 수 있습니다. 표결 ${fmt(V.all.length)}건 가운데 의원별 기록 ${fmt(V.bills.length)}건 반영 · 갱신 ${esc(V.updated)}</p>`);
     // 투표가 가장 비슷한·다른 의원 (둘 다 찬성·반대·기권한 표결만 비교)
     const sim = [];
     for (const o of V.mem) {
@@ -750,7 +750,7 @@ async function viewVotes(qp) {
   const resColor = r => /부결|폐기/.test(r) ? 'var(--no)' : /가결/.test(r) ? 'var(--yes)' : 'var(--abs)';
   try {
     const V = await votesData();
-    const all = V.bills;
+    const all = V.all;
     scatter('vsc', all.map(b => { const t = Math.max(1, b.y + b.n + b.a); const split = b.n + b.a >= 30; return { x: Date.parse(b.dt), y: b.y / t, c: resColor(b.res), r: split ? 4.4 : 2.8, h: `#/bill/${E(b.id)}`, t: `${b.dt} ${b.nm} · 찬성 ${b.y} 반대 ${b.n} 기권 ${b.a} · ${b.res}` }; }));
     fill('vleg', `<span><i style="background:var(--yes)"></i>가결</span><span><i style="background:var(--no)"></i>부결·폐기</span><span><i style="background:var(--abs)"></i>그 밖</span><span>큰 점 = 이견 · 갱신 ${esc(V.updated)}</span>`);
     const list = all.filter(b => f === 'split' ? b.n + b.a >= 30 : f === 'fail' ? /부결|폐기/.test(b.res) : true);
@@ -1077,7 +1077,7 @@ async function viewData(q = '') {
   DL['d-mem'] = async () => { const ms = await members(); downloadCSV('22대_국회의원', ['이름', '한자', '영문', '정당', '지역구', '선수', '당선 대수', '선거구 구분', '위원회', '성별', '생년월일', 'MONA_CD'], ms.map(m => [m.HG_NM, m.HJ_NM, m.ENG_NM, m.POLY_NM, m.ORIG_NM, m.REELE_GBN_NM, m.UNITS, m.ELECT_GBN_NM, m.CMIT_LIST.join(' / '), m.SEX_GBN_NM, m.BTH_DATE, m.MONA_CD])); };
   DL['d-bill'] = async () => { const B = await billsLite(); const ms = await members(); const nm = Object.fromEntries(ms.map(m => [m.MONA_CD, m.HG_NM]));
     downloadCSV('22대_의안_전체', ['발의일', '발의주체', '대표발의 의원', '소관위', '처리결과', '처리일'], B.rows.map(r => [r.dt, r.kind, nm[r.mona] || '', r.cm, r.res, r.pdt])); };
-  DL['d-vote'] = async () => { const V = await votesData(); downloadCSV('22대_본회의_표결_전체', ['처리일', '의안명', '의안종류', '소관위', '결과', '찬성', '반대', '기권', '재적', 'BILL_ID'], V.bills.map(b => [b.dt, b.nm, b.kind, b.cm, b.res, b.y, b.n, b.a, b.t, b.id])); };
+  DL['d-vote'] = async () => { const V = await votesData(); downloadCSV('22대_본회의_표결_전체', ['처리일', '의안명', '의안종류', '소관위', '결과', '찬성', '반대', '기권', '재적', 'BILL_ID'], V.all.map(b => [b.dt, b.nm, b.kind, b.cm, b.res, b.y, b.n, b.a, b.t, b.id])); };
   DL['d-mstat'] = async () => { const V = await votesData(); const ms = await members();
     downloadCSV('22대_의원별_표결_통계', ['이름', '정당', '재임 중 표결', '찬성', '반대', '기권', '불참', '출석률(%)', '당 다수 의견 일치율(%)'], ms.map(m => { const t = V.stat[m.MONA_CD] || { on: 0, Y: 0, N: 0, A: 0, '-': 0, attend: 0, loyal: 0 }; return [m.HG_NM, m.POLY_NM, t.on, t.Y, t.N, t.A, t['-'], (t.attend * 100).toFixed(1), (t.loyal * 100).toFixed(1)]; })); };
   DL['d-cmit'] = async () => { const cs = await cmitStats(); downloadCSV('22대_위원회별_처리통계', ['위원회', '접수', '처리', '계류', '처리율(%)'], cs.map(c => [c.name, c.rcp, c.proc, c.rsvt, pct(c.proc, c.rcp)])); };
