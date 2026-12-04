@@ -10,6 +10,10 @@ on:
         description: "국회 대수"
         required: false
         default: "22"
+      mode:
+        description: "commit=레포에 저장(기준 자료), probe=276종 전체를 1페이지씩 받아 건수만 확인(커밋 안 함, 아티팩트로만 보관)"
+        required: false
+        default: "commit"
   schedule:
     - cron: "17 2 * * 1"   # 매주 월요일 11:17 KST
 permissions:
@@ -27,11 +31,24 @@ jobs:
           ASSEMBLY_KEY: ${{ secrets.ASSEMBLY_KEY }}
           CODES: ${{ github.event.inputs.codes }}
           AGE: ${{ github.event.inputs.age }}
+          MODE: ${{ github.event.inputs.mode }}
         run: |
           args="--age ${AGE:-22}"
+          if [ "$MODE" = "probe" ]; then
+            CODES=$(python3 -c "import json;print(','.join(a['code'] for a in json.load(open('catalog/apis.json'))['apis'] if a['code']))")
+            args="$args --max-pages 1 --out probe"
+          fi
           if [ -n "$CODES" ]; then args="$args --codes $CODES"; fi
           python3 collector/fetch.py $args
+      - name: 확인용 결과 보관 (probe)
+        if: ${{ github.event.inputs.mode == 'probe' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: probe-results
+          path: probe/
+          retention-days: 7
       - name: 변경분 커밋
+        if: ${{ github.event.inputs.mode != 'probe' }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

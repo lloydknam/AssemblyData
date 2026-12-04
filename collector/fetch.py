@@ -72,7 +72,7 @@ def main():
     os.makedirs(args.out, exist_ok=True)
     now = datetime.now(KST).strftime("%Y-%m-%d %H:%M KST")
     ok = fail = 0
-    for code in [c.strip() for c in args.codes.split(",") if c.strip()]:
+    for code in [c.strip() for c in args.codes.split(",") if c.strip()]:  # 빈 코드는 건너뜀
         try:
             rows, total, pages = fetch_code(code, key, args.age, args.max_pages)
             drop = DROP.get(code, set())
