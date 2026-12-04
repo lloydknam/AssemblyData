@@ -1,4 +1,4 @@
-# probe 2026-12-04T15:25:52Z
+# probe 2026-12-04T15:37:13Z
 OK ncnpwqimabagvdmky: 11/11건, 1페이지
 OK nxycgjkkayfqaynjz: 209/209건, 1페이지
 OK njnuvjckavvwaohhj: 27/27건, 1페이지
@@ -7,11 +7,11 @@ OK npbizvcmabezbhcez: 184/184건, 1페이지
 OK nbxjdyrjaommhkiza: 84/84건, 1페이지
 OK nrvsawtaauyihadij: 59/59건, 1페이지
 OK nksbnuwbamgztpotg: 70/70건, 1페이지
-FAIL npffdutiapkzbfyvr: RuntimeError 응답 없음: ERROR-300 필수 값이 누락되어 있습니다. 요청인자를 참고 하십시오.
+OK npffdutiapkzbfyvr: 22/22건, 1페이지
 OK nzdoatdlaxeaqolvx: 37/37건, 1페이지
 OK TVBPMBILL11: 1000/22955건, 2페이지
 OK nyrggptbaislycxyt: 49/49건, 1페이지
-FAIL nohgwtzsamojdozky: RuntimeError 응답 없음: ERROR-300 필수 값이 누락되어 있습니다. 요청인자를 참고 하십시오.
+OK nohgwtzsamojdozky: 1000/21503건, 2페이지
 OK nkyhxppmamrzejhij: 1000/2729건, 2페이지
 OK ngnldmexasfdsgjaa: 1000/2288건, 2페이지
 OK ntbzdcigaongnbfxc: 850/850건, 1페이지
@@ -21,10 +21,10 @@ OK nmpmwlsxaavvjbizm: 164/164건, 1페이지
 OK noxbiocwawvechjkc: 40/40건, 1페이지
 OK nyzrglyvagmrypezq: 1000/4188건, 2페이지
 OK TBPRESSCONF: 1000/19147건, 2페이지
-FAIL nomxleneanjcruaez: RuntimeError 응답 없음: ERROR-300 필수 값이 누락되어 있습니다. 요청인자를 참고 하십시오.
+FAIL nomxleneanjcruaez: RuntimeError 응답 없음: INFO-200 해당하는 데이터가 없습니다.
 FAIL nojepdqqaweusdfbi: RuntimeError 응답 없음: ERROR-300 필수 값이 누락되어 있습니다. 요청인자를 참고 하십시오.
 OK nswsyvysaidgdhsch: 1000/5021건, 2페이지
-FAIL nzbyfwhwaoanttzje: RuntimeError 응답 없음: ERROR-300 필수 값이 누락되어 있습니다. 요청인자를 참고 하십시오.
+FAIL nzbyfwhwaoanttzje: RuntimeError 응답 없음: INFO-200 해당하는 데이터가 없습니다.
 OK ninnagrlaelvtzfnt: 1000/138626건, 2페이지
 OK ndauywbhawaofrtlq: 17/17건, 1페이지
 OK ncsrgzrwabonoefxi: 167/167건, 1페이지
@@ -36,7 +36,7 @@ OK ngsyzvtlaqffhhthc: 191/191건, 1페이지
 OK ngqoyjbkaxutcpmot: 164/164건, 1페이지
 OK nlmqzojlayoicbxhw: 265/265건, 1페이지
 OK nwvrqwxyaytdsfvhu: 299/299건, 1페이지
-FAIL nbqbmccpamsvwebkn: RuntimeError 응답 없음: ERROR-300 필수 값이 누락되어 있습니다. 요청인자를 참고 하십시오.
+FAIL nbqbmccpamsvwebkn: RuntimeError 응답 없음: INFO-200 해당하는 데이터가 없습니다.
 OK nmkoorezaqwzfsixy: 211/211건, 1페이지
 OK negjnychalvyrcifv: 203/203건, 1페이지
 OK nayjnliqaexiioauy: 29/29건, 1페이지
@@ -48,18 +48,18 @@ FAIL nepfnxudavtvchtlu: RuntimeError 응답 없음: INFO-200 해당하는 데이
 OK nwbqublzajtcqpdae: 1000/16163건, 2페이지
 OK nkulntiravezskrjd: 1000/5329건, 2페이지
 OK nknsekyoahvonwlll: 1000/2306건, 2페이지
-FAIL nzpltgfqabtcpsmai: RuntimeError 응답 없음: ERROR-300 필수 값이 누락되어 있습니다. 요청인자를 참고 하십시오.
+OK nzpltgfqabtcpsmai: 1000/6792건, 2페이지
 OK npsofwddayuhqhfgh: 101/101건, 1페이지
 OK nxrkedghaikxodlja: 36/36건, 1페이지
-FAIL nqbeopthavwwfbekw: RuntimeError 응답 없음: ERROR-300 필수 값이 누락되어 있습니다. 요청인자를 참고 하십시오.
+OK nqbeopthavwwfbekw: 67/67건, 1페이지
 OK nbiwfpqbaipwgkhfr: 1000/8897건, 2페이지
-FAIL numwhtqhavaqssfle: RuntimeError 응답 없음: ERROR-300 필수 값이 누락되어 있습니다. 요청인자를 참고 하십시오.
-FAIL ncwgseseafwbuheph: RuntimeError 응답 없음: ERROR-300 필수 값이 누락되어 있습니다. 요청인자를 참고 하십시오.
+OK numwhtqhavaqssfle: 72/72건, 1페이지
+FAIL ncwgseseafwbuheph: RuntimeError 응답 없음: INFO-200 해당하는 데이터가 없습니다.
 OK BRIEF: 200/200건, 1페이지
 OK nmwywvbbajlawfrsk: 9/9건, 1페이지
 OK nzdppcljavkxnylqs: 1000/5144건, 2페이지
 OK nshnpsvaalefpwslj: 1000/9308건, 2페이지
-FAIL nbslryaradshbpbpm: RuntimeError 응답 없음: ERROR-300 필수 값이 누락되어 있습니다. 요청인자를 참고 하십시오.
+OK nbslryaradshbpbpm: 383/383건, 1페이지
 OK nlpoxcnfacjeiankg: 82/82건, 1페이지
 OK nhtegpibasggyssce: 15/15건, 1페이지
 OK nlfmqyizaorhysrgf: 123/123건, 1페이지
@@ -69,10 +69,10 @@ OK nsjmwljyauxvdodgh: 25/25건, 1페이지
 OK nsenmxrjatgxxndrm: 197/197건, 1페이지
 OK nmfcjtvmajsbhhckf: 1000/33810건, 2페이지
 OK nyioaasianxlkcqxs: 102/102건, 1페이지
-FAIL nprlapfmaufmqytet: RuntimeError 응답 없음: ERROR-300 필수 값이 누락되어 있습니다. 요청인자를 참고 하십시오.
+FAIL nprlapfmaufmqytet: RuntimeError 응답 없음: INFO-200 해당하는 데이터가 없습니다.
 OK nubbgpxmawmzkclkc: 136/136건, 1페이지
 OK nknmvzexapgiarqcd: 265/265건, 1페이지
-FAIL nekcaiymatialqlxr: RuntimeError 응답 없음: ERROR-300 필수 값이 누락되어 있습니다. 요청인자를 참고 하십시오.
+OK nekcaiymatialqlxr: 132/132건, 1페이지
 OK ncdawwizazvcivann: 344/344건, 1페이지
 OK nokivirranikoinnk: 55/55건, 1페이지
 OK nvarpwrqaklzxcmmp: 175/175건, 1페이지
@@ -94,16 +94,16 @@ OK nujtkaefaqkaqvsdm: 122/122건, 1페이지
 OK nztwkhgzakucszgls: 125/125건, 1페이지
 OK nabhvpvoadjjlckgw: 25/25건, 1페이지
 OK njwcdwalactbvidal: 32/32건, 1페이지
-FAIL nfzegpkvaclgtscxt: RuntimeError 응답 없음: ERROR-300 필수 값이 누락되어 있습니다. 요청인자를 참고 하십시오.
+OK nfzegpkvaclgtscxt: 22/22건, 1페이지
 OK niqfwqfuaazozqwrj: 240/240건, 1페이지
 OK nwaglmniarckeuvuh: 94/94건, 1페이지
 OK ANUREPORT: 7/7건, 1페이지
-FAIL ngytonzwavydlbbha: RuntimeError 응답 없음: ERROR-300 필수 값이 누락되어 있습니다. 요청인자를 참고 하십시오.
+FAIL ngytonzwavydlbbha: RuntimeError 응답 없음: INFO-200 해당하는 데이터가 없습니다.
 OK niykgszzaqxzdejiz: 265/265건, 1페이지
 OK nzygztwjapjjxayhe: 182/182건, 1페이지
 OK nbtkkkcoaffclmwoc: 490/490건, 1페이지
 OK nzkdlzgoadvnlcubt: 45/45건, 1페이지
-FAIL nfvmtaqoaldzhobsw: RuntimeError 응답 없음: ERROR-300 필수 값이 누락되어 있습니다. 요청인자를 참고 하십시오.
+OK nfvmtaqoaldzhobsw: 576/576건, 1페이지
 OK nnzoijvcaiexypqaf: 42/42건, 1페이지
 OK nipnblofawwyxdhmx: 530/530건, 1페이지
 OK nvbqusufapyxesqek: 139/139건, 1페이지
@@ -121,7 +121,7 @@ OK nryvgajaaeerxmdyb: 948/948건, 1페이지
 OK nalacaiwauxiynsxt: 269/269건, 1페이지
 OK ndaabdwcatyjpopzn: 1000/1521건, 2페이지
 OK nqflguqiachajqpaq: 1000/4140건, 2페이지
-FAIL njzofberazvhjncha: RuntimeError 응답 없음: ERROR-300 필수 값이 누락되어 있습니다. 요청인자를 참고 하십시오.
+OK njzofberazvhjncha: 1000/31396건, 2페이지
 OK nxcxrdmpaonzzbkic: 7/7건, 1페이지
 OK npvzeftnakulkqsfg: 286/286건, 1페이지
 OK ngktubbaavswhlnle: 1000/5975건, 2페이지
@@ -136,7 +136,7 @@ OK nrjoiyzqaxpwfzuut: 316/316건, 1페이지
 OK nzmimeepazxkubdpn: 1000/21513건, 2페이지
 OK nbdlhufiaebnmjfxf: 1000/4743건, 2페이지
 OK nzjvrirbauqmffblj: 460/460건, 1페이지
-FAIL ncrwiahparxrpodcv: RuntimeError 응답 없음: ERROR-300 필수 값이 누락되어 있습니다. 요청인자를 참고 하십시오.
+OK ncrwiahparxrpodcv: 700/700건, 1페이지
 OK njlyptmbatwuwjtxf: 45/45건, 1페이지
 OK nkhynxdkagqtlgsqg: 227/227건, 1페이지
 OK nhedurlwawoquyxwn: 1000/1275건, 2페이지
@@ -144,31 +144,31 @@ OK npfoswpxawimahqlt: 89/89건, 1페이지
 OK nfzxkpetatunooatq: 89/89건, 1페이지
 OK nptukpvcaxiaaaffa: 164/164건, 1페이지
 FAIL nneiozjtawpqhaidq: RuntimeError 응답 없음: INFO-200 해당하는 데이터가 없습니다.
-FAIL noqtcnaiatcpgepvt: RuntimeError 응답 없음: ERROR-300 필수 값이 누락되어 있습니다. 요청인자를 참고 하십시오.
-FAIL nrsldhjpaemrmolla: RuntimeError 응답 없음: ERROR-300 필수 값이 누락되어 있습니다. 요청인자를 참고 하십시오.
+OK noqtcnaiatcpgepvt: 32/32건, 1페이지
+OK nrsldhjpaemrmolla: 1000/2101건, 2페이지
 OK nvqbafvaajdiqhehi: 349/349건, 1페이지
-FAIL nttmdfdcaakvibdar: RuntimeError 응답 없음: ERROR-300 필수 값이 누락되어 있습니다. 요청인자를 참고 하십시오.
-FAIL nrkqqbvfanfybishu: RuntimeError 응답 없음: ERROR-300 필수 값이 누락되어 있습니다. 요청인자를 참고 하십시오.
-FAIL ncryefyuaflxnqbqo: RuntimeError 응답 없음: ERROR-300 필수 값이 누락되어 있습니다. 요청인자를 참고 하십시오.
-FAIL napvpafracrdkxmoq: RuntimeError 응답 없음: ERROR-300 필수 값이 누락되어 있습니다. 요청인자를 참고 하십시오.
-FAIL ncocpgfiaoituanbr: RuntimeError 응답 없음: ERROR-300 필수 값이 누락되어 있습니다. 요청인자를 참고 하십시오.
+OK nttmdfdcaakvibdar: 1000/1270건, 2페이지
+OK nrkqqbvfanfybishu: 826/826건, 1페이지
+OK ncryefyuaflxnqbqo: 19/19건, 1페이지
+OK napvpafracrdkxmoq: 3/3건, 1페이지
+OK ncocpgfiaoituanbr: 1000/1967건, 2페이지
 OK nmykqpjxamciskklk: 73/73건, 1페이지
-FAIL nxjuyqnxadtotdrbw: RuntimeError 응답 없음: ERROR-300 필수 값이 누락되어 있습니다. 요청인자를 참고 하십시오.
-FAIL nuvypcdgahexhvrjt: RuntimeError 응답 없음: ERROR-300 필수 값이 누락되어 있습니다. 요청인자를 참고 하십시오.
+OK nxjuyqnxadtotdrbw: 1000/1774건, 2페이지
+OK nuvypcdgahexhvrjt: 1000/2198건, 2페이지
 OK nzhjpcyhahczgglqc: 1000/1542건, 2페이지
 FAIL nlcqadrmachptelsf: RuntimeError 응답 없음: INFO-200 해당하는 데이터가 없습니다.
-FAIL nzgjnvnraowulzqwl: RuntimeError 응답 없음: ERROR-300 필수 값이 누락되어 있습니다. 요청인자를 참고 하십시오.
+OK nzgjnvnraowulzqwl: 62/62건, 1페이지
 OK nfcoioopazrwmjrgs: 1000/29010건, 2페이지
 OK nknalejkafmvgzmpt: 314/314건, 1페이지
-FAIL npbzvuwvasdqldskm: RuntimeError 응답 없음: ERROR-300 필수 값이 누락되어 있습니다. 요청인자를 참고 하십시오.
+FAIL npbzvuwvasdqldskm: RuntimeError 응답 없음: INFO-200 해당하는 데이터가 없습니다.
 OK nufjqmgtawuzxhila: 1000/1527건, 2페이지
 OK nauvppbxargkmyovh: 1000/4336건, 2페이지
-FAIL nqfvrbsdafrmuzixe: RuntimeError 응답 없음: ERROR-300 필수 값이 누락되어 있습니다. 요청인자를 참고 하십시오.
+FAIL nqfvrbsdafrmuzixe: RuntimeError 응답 없음: INFO-200 해당하는 데이터가 없습니다.
 OK negnlnyvatsjwocar: 299/299건, 1페이지
 OK nexgtxtmaamffofof: 610/610건, 1페이지
-FAIL nuizrfvoaepvwrjtz: RuntimeError 응답 없음: ERROR-300 필수 값이 누락되어 있습니다. 요청인자를 참고 하십시오.
-FAIL nbzyjjyoamdqqjorw: RuntimeError 응답 없음: ERROR-300 필수 값이 누락되어 있습니다. 요청인자를 참고 하십시오.
-FAIL nkalemivaqmoibxro: RuntimeError 응답 없음: ERROR-300 필수 값이 누락되어 있습니다. 요청인자를 참고 하십시오.
+FAIL nuizrfvoaepvwrjtz: RuntimeError 응답 없음: INFO-200 해당하는 데이터가 없습니다.
+FAIL nbzyjjyoamdqqjorw: RuntimeError 응답 없음: INFO-200 해당하는 데이터가 없습니다.
+OK nkalemivaqmoibxro: 3/3건, 1페이지
 OK nktulghcadyhmiqxi: 474/474건, 1페이지
 OK nepjpxkkabqiqpbvk: 9/9건, 1페이지
 OK nxrvzonlafugpqjuh: 359/359건, 1페이지
@@ -178,15 +178,15 @@ OK RESREPORT: 257/257건, 1페이지
 OK npmbwjybaffxwvbbk: 52/52건, 1페이지
 OK nlugechzaowgqlopk: 158/158건, 1페이지
 OK ndkuweviadcqkbjdl: 1000/3408건, 2페이지
-FAIL nwbpacrgavhjryiph: RuntimeError 응답 없음: ERROR-300 필수 값이 누락되어 있습니다. 요청인자를 참고 하십시오.
-FAIL ndiwuqmpambgvnfsj: RuntimeError 응답 없음: ERROR-300 필수 값이 누락되어 있습니다. 요청인자를 참고 하십시오.
+OK nwbpacrgavhjryiph: 1000/1925건, 2페이지
+OK ndiwuqmpambgvnfsj: 1000/1729건, 2페이지
 OK nduvpkzfatqsoonnc: 164/164건, 1페이지
 OK nvkfeqbsacvlzjmea: 771/771건, 1페이지
 OK nusxjbgeahffxfrzl: 108/108건, 1페이지
 OK njythywqasrxkjxpv: 285/285건, 1페이지
 OK ncydhlphalaqvuzph: 71/71건, 1페이지
 OK ndbehlnaagkjdvmdu: 64/64건, 1페이지
-FAIL VCONFPHCONFLIST: RuntimeError 응답 없음: ERROR-300 필수 값이 누락되어 있습니다. 요청인자를 참고 하십시오.
+OK VCONFPHCONFLIST: 69/69건, 1페이지
 OK VCONFSUBCCONFLIST: 199/199건, 1페이지
 FAIL VCONFDETAIL: RuntimeError 응답 없음: ERROR-300 필수 값이 누락되어 있습니다. 요청인자를 참고 하십시오.
 OK VCONFATTACRCLIST: 382/382건, 1페이지
@@ -238,13 +238,13 @@ FAIL BILLINFODETAIL: RuntimeError 응답 없음: ERROR-300 필수 값이 누락�
 OK BILLJUDGE: 1000/37214건, 2페이지
 OK BUDGETJUDGE: 454/454건, 1페이지
 OK BILLSESSPROD: 439/439건, 1페이지
-FAIL BILLCNTMAIN: RuntimeError 응답 없음: ERROR-300 필수 값이 누락되어 있습니다. 요청인자를 참고 하십시오.
-FAIL BILLCNTCMIT: RuntimeError 응답 없음: ERROR-300 필수 값이 누락되어 있습니다. 요청인자를 참고 하십시오.
-FAIL BILLCNTLAWDIV: RuntimeError 응답 없음: ERROR-300 필수 값이 누락되어 있습니다. 요청인자를 참고 하십시오.
-FAIL BILLCNTLAWCMIT: RuntimeError 응답 없음: ERROR-300 필수 값이 누락되어 있습니다. 요청인자를 참고 하십시오.
-FAIL BILLCNTPRPSR: RuntimeError 응답 없음: ERROR-300 필수 값이 누락되어 있습니다. 요청인자를 참고 하십시오.
+OK BILLCNTMAIN: 16/16건, 1페이지
+OK BILLCNTCMIT: 26/26건, 1페이지
+OK BILLCNTLAWDIV: 26/26건, 1페이지
+OK BILLCNTLAWCMIT: 25/25건, 1페이지
+OK BILLCNTPRPSR: 4/4건, 1페이지
 OK BILLCNTRSVT: 25/25건, 1페이지
-FAIL PTTRCP: RuntimeError 응답 없음: ERROR-300 필수 값이 누락되어 있습니다. 요청인자를 참고 하십시오.
+OK PTTRCP: 368/368건, 1페이지
 FAIL PTTINFOPPSR: RuntimeError 응답 없음: ERROR-300 필수 값이 누락되어 있습니다. 요청인자를 참고 하십시오.
 FAIL PTTINFODETAIL: RuntimeError 응답 없음: ERROR-300 필수 값이 누락되어 있습니다. 요청인자를 참고 하십시오.
 OK PTTJUDGE: 1000/4097건, 2페이지
@@ -253,21 +253,21 @@ FAIL BILLJUDGECONF: RuntimeError 응답 없음: ERROR-300 필수 값이 누락�
 FAIL BILLLWJUDGECONF: RuntimeError 응답 없음: ERROR-300 필수 값이 누락되어 있습니다. 요청인자를 참고 하십시오.
 FAIL BUDGETADJUDGE: RuntimeError 응답 없음: ERROR-300 필수 값이 누락되어 있습니다. 요청인자를 참고 하십시오.
 FAIL BUDGETJUDGECONF: RuntimeError 응답 없음: ERROR-300 필수 값이 누락되어 있습니다. 요청인자를 참고 하십시오.
-FAIL PTTCNTMAIN: RuntimeError 응답 없음: ERROR-300 필수 값이 누락되어 있습니다. 요청인자를 참고 하십시오.
+OK PTTCNTMAIN: 21/21건, 1페이지
 OK AUDITREPORTRESULT: 358/358건, 1페이지
 OK ENBCONFBILL: 1000/1485건, 2페이지
 OK ALLNABOPBLM: 1000/2541건, 2페이지
 FAIL NAMEMBEREVENT: RuntimeError 응답 없음: ERROR-300 필수 값이 누락되어 있습니다. 요청인자를 참고 하십시오.
-FAIL VCONFBUDGETCONFLIST: RuntimeError 응답 없음: ERROR-300 필수 값이 누락되어 있습니다. 요청인자를 참고 하십시오.
-FAIL VCONFSPCCONFLIST: RuntimeError 응답 없음: ERROR-300 필수 값이 누락되어 있습니다. 요청인자를 참고 하십시오.
-FAIL VCONFAPIGCONFLIST: RuntimeError 응답 없음: ERROR-300 필수 값이 누락되어 있습니다. 요청인자를 참고 하십시오.
-FAIL VCONFPIPCONFLIST: RuntimeError 응답 없음: ERROR-300 필수 값이 누락되어 있습니다. 요청인자를 참고 하십시오.
-FAIL VCONFCFRMCONFLIST: RuntimeError 응답 없음: ERROR-300 필수 값이 누락되어 있습니다. 요청인자를 참고 하십시오.
-FAIL VCONFCHCONFLIST: RuntimeError 응답 없음: ERROR-300 필수 값이 누락되어 있습니다. 요청인자를 참고 하십시오.
-FAIL VCONFJMCONFLIST: RuntimeError 응답 없음: ERROR-300 필수 값이 누락되어 있습니다. 요청인자를 참고 하십시오.
-FAIL VCONFDNACONFLIST: RuntimeError 응답 없음: ERROR-300 필수 값이 누락되어 있습니다. 요청인자를 참고 하십시오.
-FAIL VCONFSNACONFLIST: RuntimeError 응답 없음: ERROR-300 필수 값이 누락되어 있습니다. 요청인자를 참고 하십시오.
-FAIL VCONFFDCONFLIST: RuntimeError 응답 없음: ERROR-300 필수 값이 누락되어 있습니다. 요청인자를 참고 하십시오.
+OK VCONFBUDGETCONFLIST: 53/53건, 1페이지
+OK VCONFSPCCONFLIST: 80/80건, 1페이지
+OK VCONFAPIGCONFLIST: 426/426건, 1페이지
+OK VCONFPIPCONFLIST: 37/37건, 1페이지
+OK VCONFCFRMCONFLIST: 78/78건, 1페이지
+OK VCONFCHCONFLIST: 44/44건, 1페이지
+OK VCONFJMCONFLIST: 3/3건, 1페이지
+OK VCONFDNACONFLIST: 1/1건, 1페이지
+OK VCONFSNACONFLIST: 6/6건, 1페이지
+FAIL VCONFFDCONFLIST: RuntimeError 응답 없음: INFO-200 해당하는 데이터가 없습니다.
 FAIL VCONFATTAPPENDIXLIST: RuntimeError 응답 없음: ERROR-300 필수 값이 누락되어 있습니다. 요청인자를 참고 하십시오.
 OK VCONFATTQNALIST: 1000/3129건, 2페이지
-완료: 성공 194, 실패 77
+완료: 성공 235, 실패 36
