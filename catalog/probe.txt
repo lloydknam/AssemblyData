@@ -1,4 +1,4 @@
-# probe 2026-12-04T16:36:53Z
+# probe 2026-12-04T16:46:48Z
 OK ncnpwqimabagvdmky: 11/11건, 1페이지
 OK nxycgjkkayfqaynjz: 209/209건, 1페이지
 OK njnuvjckavvwaohhj: 27/27건, 1페이지
@@ -173,7 +173,7 @@ OK nktulghcadyhmiqxi: 454/454건, 1페이지
 OK nepjpxkkabqiqpbvk: 9/9건, 1페이지
 OK nxrvzonlafugpqjuh: 359/359건, 1페이지
 OK nljgwkpgacamiyjod: 37/37건, 1페이지
-FAIL npeslxqbanwkimebr: RuntimeError 응답 없음: ERROR-300 필수 값이 누락되어 있습니다. 요청인자를 참고 하십시오.
+FAIL npeslxqbanwkimebr: RuntimeError 응답 없음: INFO-200 해당하는 데이터가 없습니다.
 OK RESREPORT: 257/257건, 1페이지
 OK npmbwjybaffxwvbbk: 52/52건, 1페이지
 OK nlugechzaowgqlopk: 158/158건, 1페이지
