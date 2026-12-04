@@ -83,6 +83,64 @@ async function viewHome() {
   }
 }
 
+async function viewBills(page = 1) {
+  app.innerHTML = `
+    <section class="sec"><div class="row"><h2>의안 · 22대</h2><span class="muted" id="bn">불러오는 중…</span></div>
+      <div class="chips" id="bchips">
+        <button class="chip on" data-f="">전체</button>
+        <button class="chip" data-f="pending">계류 중</button>
+        <button class="chip" data-f="done">처리 완료</button>
+      </div>
+      <div class="searchbox"><input id="bq" aria-label="의안 검색" placeholder="의안명 검색 (예: 기후, 연금)"></div>
+    </section>
+    <div id="blist"><span class="muted">불러오는 중…</span></div>
+    <div class="row" id="bpager"></div>
+    <p class="muted">출처: 열린국회정보 의안 검색 (TVBPMBILL11) · 최근 발의순</p>`;
+  let filter = '';
+  let q = '';
+  const load = async () => {
+    const qs = new URLSearchParams({ AGE: '22', pIndex: String(page), pSize: '30' });
+    if (q) qs.set('BILL_NAME', q);
+    document.getElementById('blist').innerHTML = '<span class="muted">불러오는 중…</span>';
+    try {
+      const r = await fetch(`${WORKER_URL}/raw/TVBPMBILL11?${qs}`);
+      const body = await r.json();
+      const parts = body.TVBPMBILL11 || [];
+      const total = parts[0]?.head?.[0]?.list_total_count || 0;
+      let rows = parts[1]?.row || [];
+      if (filter === 'pending') rows = rows.filter(b => !b.PROC_RESULT);
+      if (filter === 'done') rows = rows.filter(b => !!b.PROC_RESULT);
+      document.getElementById('bn').textContent = `총 ${Number(total).toLocaleString()}건`;
+      document.getElementById('blist').innerHTML = rows.length ? rows.map(b => `
+        <a class="card" href="${esc(b.DETAIL_LINK || '#')}" target="_blank" rel="noopener">
+          <strong>${esc(b.BILL_NAME)}</strong>
+          <small>${esc(b.PROPOSE_DT || '')} · 발의 ${esc((b.PROPOSER || '-').slice(0, 40))}</small>
+          <small>${esc(b.COMMITTEE || '소관위 미정')} · ${b.PROC_RESULT ? esc(b.PROC_RESULT) : '계류 중'}</small>
+        </a>`).join('') : '<p class="muted">표시할 의안이 없습니다.</p>';
+      const pages = Math.ceil(total / 30);
+      document.getElementById('bpager').innerHTML = `
+        <button class="ghost" id="bprev" ${page <= 1 ? 'disabled' : ''}>이전</button>
+        <span class="muted">${page} / ${pages || 1}</span>
+        <button class="ghost" id="bnext" ${page >= pages ? 'disabled' : ''}>다음</button>`;
+      document.getElementById('bprev')?.addEventListener('click', () => { location.hash = `#/menu/2/${page - 1}`; });
+      document.getElementById('bnext')?.addEventListener('click', () => { location.hash = `#/menu/2/${page + 1}`; });
+    } catch (e) {
+      document.getElementById('blist').innerHTML = '<div class="notice">의안 자료를 불러오지 못했습니다.</div>';
+    }
+  };
+  document.querySelectorAll('#bchips .chip').forEach(btn => btn.addEventListener('click', () => {
+    filter = btn.dataset.f;
+    document.querySelectorAll('#bchips .chip').forEach(x => x.classList.toggle('on', x === btn));
+    load();
+  }));
+  let timer;
+  document.getElementById('bq').addEventListener('input', e => {
+    clearTimeout(timer);
+    timer = setTimeout(() => { q = e.target.value.trim(); load(); }, 400);
+  });
+  load();
+}
+
 async function viewMenu(id) {
   const c = await catalog();
   const menu = c.menus[Number(id)];
@@ -345,9 +403,10 @@ document.getElementById('bcount').textContent = `발의 ${totalB}건`;
 
 function route() {
   const h = location.hash.replace(/^#\/?/, '');
-  const [a, b] = h.split('/');
+  const [a, b, c] = h.split('/');
   document.body.classList.toggle('wide', localStorage.getItem('wide') === '1');
   if (!a) return viewHome();
+  if (a === 'menu' && b === '2') return viewBills(Math.max(1, Number(c || 1)));
   if (a === 'menu') return viewMenu(b);
   if (a === 'api') return viewApi(decodeURIComponent(b));
   if (a === 'search') return viewSearch(decodeURIComponent(b || ''));
