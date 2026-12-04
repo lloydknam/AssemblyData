@@ -1,0 +1,40 @@
+name: collect-assembly-data
+on:
+  workflow_dispatch:
+    inputs:
+      codes:
+        description: "API 코드 목록 (쉼표 구분). 비우면 파일럿 3종"
+        required: false
+        default: ""
+      age:
+        description: "국회 대수"
+        required: false
+        default: "22"
+  schedule:
+    - cron: "17 2 * * 1"   # 매주 월요일 11:17 KST
+permissions:
+  contents: write
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 수집 (키는 Secrets에서만 읽음)
+        env:
+          ASSEMBLY_KEY: ${{ secrets.ASSEMBLY_KEY }}
+          CODES: ${{ github.event.inputs.codes }}
+          AGE: ${{ github.event.inputs.age }}
+        run: |
+          args="--age ${AGE:-22}"
+          if [ -n "$CODES" ]; then args="$args --codes $CODES"; fi
+          python3 collector/fetch.py $args
+      - name: 변경분 커밋
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/
+          git diff --cached --quiet || git commit -m "data: 수집 갱신 $(date -u +%F)"
+          git push

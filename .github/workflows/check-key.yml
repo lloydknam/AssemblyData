@@ -1,0 +1,26 @@
+name: check-assembly-key
+on:
+  workflow_dispatch:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 국회 Open API 키 확인 (키 값은 마스킹)
+        env:
+          ASSEMBLY_KEY: ${{ secrets.ASSEMBLY_KEY }}
+        run: |
+          echo "::add-mask::$ASSEMBLY_KEY"
+          code=$(curl -s -A "Mozilla/5.0" -o /tmp/r.json -w "%{http_code}" \
+            "https://open.assembly.go.kr/portal/openapi/TVBPMBILL11?KEY=${ASSEMBLY_KEY}&Type=json&AGE=22&pIndex=1&pSize=2")
+          echo "HTTP $code"
+          python3 -c "import json;d=json.load(open('/tmp/r.json'));h=d[list(d)[0]][0]['head'];print('총건수:',h[0]['list_total_count'],'/',h[1]['RESULT'])"
+
+      - name: 법제처 OPEN API 확인 (OC 값은 마스킹)
+        env:
+          LAW_OC: ${{ secrets.LAW_OC }}
+        run: |
+          echo "::add-mask::$LAW_OC"
+          code=$(curl -s -A "Mozilla/5.0" -o /tmp/law.xml -w "%{http_code}" \
+            "https://www.law.go.kr/DRF/lawSearch.do?OC=${LAW_OC}&target=law&type=XML&query=국가재정법")
+          echo "HTTP $code"
+          head -c 300 /tmp/law.xml | sed "s/${LAW_OC}/***OC***/g"; echo

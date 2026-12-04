@@ -1,0 +1,144 @@
+// 클사무관의 국회터미널 — 해시 라우터 + 메뉴·API 화면 (빌드 없이 동작)
+// 키는 브라우저에 없다. 실시간 조회는 Worker(준비 중), 미리 받은 데이터는 data/ JSON.
+const app = document.getElementById('app');
+let CATALOG = null;
+
+const DATA_NOTE = '이 화면의 데이터는 아직 수집 전입니다. 수집 워크플로가 돌면 data/{API코드}.json에서 자동으로 채워집니다.';
+
+async function catalog() {
+  if (!CATALOG) CATALOG = await (await fetch('catalog/apis.json')).json();
+  return CATALOG;
+}
+
+// Worker 주소. 배포 후 여기에 넣는다. 비어 있으면 실시간 조회를 끈다.
+const WORKER_URL = '';
+
+async function loadStatic(code) {
+  // 레포의 작은 기준 자료(gzip JSON). 브라우저의 DecompressionStream으로 푼다.
+  const r = await fetch(`data/${code}.json.gz`);
+  if (!r.ok) return null;
+  const stream = r.body.pipeThrough(new DecompressionStream('gzip'));
+  return JSON.parse(await new Response(stream).text());
+}
+
+async function loadLive(code) {
+  if (!WORKER_URL) return null;
+  const r = await fetch(`${WORKER_URL}/raw/${code}?pSize=5`);
+  if (!r.ok) return null;
+  return r.json();
+}
+
+function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+
+async function viewHome() {
+  const c = await catalog();
+  app.innerHTML = `
+    <h1>오늘</h1>
+    <p class="muted">국회 열린국회정보 Open API ${c.apis.length}종을 ${c.menus.length}개 메뉴로 묶었습니다.</p>
+    <div class="notice">${DATA_NOTE}</div>
+    <h2>메뉴</h2>
+    <div class="grid">${c.menus.map(m => `
+      <a class="card" href="#/menu/${m.id}">${esc(m.name)}<small>API ${m.count}종</small></a>`).join('')}
+    </div>`;
+}
+
+async function viewMenu(id) {
+  const c = await catalog();
+  const menu = c.menus[Number(id)];
+  if (!menu) return notFound();
+  const items = c.apis.filter(a => a.menu === menu.name);
+  app.innerHTML = `
+    <h1>${esc(menu.name)}</h1>
+    <p class="muted">API ${items.length}종</p>
+    ${items.map(a => `
+      <a class="card" href="#/api/${esc(a.code)}">${esc(a.name)}<small>${esc(a.org)} · ${esc(a.code)}</small></a>`).join('')}`;
+}
+
+async function viewApi(code) {
+  const c = await catalog();
+  const a = c.apis.find(x => x.code === code);
+  if (!a) return notFound();
+  const stat = await loadStatic(code).catch(() => null);
+  const live = stat ? null : await loadLive(code).catch(() => null);
+  const example = `https://open.assembly.go.kr/portal/openapi/${a.code}?KEY=발급받은키&Type=json&pIndex=1&pSize=5`;
+  app.innerHTML = `
+    <h1>${esc(a.name)}</h1>
+    <p class="muted">${esc(a.org)} · 메뉴: <a href="#/menu/${c.menus.findIndex(m => m.name === a.menu)}">${esc(a.menu)}</a></p>
+    ${stat ? `<p class="muted">저장된 자료 ${stat.count}건 · 갱신 ${esc(stat.fetched_at)}</p>${rowsTable(stat.rows.slice(0, 20))}`
+      : live ? `<p class="muted">실시간 조회(최근 5건)</p>${rowsTable(live[Object.keys(live)[0]]?.[1]?.row || [])}`
+      : `<div class="notice">${DATA_NOTE}</div>`}
+    <h2>호출 주소 (키는 서버에서만 붙음)</h2>
+    <pre>${esc(example)}</pre>
+    <p class="muted">API 코드: <code>${esc(a.code)}</code></p>`;
+}
+
+function rowsTable(rows) {
+  if (!rows.length) return '<p class="muted">표시할 항목이 없습니다.</p>';
+  const cols = Object.keys(rows[0]).slice(0, 6);
+  return `<div style="overflow-x:auto"><table><tr>${cols.map(c => `<th>${esc(c)}</th>`).join('')}</tr>` +
+    rows.map(r => `<tr>${cols.map(c => `<td>${esc(r[c])}</td>`).join('')}</tr>`).join('') + '</table></div>';
+}
+
+async function viewSearch(q = '') {
+  const c = await catalog();
+  app.innerHTML = `
+    <h1>검색</h1>
+    <input type="search" id="q" placeholder="API 이름, 기관, 메뉴 (예: 표결, 예산, 회의록)" value="${esc(q)}">
+    <div id="results"></div>`;
+  const input = document.getElementById('q');
+  const draw = () => {
+    const word = input.value.trim();
+    const hits = word ? c.apis.filter(a => (a.name + ' ' + a.org + ' ' + a.menu).includes(word)).slice(0, 50) : [];
+    document.getElementById('results').innerHTML = hits.length
+      ? hits.map(a => `<a class="card" href="#/api/${esc(a.code)}">${esc(a.name)}<small>${esc(a.menu)} · ${esc(a.org)}</small></a>`).join('')
+      : (word ? '<p class="muted">일치하는 API가 없습니다.</p>' : '');
+  };
+  input.addEventListener('input', draw);
+  draw();
+}
+
+async function viewAll() {
+  const c = await catalog();
+  app.innerHTML = `
+    <h1>전체 API</h1>
+    <p class="muted">${c.apis.length}종을 메뉴 순서대로 나열합니다.</p>
+    ${c.menus.map(m => `<h2>${esc(m.name)} <span class="muted">${m.count}</span></h2>` +
+      c.apis.filter(a => a.menu === m.name).map(a => `<a class="card" href="#/api/${esc(a.code)}">${esc(a.name)}<small>${esc(a.code)}</small></a>`).join('')).join('')}`;
+}
+
+function viewAiPlaceholder() {
+  app.innerHTML = `
+    <h1>AI 검색</h1>
+    <div class="notice">AI 검색은 새 Worker를 배포한 뒤 켜집니다. 예산 프리즘 Worker의 LLM 경로를 사용하며, 답은 찾아온 자료 안에서만 만들고 출처를 붙입니다.</div>`;
+}
+
+function notFound() { app.innerHTML = `<h1>페이지를 찾을 수 없습니다</h1><p><a href="#/">처음으로</a></p>`; }
+
+function route() {
+  const h = location.hash.replace(/^#\/?/, '');
+  const [a, b] = h.split('/');
+  document.body.classList.toggle('wide', localStorage.getItem('wide') === '1');
+  if (!a) return viewHome();
+  if (a === 'menu') return viewMenu(b);
+  if (a === 'api') return viewApi(decodeURIComponent(b));
+  if (a === 'search') return viewSearch();
+  if (a === 'all') return viewAll();
+  if (a === 'ai') return viewAiPlaceholder();
+  return notFound();
+}
+
+const wideBtn = document.getElementById('wide');
+function syncWide() {
+  const on = document.body.classList.contains('wide');
+  wideBtn.setAttribute('aria-pressed', String(on));
+  wideBtn.textContent = on ? '모바일로 보기' : '넓게 보기';
+}
+wideBtn.addEventListener('click', () => {
+  const on = !document.body.classList.contains('wide');
+  localStorage.setItem('wide', on ? '1' : '0');
+  document.body.classList.toggle('wide', on);
+  syncWide();
+});
+window.addEventListener('hashchange', route);
+route();
+syncWide();

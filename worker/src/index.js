@@ -1,0 +1,79 @@
+// 클사무관의 국회터미널 프록시
+// - GET /raw/{API코드}?age=22&pIndex=1&pSize=100
+// - 허용 목록(allow.json)에 있는 API만 통과
+// - 응답은 KV에 캐시 (기본 6시간)
+// - IP별 분당 호출 제한, 허용된 사이트에서 온 요청만 CORS 허용
+// - 키(ASSEMBLY_KEY)는 secret에만 두고 응답에 넣지 않는다
+
+import ALLOW from "../allow.json";
+
+const BASE = "https://open.assembly.go.kr/portal/openapi/";
+const TTL = 60 * 60 * 6;
+const PER_MIN = 60;
+const ALLOWED = new Set(ALLOW);
+
+function corsHeaders(origin, env) {
+  const list = (env.ALLOWED_ORIGINS || "").split(",").map(s => s.trim());
+  const ok = list.includes(origin);
+  return {
+    "Access-Control-Allow-Origin": ok ? origin : list[0],
+    "Access-Control-Allow-Methods": "GET",
+    "Vary": "Origin",
+  };
+}
+
+function json(body, status, headers) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { "Content-Type": "application/json; charset=utf-8", ...headers },
+  });
+}
+
+async function rateLimited(env, ip) {
+  const minute = Math.floor(Date.now() / 60000);
+  const key = `rl:${ip}:${minute}`;
+  const n = Number((await env.CACHE.get(key)) || 0) + 1;
+  await env.CACHE.put(key, String(n), { expirationTtl: 120 });
+  return n > PER_MIN;
+}
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    const origin = request.headers.get("Origin") || "";
+    const cors = corsHeaders(origin, env);
+
+    if (request.method !== "GET") return json({ error: "method" }, 405, cors);
+    if (url.pathname === "/health") return json({ ok: true }, 200, cors);
+
+    const m = url.pathname.match(/^\/raw\/([A-Za-z0-9_]+)$/);
+    if (!m) return json({ error: "not_found" }, 404, cors);
+    const code = m[1];
+    if (!ALLOWED.has(code)) return json({ error: "not_allowed" }, 403, cors);
+
+    if (await rateLimited(env, request.headers.get("CF-Connecting-IP") || "anon")) {
+      return json({ error: "rate_limited" }, 429, cors);
+    }
+
+    const age = url.searchParams.get("age") || "22";
+    const pIndex = Math.max(1, Number(url.searchParams.get("pIndex") || 1));
+    const pSize = Math.min(100, Math.max(1, Number(url.searchParams.get("pSize") || 100)));
+    const cacheKey = `raw:${code}:${age}:${pIndex}:${pSize}`;
+
+    const hit = await env.CACHE.get(cacheKey);
+    if (hit) return new Response(hit, { headers: { "Content-Type": "application/json; charset=utf-8", "X-Cache": "HIT", ...cors } });
+
+    const q = new URLSearchParams({ KEY: env.ASSEMBLY_KEY, Type: "json", pIndex: String(pIndex), pSize: String(pSize) });
+    if (url.searchParams.has("age")) q.set("AGE", age);
+    const upstream = await fetch(`${BASE}${code}?${q}`, { headers: { "User-Agent": "Mozilla/5.0 assembly-terminal" } });
+    const text = await upstream.text();
+    if (!upstream.ok) return json({ error: "upstream", status: upstream.status }, 502, cors);
+
+    // 오류 응답은 캐시하지 않는다
+    if (!text.includes('"INFO-000"') && !text.includes('"INFO-200"')) {
+      return new Response(text, { status: 502, headers: { "Content-Type": "application/json; charset=utf-8", ...cors } });
+    }
+    await env.CACHE.put(cacheKey, text, { expirationTtl: TTL });
+    return new Response(text, { headers: { "Content-Type": "application/json; charset=utf-8", "X-Cache": "MISS", ...cors } });
+  },
+};
