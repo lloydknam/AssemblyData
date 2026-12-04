@@ -8,16 +8,29 @@
 </head>
 <body>
 <header class="top">
-  <a href="#/" class="brand">클사무관의 국회터미널</a>
-  <button id="wide" class="ghost" type="button" aria-pressed="false">넓게 보기</button>
+  <div class="top-row">
+    <span class="logo">국</span>
+    <a href="#/" class="brand">클사무관의 국회터미널</a>
+    <button id="wide" class="ghost" type="button" aria-pressed="false">넓게 보기</button>
+  </div>
+  <form class="searchbox" id="gsearch" role="search">
+    <input id="gq" aria-label="통합 검색" placeholder="의원·의안·법률·회의록 검색 또는 질문" autocomplete="off">
+  </form>
+  <div class="chips">
+    <a class="chip on" href="#/">오늘</a>
+    <a class="chip" href="#/members">의원</a>
+    <a class="chip" href="#/menu/2">의안</a>
+    <a class="chip" href="#/menu/3">회의록</a>
+    <a class="chip" href="#/menu/5">표결</a>
+    <a class="chip" href="#/all">전체 API</a>
+  </div>
 </header>
 <main id="app" aria-live="polite"></main>
-<nav class="bottom" aria-label="주 메뉴">
+<nav class="bottom" aria-label="하단 메뉴">
   <a href="#/">오늘</a>
-  <a href="#/search">검색</a>
+  <a href="#/ai">AI 검색</a>
   <a href="#/members">의원</a>
-  <a href="#/menu/1">의안</a>
-  <a href="#/ai">AI</a>
+  <a href="#/menu/2">의안</a>
   <a href="#/all">전체</a>
 </nav>
 <script type="module" src="app.js"></script>

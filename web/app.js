@@ -31,15 +31,56 @@ async function loadLive(code) {
 function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 
 async function viewHome() {
-  const c = await catalog();
   app.innerHTML = `
-    <h1>오늘</h1>
-    <p class="muted">국회 열린국회정보 Open API ${c.apis.length}종을 ${c.menus.length}개 메뉴로 묶었습니다.</p>
-    <div class="notice">${DATA_NOTE}</div>
-    <h2>메뉴</h2>
-    <div class="grid">${c.menus.map(m => `
-      <a class="card" href="#/menu/${m.id}">${esc(m.name)}<small>API ${m.count}종</small></a>`).join('')}
-    </div>`;
+    <section class="sec"><div class="row"><h2>의원 현황 · 22대</h2><a class="more" href="#/members">목록 보기</a></div>
+      <div class="card" id="party"><span class="muted">불러오는 중…</span></div></section>
+    <section class="sec"><div class="row"><h2>입법 깔때기 · 22대</h2></div>
+      <div class="card" id="funnel"><span class="muted">불러오는 중…</span></div></section>
+    <section class="sec"><div class="row"><h2>최근 발의 의안</h2><a class="more" href="#/menu/2">더 보기</a></div>
+      <div id="recent"><span class="muted">불러오는 중…</span></div></section>
+    <section class="sec"><div class="row"><h2>오늘 일정 · 본회의 처리</h2></div>
+      <div class="card"><span class="muted">일정·표결 API 연결 준비 중입니다. 지금은 열린국회정보 데이터를 실시간으로 가져오는 화면만 연결돼 있습니다.</span></div></section>
+    <footer class="credit"><span class="brand-mark">LLOYD'S BALCONY LAB<span class="star">*</span></span>
+      <span>with claude · GitHub(@lloydknam)</span><span>출처: 국회사무처 열린국회정보(공공누리 1유형)</span></footer>`;
+
+  // 1) 의원 현황: 저장된 인적사항에서 정당별 집계
+  try {
+    const rows = await members();
+    const cnt = {};
+    rows.forEach(r => { const k = r.POLY_NM || '기타'; cnt[k] = (cnt[k] || 0) + 1; });
+    const top = Object.entries(cnt).sort((a, b) => b[1] - a[1]);
+    const main = top.slice(0, 4), etc = top.slice(4).reduce((a, b) => a + b[1], 0);
+    if (etc) main.push(['기타', etc]);
+    const total = rows.length;
+    document.getElementById('party').innerHTML = `
+      <div class="big"><span class="num">${total}</span> 재적 의원</div>
+      ${main.map(([k, v], i) => `<div class="bar-row"><span class="lbl">${esc(k)}</span>
+        <div class="bar"><i style="width:${Math.round(v / total * 100)}%;background:${['#1E40AF','#2563EB','#3B82F6','#60A5FA','#94A3B8'][i]}"></i></div>
+        <b class="mono">${v}</b></div>`).join('')}
+      <small class="muted">정당을 누르면 의원 목록으로 이동 · 출처: 열린국회정보 국회의원 인적사항</small>`;
+  } catch (e) {
+    document.getElementById('party').innerHTML = '<span class="muted">의원 데이터를 불러오지 못했습니다.</span>';
+  }
+
+  // 2)·3) 실시간: 22대 의안 목록 (Worker 경유)
+  try {
+    const r = await fetch(`${WORKER_URL}/raw/TVBPMBILL11?AGE=22&pIndex=1&pSize=5`);
+    const body = await r.json();
+    const parts = body.TVBPMBILL11 || [];
+    const total = parts[0]?.head?.[0]?.list_total_count || 0;
+    const rows = parts[1]?.row || [];
+    document.getElementById('funnel').innerHTML = `
+      <div class="bar-row"><span class="lbl">발의</span>
+        <div class="bar"><i style="width:100%;background:#1E40AF"></i></div><b class="mono">${Number(total).toLocaleString()}</b></div>
+      <small class="muted">상정·소위·법사위·가결 단계는 의안 상태 집계 API 연결 후 표시됩니다.</small>`;
+    document.getElementById('recent').innerHTML = rows.length ? rows.map(b => `
+      <div class="card"><strong>${esc(b.BILL_NAME)}</strong>
+        <small>${esc(b.PROPOSE_DT || '')} · 발의 ${esc(b.PROPOSER || '-')}</small></div>`).join('')
+      : '<span class="muted">의안 자료가 없습니다.</span>';
+  } catch (e) {
+    document.getElementById('funnel').innerHTML = '<span class="muted">의안 데이터를 불러오지 못했습니다.</span>';
+    document.getElementById('recent').innerHTML = '';
+  }
 }
 
 async function viewMenu(id) {
@@ -284,7 +325,7 @@ function route() {
   if (!a) return viewHome();
   if (a === 'menu') return viewMenu(b);
   if (a === 'api') return viewApi(decodeURIComponent(b));
-  if (a === 'search') return viewSearch();
+  if (a === 'search') return viewSearch(decodeURIComponent(b || ''));
   if (a === 'all') return viewAll();
   if (a === 'ai') return viewAiPlaceholder();
   if (a === 'members') return viewMembers();
@@ -307,3 +348,10 @@ wideBtn.addEventListener('click', () => {
 window.addEventListener('hashchange', route);
 route();
 syncWide();
+
+document.getElementById('gsearch').addEventListener('submit', e => {
+  e.preventDefault();
+  const q = document.getElementById('gq').value.trim();
+  if (!q) return;
+  location.hash = '#/search/' + encodeURIComponent(q);
+});
