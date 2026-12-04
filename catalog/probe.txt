@@ -1,4 +1,4 @@
-# probe 2026-12-04T16:46:48Z
+# probe 2026-12-04T18:03:39Z
 OK ncnpwqimabagvdmky: 11/11건, 1페이지
 OK nxycgjkkayfqaynjz: 209/209건, 1페이지
 OK njnuvjckavvwaohhj: 27/27건, 1페이지
@@ -24,7 +24,7 @@ OK TBPRESSCONF: 1000/19147건, 2페이지
 FAIL nomxleneanjcruaez: RuntimeError 응답 없음: INFO-200 해당하는 데이터가 없습니다.
 FAIL nojepdqqaweusdfbi: RuntimeError 응답 없음: INFO-200 해당하는 데이터가 없습니다.
 OK nswsyvysaidgdhsch: 1000/5022건, 2페이지
-FAIL nzbyfwhwaoanttzje: RuntimeError 응답 없음: INFO-200 해당하는 데이터가 없습니다.
+OK nzbyfwhwaoanttzje: 59/59건, 1페이지
 OK ninnagrlaelvtzfnt: 1000/138626건, 2페이지
 OK ndauywbhawaofrtlq: 17/17건, 1페이지
 OK ncsrgzrwabonoefxi: 167/167건, 1페이지
@@ -54,7 +54,7 @@ OK nxrkedghaikxodlja: 36/36건, 1페이지
 OK nqbeopthavwwfbekw: 67/67건, 1페이지
 OK nbiwfpqbaipwgkhfr: 1000/8897건, 2페이지
 OK numwhtqhavaqssfle: 72/72건, 1페이지
-FAIL ncwgseseafwbuheph: RuntimeError 응답 없음: INFO-200 해당하는 데이터가 없습니다.
+OK ncwgseseafwbuheph: 6/6건, 1페이지
 OK BRIEF: 200/200건, 1페이지
 OK nmwywvbbajlawfrsk: 9/9건, 1페이지
 OK nzdppcljavkxnylqs: 1000/5145건, 2페이지
@@ -144,7 +144,7 @@ OK npfoswpxawimahqlt: 89/89건, 1페이지
 OK nfzxkpetatunooatq: 89/89건, 1페이지
 OK nptukpvcaxiaaaffa: 164/164건, 1페이지
 FAIL nneiozjtawpqhaidq: RuntimeError 응답 없음: INFO-200 해당하는 데이터가 없습니다.
-OK noqtcnaiatcpgepvt: 31/31건, 1페이지
+OK noqtcnaiatcpgepvt: 29/29건, 1페이지
 OK nrsldhjpaemrmolla: 1000/2101건, 2페이지
 OK nvqbafvaajdiqhehi: 349/349건, 1페이지
 OK nttmdfdcaakvibdar: 1000/1270건, 2페이지
@@ -160,13 +160,13 @@ FAIL nlcqadrmachptelsf: RuntimeError 응답 없음: INFO-200 해당하는 데이
 OK nzgjnvnraowulzqwl: 62/62건, 1페이지
 OK nfcoioopazrwmjrgs: 1000/29010건, 2페이지
 OK nknalejkafmvgzmpt: 339/339건, 1페이지
-OK npbzvuwvasdqldskm: 5/5건, 1페이지
+OK npbzvuwvasdqldskm: 13/13건, 1페이지
 OK nufjqmgtawuzxhila: 1000/1527건, 2페이지
 OK nauvppbxargkmyovh: 1000/4338건, 2페이지
-OK nqfvrbsdafrmuzixe: 109/109건, 1페이지
+OK nqfvrbsdafrmuzixe: 1000/1777건, 2페이지
 OK negnlnyvatsjwocar: 299/299건, 1페이지
 OK nexgtxtmaamffofof: 610/610건, 1페이지
-OK nuizrfvoaepvwrjtz: 1/1건, 1페이지
+OK nuizrfvoaepvwrjtz: 3/3건, 1페이지
 OK nbzyjjyoamdqqjorw: 6/6건, 1페이지
 OK nkalemivaqmoibxro: 3/3건, 1페이지
 OK nktulghcadyhmiqxi: 454/454건, 1페이지
@@ -211,16 +211,16 @@ OK NANETPBLMYEAR: 46/46건, 1페이지
 OK NANETPBLMLEGINEW: 312/312건, 1페이지
 OK EVENTSCHEDULEMUSEUM: 31/31건, 1페이지
 FAIL NANETPBLMLEGI: RuntimeError 응답 없음: INFO-200 해당하는 데이터가 없습니다.
-OK SPGRPSCHEDULE: 1000/1395건, 2페이지
+OK SPGRPSCHEDULE: 1000/1396건, 2페이지
 OK NABOPBLMDCSNREPORT: 33/33건, 1페이지
 OK NABOPBLMTAXGOV: 7/7건, 1페이지
-OK SPGRPPRESS: 1000/3817건, 2페이지
+OK SPGRPPRESS: 1000/3818건, 2페이지
 OK NABOPBLMECNGOV: 6/6건, 1페이지
 OK DIPLOMACYWORD: 1000/1212건, 2페이지
 OK ALLSCHEDULE: 1000/95011건, 2페이지
 OK DIPLOMACYTREND: 45/45건, 1페이지
 OK ALLNAMEMBER: 1000/3296건, 2페이지
-FAIL ALLBILL: RuntimeError 응답 없음: ERROR-300 필수 값이 누락되어 있습니다. 요청인자를 참고 하십시오.
+OK ALLBILL: 1/1건, 1페이지
 OK ALLNASPBLM: 326/326건, 1페이지
 OK DIPLOMACYREVLAW: 803/803건, 1페이지
 OK ALLNANETPBLM: 449/449건, 1페이지
@@ -270,4 +270,4 @@ OK VCONFSNACONFLIST: 6/6건, 1페이지
 FAIL VCONFFDCONFLIST: RuntimeError 응답 없음: INFO-200 해당하는 데이터가 없습니다.
 FAIL VCONFATTAPPENDIXLIST: RuntimeError 응답 없음: INFO-200 해당하는 데이터가 없습니다.
 OK VCONFATTQNALIST: 1000/3129건, 2페이지
-완료: 성공 247, 실패 24
+완료: 성공 250, 실패 21
