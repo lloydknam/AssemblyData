@@ -45,6 +45,20 @@ def rows_and_total(body, code):
     return rows, total
 
 
+def resolve(extra, key, age):
+    """값이 "@코드.필드"면 그 목록 API의 첫 행에서 필드 값을 가져온다 (probe용 시드)."""
+    out = {}
+    for k, v in (extra or {}).items():
+        if isinstance(v, str) and v.startswith("@"):
+            scode, field = v[1:].split(".", 1)
+            body = get_page(scode, key, age, 1)
+            rows, _ = rows_and_total(body, scode)
+            out[k] = str(rows[0][field]) if rows else ""
+        else:
+            out[k] = v
+    return out
+
+
 def fetch_code(code, key, age, max_pages, extra=None):
     rows, page = [], 1
     total = None
@@ -77,7 +91,8 @@ def main():
     ok = fail = 0
     for code in [c.strip() for c in args.codes.split(",") if c.strip()]:  # 빈 코드는 건너뜀
         try:
-            rows, total, pages = fetch_code(code, key, args.age, args.max_pages, params.get(code))
+            extra = resolve(params.get(code), key, args.age)
+            rows, total, pages = fetch_code(code, key, args.age, args.max_pages, extra)
             drop = DROP.get(code, set())
             rows = [{k: v for k, v in r.items() if k not in drop} for r in rows]
             doc = {"code": code, "age": args.age, "fetched_at": now,
