@@ -971,7 +971,7 @@ async function viewPrism(parts) {
 /* ================= 8. AI ================= */
 const STOP = new Set(['관련', '법안', '법률안', '의안', '어느', '어떤', '무엇', '뭐', '누구', '누구야', '몇', '많이', '많아', '많은', '있나', '있나요', '있어', '있는', '알려줘', '알려', '주세요', '현황', '대한', '관한', '위원회', '위원', '국회', '얼마나', '최근', '요즘', '언제', '어디', '정리', '해줘', '보여줘', '의원', '어떻게', '했어', '했나', '지금']);
 // 법안 이름에 실제로 쓰이는 말로 넓혀 찾는다
-const SYN = { 저출생: ['저출산', '출산'], 저출산: ['저출생', '출산'], 출산: ['저출산'], AI: ['인공지능'], 인공지능: ['인공지능'], 전세: ['임대차', '전세사기'], 전세사기: ['임대차'], 부동산: ['주택', '임대차'], 집값: ['주택'],
+const SYN = { 저출생: ['저출산', '출생'], 저출산: ['저출생'], 출산: ['저출산', '출생'], AI: ['인공지능'], 인공지능: ['인공지능'], 전세: ['임대차', '전세사기'], 전세사기: ['임대차'], 부동산: ['주택', '임대차'], 집값: ['주택'],
   노인: ['고령'], 고령화: ['고령', '저출산'], 의대: ['의료', '의사'], 의료: ['의료법'], 기후: ['탄소중립', '기후위기'], 탄소: ['탄소중립'], 반도체: ['반도체'], 청년: ['청년'], 장애인: ['장애인'], 아동: ['아동', '아이'], 육아: ['육아', '영유아', '보육'] };
 function keywords(q) {
   return [...new Set(q.replace(/[?？!.,"'“”‘’()]/g, ' ').split(/\s+/)
@@ -1032,7 +1032,7 @@ function viewAi() {
     try {
       const r = await fetch(AI_API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ q, sources: src, llm: 'gemini' }) });
       const j = await r.json();
-      fill('aio', !r.ok || !j.answer ? fail(j.error || 'AI 답을 받지 못했습니다.') : `<section class="card"><h2>답</h2><div style="white-space:pre-wrap">${esc(j.answer).replace(/■ 사업 자료/g, '■ 국회 자료').replace(/■ 재정통계/g, '■ 통계').replace(/\[(\d+)\]/g, '<b style="color:var(--accent)">[$1]</b>')}</div><p class="sub">${esc(j.name || '')}</p></section>
+      fill('aio', !r.ok || !j.answer ? fail(j.error || 'AI 답을 받지 못했습니다.') : `<section class="card"><h2>답</h2><div style="white-space:pre-wrap">${esc(j.answer.replace(/■[^\n]*\n+\s*자료에서 확인되지 않음\.?\s*(?=\n■|$)/g, '').trim()).replace(/■ 사업 자료/g, '■ 국회 자료').replace(/■ 재정통계/g, '■ 통계').replace(/\[(\d+)\]/g, '<b style="color:var(--accent)">[$1]</b>')}</div><p class="sub">${esc(j.name || '')}</p></section>
         <section class="card"><h2>찾은 자료</h2>${src.map((x, i) => `<${x.id ? `a href="#/bill/${E(x.id)}"` : 'div'} class="item"><div class="t" style="font-size:14px">[${i + 1}] ${esc(x.title)}</div><div class="m">${esc(x.source)} · ${esc(x.facts)}</div></${x.id ? 'a' : 'div'}>`).join('')}</section>`);
     } catch (e) { fill('aio', fail('AI 서버에 연결하지 못했습니다.')); }
     fill('ais', '');
