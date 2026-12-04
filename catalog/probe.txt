@@ -1,4 +1,4 @@
-# probe 2026-12-04T15:37:13Z
+# probe 2026-12-04T15:47:30Z
 OK ncnpwqimabagvdmky: 11/11건, 1페이지
 OK nxycgjkkayfqaynjz: 209/209건, 1페이지
 OK njnuvjckavvwaohhj: 27/27건, 1페이지
@@ -188,17 +188,17 @@ OK ncydhlphalaqvuzph: 71/71건, 1페이지
 OK ndbehlnaagkjdvmdu: 64/64건, 1페이지
 OK VCONFPHCONFLIST: 69/69건, 1페이지
 OK VCONFSUBCCONFLIST: 199/199건, 1페이지
-FAIL VCONFDETAIL: RuntimeError 응답 없음: ERROR-300 필수 값이 누락되어 있습니다. 요청인자를 참고 하십시오.
+FAIL VCONFDETAIL: KeyError 'CONF_ID'
 OK VCONFATTACRCLIST: 382/382건, 1페이지
 OK VCONFATTEXPLANLIST: 1000/2020건, 2페이지
 OK VCONFATTATBLIST: 295/295건, 1페이지
-FAIL VCONFBLLLIST: RuntimeError 응답 없음: ERROR-300 필수 값이 누락되어 있습니다. 요청인자를 참고 하십시오.
+FAIL VCONFBLLLIST: KeyError 'CONF_ID'
 OK VCONFBILLLIST: 1000/212711건, 2페이지
-FAIL VCONFBILLCONFLIST: RuntimeError 응답 없음: ERROR-300 필수 값이 누락되어 있습니다. 요청인자를 참고 하십시오.
+FAIL VCONFBILLCONFLIST: RuntimeError 응답 없음: INFO-200 해당하는 데이터가 없습니다.
 OK nkimylolanvseqagq: 1000/1836건, 2페이지
-FAIL NAMEMBERLEGISCHEDULE: RuntimeError 응답 없음: ERROR-300 필수 값이 누락되어 있습니다. 요청인자를 참고 하십시오.
+OK NAMEMBERLEGISCHEDULE: 131/131건, 1페이지
 OK AUDITREPORTVISIBILITY: 960/960건, 1페이지
-FAIL NAMEMBERCMITSCHEDULE: RuntimeError 응답 없음: ERROR-300 필수 값이 누락되어 있습니다. 요청인자를 참고 하십시오.
+OK NAMEMBERCMITSCHEDULE: 131/131건, 1페이지
 OK INVESTREPORTRESULT: 8/8건, 1페이지
 OK CHILDRENOPENRESULT: 21/21건, 1페이지
 OK CHILDRENGREATBILL: 29/29건, 1페이지
@@ -206,7 +206,7 @@ OK CLAWSTATE: 9/9건, 1페이지
 OK CLAWLEGI: 25/25건, 1페이지
 OK WEBCASTREALTIEM: 28/28건, 1페이지
 OK WEBCASTVCONF: 1000/15717건, 2페이지
-FAIL NAMEMBERLEGIPTT: RuntimeError 응답 없음: ERROR-300 필수 값이 누락되어 있습니다. 요청인자를 참고 하십시오.
+FAIL NAMEMBERLEGIPTT: RuntimeError 응답 없음: INFO-200 해당하는 데이터가 없습니다.
 OK NANETPBLMYEAR: 46/46건, 1페이지
 OK NANETPBLMLEGINEW: 312/312건, 1페이지
 OK EVENTSCHEDULEMUSEUM: 31/31건, 1페이지
@@ -233,8 +233,8 @@ OK ALLNAFIPBLM: 583/583건, 1페이지
 OK ENSCHEDULENOTICE: 1000/21152건, 2페이지
 OK ENPRESS: 1000/1167건, 2페이지
 OK BILLRCP: 1000/137325건, 2페이지
-FAIL BILLINFOPPSR: RuntimeError 응답 없음: ERROR-300 필수 값이 누락되어 있습니다. 요청인자를 참고 하십시오.
-FAIL BILLINFODETAIL: RuntimeError 응답 없음: ERROR-300 필수 값이 누락되어 있습니다. 요청인자를 참고 하십시오.
+OK BILLINFOPPSR: 62/62건, 1페이지
+OK BILLINFODETAIL: 1/1건, 1페이지
 OK BILLJUDGE: 1000/37214건, 2페이지
 OK BUDGETJUDGE: 454/454건, 1페이지
 OK BILLSESSPROD: 439/439건, 1페이지
@@ -249,10 +249,10 @@ FAIL PTTINFOPPSR: RuntimeError 응답 없음: ERROR-300 필수 값이 누락되�
 FAIL PTTINFODETAIL: RuntimeError 응답 없음: ERROR-300 필수 값이 누락되어 있습니다. 요청인자를 참고 하십시오.
 OK PTTJUDGE: 1000/4097건, 2페이지
 OK BILLREPORT: 1000/2223건, 2페이지
-FAIL BILLJUDGECONF: RuntimeError 응답 없음: ERROR-300 필수 값이 누락되어 있습니다. 요청인자를 참고 하십시오.
-FAIL BILLLWJUDGECONF: RuntimeError 응답 없음: ERROR-300 필수 값이 누락되어 있습니다. 요청인자를 참고 하십시오.
-FAIL BUDGETADJUDGE: RuntimeError 응답 없음: ERROR-300 필수 값이 누락되어 있습니다. 요청인자를 참고 하십시오.
-FAIL BUDGETJUDGECONF: RuntimeError 응답 없음: ERROR-300 필수 값이 누락되어 있습니다. 요청인자를 참고 하십시오.
+FAIL BILLJUDGECONF: RuntimeError 응답 없음: INFO-200 해당하는 데이터가 없습니다.
+FAIL BILLLWJUDGECONF: RuntimeError 응답 없음: INFO-200 해당하는 데이터가 없습니다.
+FAIL BUDGETADJUDGE: RuntimeError 응답 없음: INFO-200 해당하는 데이터가 없습니다.
+FAIL BUDGETJUDGECONF: RuntimeError 응답 없음: INFO-200 해당하는 데이터가 없습니다.
 OK PTTCNTMAIN: 21/21건, 1페이지
 OK AUDITREPORTRESULT: 358/358건, 1페이지
 OK ENBCONFBILL: 1000/1485건, 2페이지
@@ -268,6 +268,6 @@ OK VCONFJMCONFLIST: 3/3건, 1페이지
 OK VCONFDNACONFLIST: 1/1건, 1페이지
 OK VCONFSNACONFLIST: 6/6건, 1페이지
 FAIL VCONFFDCONFLIST: RuntimeError 응답 없음: INFO-200 해당하는 데이터가 없습니다.
-FAIL VCONFATTAPPENDIXLIST: RuntimeError 응답 없음: ERROR-300 필수 값이 누락되어 있습니다. 요청인자를 참고 하십시오.
+FAIL VCONFATTAPPENDIXLIST: KeyError 'CONF_ID'
 OK VCONFATTQNALIST: 1000/3129건, 2페이지
-완료: 성공 235, 실패 36
+완료: 성공 239, 실패 32
