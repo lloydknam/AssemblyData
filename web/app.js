@@ -88,8 +88,6 @@ async function viewBills(page = 1) {
     <section class="sec"><div class="row"><h2>의안 · 22대</h2><span class="muted" id="bn">불러오는 중…</span></div>
       <div class="chips" id="bchips">
         <button class="chip on" data-f="">전체</button>
-        <button class="chip" data-f="pending">계류 중</button>
-        <button class="chip" data-f="done">처리 완료</button>
       </div>
       <div class="searchbox"><input id="bq" aria-label="의안 검색" placeholder="의안명 검색 (예: 기후, 연금)"></div>
     </section>
@@ -115,7 +113,7 @@ async function viewBills(page = 1) {
         <a class="card" href="${esc(b.DETAIL_LINK || '#')}" target="_blank" rel="noopener">
           <strong>${esc(b.BILL_NAME)}</strong>
           <small>${esc(b.PROPOSE_DT || '')} · 발의 ${esc((b.PROPOSER || '-').slice(0, 40))}</small>
-          <small>${esc(b.COMMITTEE || '소관위 미정')} · ${b.PROC_RESULT ? esc(b.PROC_RESULT) : '계류 중'}</small>
+          <small>${esc(b.COMMITTEE || '소관위 미정')}${b.PROC_RESULT ? ' · ' + esc(b.PROC_RESULT) : ''}</small>
         </a>`).join('') : '<p class="muted">표시할 의안이 없습니다.</p>';
       const pages = Math.ceil(total / 30);
       document.getElementById('bpager').innerHTML = `
