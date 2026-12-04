@@ -14,6 +14,8 @@ BASE = "https://open.assembly.go.kr/portal/openapi/"
 UA = {"User-Agent": "Mozilla/5.0 (assemblydata aggregate)"}
 KEY = os.environ.get("ASSEMBLY_KEY", "").strip()
 OUT = "data"
+T0 = time.time()
+BUDGET = float(os.environ.get("BUDGET_MIN", "38")) * 60  # 이 시간이 지나면 새 표결은 다음 실행으로 미루고 저장한다
 
 
 def call(code, **params):
@@ -120,6 +122,9 @@ def build_votes():
             meta["v"] = have[bid]["v"]
             bills.append(meta)
             continue
+        if time.time() - T0 > BUDGET:
+            bills.append(meta)  # 의원별 표는 다음 실행에서
+            continue
         try:
             _, rows = call("nojepdqqaweusdfbi", AGE=22, BILL_ID=bid, pIndex=1, pSize=1000)
         except Exception as e:
@@ -140,7 +145,7 @@ def build_votes():
         meta["v"] = vec  # 임시: 아래에서 문자열로 바꾼다
         bills.append(meta)
         new += 1
-        time.sleep(0.3)
+        time.sleep(0.15)
         if new % 100 == 0:
             print(f"  새로 받은 표결 {new}건")
     # 의원 수가 늘었을 수 있으니 모든 표결 문자열 길이를 맞춘다
