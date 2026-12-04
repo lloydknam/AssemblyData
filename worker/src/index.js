@@ -64,7 +64,7 @@ export default {
     if (hit) return new Response(hit, { headers: { "Content-Type": "application/json; charset=utf-8", "X-Cache": "HIT", ...cors } });
 
     const q = new URLSearchParams({ KEY: env.ASSEMBLY_KEY, Type: "json", pIndex: String(pIndex), pSize: String(pSize) });
-    if (url.searchParams.has("age")) q.set("AGE", age);
+    q.set("AGE", age); // 의안 계열 API는 AGE가 필요하고, 나머지는 무시한다
     const upstream = await fetch(`${BASE}${code}?${q}`, { headers: { "User-Agent": "Mozilla/5.0 assembly-terminal" } });
     const text = await upstream.text();
     if (!upstream.ok) return json({ error: "upstream", status: upstream.status }, 502, cors);
