@@ -2,40 +2,40 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0c10">
 <title>클사무관의 국회터미널</title>
-<link rel="stylesheet" href="style.css">
+<meta name="description" content="22대 국회의 의원·법안·표결·회의를 한눈에. 열린국회정보 실시간 자료.">
+<link rel="icon" href="assets/clerk.jpg">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="style.css?v=20261205">
 </head>
 <body>
-<header class="top">
-  <div class="top-row">
-    <span class="logo">국</span>
-    <a href="#/" class="brand">클사무관의 국회터미널</a>
-    <span class="live"><i></i>LIVE</span>
-    <button id="wide" class="ghost" type="button" aria-pressed="false">넓게 보기</button>
-  </div>
-  <form class="searchbox" id="gsearch" role="search">
-    <input id="gq" aria-label="통합 검색" placeholder="의원·의안·법률·회의록 검색 또는 질문" autocomplete="off">
-  </form>
-  <div class="chips">
-    <a class="chip on" href="#/">오늘</a>
-    <a class="chip" href="#/members">의원</a>
-    <a class="chip" href="#/menu/2">의안</a>
-    <a class="chip" href="#/minutes">회의 영상</a>
-    <a class="chip" href="#/votes">표결</a>
-    <a class="chip" href="#/budget">나라살림</a>
-    <a class="chip" href="#/map">지역구 지도</a>
-    <a class="chip" href="#/all">전체 API</a>
+<header class="ghead">
+  <a class="brand" href="#/"><img src="assets/clerk.jpg" alt="클사무관" width="46" height="46">
+    <h1>클사무관의 <em>국회터미널</em></h1></a>
+  <div class="hsearch" role="search">
+    <input id="gq" type="search" placeholder="의원·법안·위원회 검색" autocomplete="off" aria-label="통합 검색" enterkeyhint="search">
+    <button class="clr" id="gclr" type="button" aria-label="검색어 지우기" hidden>×</button>
+    <div id="gres"></div>
   </div>
 </header>
-<main id="app" aria-live="polite"></main>
-<nav class="bottom" aria-label="하단 메뉴">
-  <a href="#/">오늘</a>
-  <a href="#/ai">AI 검색</a>
-  <a href="#/members">의원</a>
-  <a href="#/menu/2">의안</a>
-  <a href="#/all">전체</a>
+<nav id="tabs" aria-label="주 메뉴">
+  <a href="#/" data-k="">오늘</a>
+  <a href="#/members" data-k="members">의원</a>
+  <a href="#/bills" data-k="bills">법안</a>
+  <a href="#/votes" data-k="votes">표결</a>
+  <a href="#/meetings" data-k="meetings">회의</a>
+  <a href="#/cmits" data-k="cmits">위원회</a>
+  <a href="#/prism" data-k="prism">국회지도</a>
+  <a href="#/ai" data-k="ai">AI</a>
 </nav>
-<script type="module" src="app.js"></script>
+<main id="app" aria-live="polite"></main>
+<footer>
+  <p class="notice">출처: 국회사무처 열린국회정보 Open API(공공누리 제1유형) · 법제처 국가법령정보. 실시간 자료는 6시간 단위로 캐시됩니다.
+    <a href="#/data">원자료 276종 보기</a> · <a href="https://lloydknam.github.io/AIBudget/" target="_blank" rel="noopener">클사무관의 예산 프리즘</a></p>
+  <a class="lab" href="https://github.com/lloydknam" target="_blank" rel="noopener" title="GitHub(@lloydknam)"><img src="assets/lockup-dark.svg" alt="Lloyd's Balcony Lab · with claude · GitHub(@lloydknam)" height="34"></a><span class="lab-note">*아직 실험 중</span>
+</footer>
+<script type="module" src="app.js?v=20261205"></script>
 </body>
 </html>
