@@ -66,14 +66,17 @@ async function viewApi(code) {
     ${stat ? `<h2>저장된 자료</h2><p class="muted">${stat.count}건 · 갱신 ${esc(stat.fetched_at)}</p>${rowsTable(stat.rows.slice(0, 20))}` : ''}
     <h2>실시간 조회</h2>
     ${WORKER_URL ? `
-      <p class="muted">필수 인자가 있는 API는 한 줄에 하나씩 <code>이름=값</code>으로 적고 조회하세요. 예: <code>DATE=2026-12-01</code></p>
-      <textarea id="params" rows="3" style="width:100%;font-size:14px" placeholder="AGE=22"></textarea>
+      ${a.required && a.required.length
+        ? `<div class="notice">필수 인자: ${a.required.map(esc).join(', ')} (한 줄에 하나씩 <code>이름=값</code>)</div>`
+        : `<p class="muted">필수 인자가 없습니다. 기본 조회가 바로 표시됩니다.</p>`}
+      <textarea id="params" rows="3" style="width:100%;font-size:14px" placeholder="${a.required && a.required.length ? a.required.map(r => r + '=').join('\n') : ''}"></textarea>
       <p><button class="ghost" id="go" type="button">조회</button> <span id="state" class="muted"></span></p>
       <div id="live"></div>` : `<div class="notice">실시간 조회 주소가 아직 연결되지 않았습니다.</div>`}
     <h2>호출 주소 (키는 서버에서만 붙음)</h2>
     <pre>${esc(example)}</pre>
     <p class="muted">API 코드: <code>${esc(a.code)}</code></p>`;
   if (!WORKER_URL) return;
+  if (a.required && a.required.length) { document.getElementById('state').textContent = '필수 인자를 채운 뒤 조회하세요'; }
   const run = async () => {
     const state = document.getElementById('state');
     const live = document.getElementById('live');
@@ -103,7 +106,7 @@ async function viewApi(code) {
     state.textContent ||= '';
   };
   document.getElementById('go').addEventListener('click', run);
-  run();
+  if (!(a.required && a.required.length)) run();
 }
 
 function rowsTable(rows) {

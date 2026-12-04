@@ -111,1657 +111,2091 @@
    "code": "ncnpwqimabagvdmky",
    "name": "NABO 경제재정수첩",
    "org": "",
-   "menu": "국회예산정책처"
+   "menu": "국회예산정책처",
+   "required": []
   },
   {
    "code": "nxycgjkkayfqaynjz",
    "name": "국회도서관 정책에 관한 행정정보 공표",
    "org": "",
-   "menu": "국회 행정·재정"
+   "menu": "국회 행정·재정",
+   "required": []
   },
   {
    "code": "njnuvjckavvwaohhj",
    "name": "NABO 추계 세제 이슈",
    "org": "",
-   "menu": "국회예산정책처"
+   "menu": "국회예산정책처",
+   "required": []
   },
   {
    "code": "ntmgtbxwaqrkrklzn",
    "name": "국회사무처 정보목록",
    "org": "",
-   "menu": "국회 행정·재정"
+   "menu": "국회 행정·재정",
+   "required": []
   },
   {
    "code": "npbizvcmabezbhcez",
    "name": "NABO Focus",
    "org": "",
-   "menu": "국회예산정책처"
+   "menu": "국회예산정책처",
+   "required": []
   },
   {
    "code": "nbxjdyrjaommhkiza",
    "name": "예산춘추",
    "org": "",
-   "menu": "국회예산정책처"
+   "menu": "국회예산정책처",
+   "required": []
   },
   {
    "code": "nrvsawtaauyihadij",
    "name": "인사청문회",
    "org": "",
-   "menu": "국정감사·조사·청문"
+   "menu": "국정감사·조사·청문",
+   "required": []
   },
   {
    "code": "nksbnuwbamgztpotg",
    "name": "국회도서관 정보목록",
    "org": "",
-   "menu": "국회 행정·재정"
+   "menu": "국회 행정·재정",
+   "required": []
   },
   {
    "code": "npffdutiapkzbfyvr",
    "name": "역대 국회의원 인적사항",
    "org": "",
-   "menu": "역대 국회·선거"
+   "menu": "역대 국회·선거",
+   "required": [
+    "UNIT_CD"
+   ]
   },
   {
    "code": "nzdoatdlaxeaqolvx",
    "name": "국회예산정책처 정보목록",
    "org": "",
-   "menu": "국회예산정책처"
+   "menu": "국회예산정책처",
+   "required": []
   },
   {
    "code": "TVBPMBILL11",
    "name": "법률안 심사 및 처리(의안검색)",
    "org": "",
-   "menu": "의안"
+   "menu": "의안",
+   "required": [
+    "AGE"
+   ]
   },
   {
    "code": "nyrggptbaislycxyt",
    "name": "국회입법조사처 정보목록",
    "org": "",
-   "menu": "국회 행정·재정"
+   "menu": "국회 행정·재정",
+   "required": []
   },
   {
    "code": "nohgwtzsamojdozky",
    "name": "종료된 입법예고",
    "org": "",
-   "menu": "입법예고"
+   "menu": "입법예고",
+   "required": [
+    "AGE"
+   ]
   },
   {
    "code": "nkyhxppmamrzejhij",
    "name": "국회뉴스ON_국회는 지금",
    "org": "",
-   "menu": "보도·뉴스"
+   "menu": "보도·뉴스",
+   "required": []
   },
   {
    "code": "ngnldmexasfdsgjaa",
    "name": "국회뉴스ON_상임위·본회의",
    "org": "",
-   "menu": "보도·뉴스"
+   "menu": "보도·뉴스",
+   "required": []
   },
   {
    "code": "ntbzdcigaongnbfxc",
    "name": "국회뉴스ON_의원 입법안",
    "org": "",
-   "menu": "보도·뉴스"
+   "menu": "보도·뉴스",
+   "required": []
   },
   {
    "code": "ncnyddauatqkofnfe",
    "name": "국회뉴스ON_부의장동향",
    "org": "",
-   "menu": "보도·뉴스"
+   "menu": "보도·뉴스",
+   "required": []
   },
   {
    "code": "navxqzpzafxazsobg",
    "name": "국회뉴스ON_사무총장동향",
    "org": "",
-   "menu": "보도·뉴스"
+   "menu": "보도·뉴스",
+   "required": []
   },
   {
    "code": "nmpmwlsxaavvjbizm",
    "name": "국회도서관 행정감시 행정정보 공표",
    "org": "",
-   "menu": "국회 행정·재정"
+   "menu": "국회 행정·재정",
+   "required": []
   },
   {
    "code": "noxbiocwawvechjkc",
    "name": "국회뉴스ON_국회동향기타",
    "org": "",
-   "menu": "보도·뉴스"
+   "menu": "보도·뉴스",
+   "required": []
   },
   {
    "code": "nyzrglyvagmrypezq",
    "name": "국회의원 위원회 경력",
    "org": "",
-   "menu": "국회의원"
+   "menu": "국회의원",
+   "required": []
   },
   {
    "code": "TBPRESSCONF",
    "name": "국회 기자회견장 사용현황",
    "org": "",
-   "menu": "문화·시설·행사"
+   "menu": "문화·시설·행사",
+   "required": []
   },
   {
    "code": null,
    "name": "OPEN API 전체 현황",
    "org": "",
-   "menu": "원자료"
+   "menu": "원자료",
+   "required": []
   },
   {
    "code": "nomxleneanjcruaez",
    "name": "전원위원회 일정",
    "org": "",
-   "menu": "일정"
+   "menu": "일정",
+   "required": [
+    "UNIT_CD"
+   ]
   },
   {
    "code": "nojepdqqaweusdfbi",
    "name": "국회의원 본회의 표결정보",
    "org": "",
-   "menu": "본회의·표결"
+   "menu": "본회의·표결",
+   "required": [
+    "BILL_ID",
+    "AGE"
+   ]
   },
   {
    "code": "nswsyvysaidgdhsch",
    "name": "국회채용정보",
    "org": "",
-   "menu": "국회 행정·재정"
+   "menu": "국회 행정·재정",
+   "required": []
   },
   {
    "code": "nzbyfwhwaoanttzje",
    "name": "본회의 회의록",
    "org": "",
-   "menu": "회의록·발언"
+   "menu": "회의록·발언",
+   "required": [
+    "DAE_NUM",
+    "CONF_DATE"
+   ]
   },
   {
    "code": "ninnagrlaelvtzfnt",
    "name": "보도자료",
    "org": "",
-   "menu": "보도·뉴스"
+   "menu": "보도·뉴스",
+   "required": []
   },
   {
    "code": "ndauywbhawaofrtlq",
    "name": "국회도서관 행정정보 공표목록",
    "org": "",
-   "menu": "국회 행정·재정"
+   "menu": "국회 행정·재정",
+   "required": []
   },
   {
    "code": "ncsrgzrwabonoefxi",
    "name": "NABO 조세분석 및 연구",
    "org": "",
-   "menu": "국회예산정책처"
+   "menu": "국회예산정책처",
+   "required": []
   },
   {
    "code": "naqdzohuagtisumcw",
    "name": "NABO 대한민국 지방재정",
    "org": "",
-   "menu": "국회예산정책처"
+   "menu": "국회예산정책처",
+   "required": []
   },
   {
    "code": "npggiwnfaihlruyso",
    "name": "국회의원 정책자료실",
    "org": "",
-   "menu": "국회의원"
+   "menu": "국회의원",
+   "required": []
   },
   {
    "code": "nxlcxbbkapsrjayur",
    "name": "국회입법조사처 연구보고서(이슈와 논점)",
    "org": "",
-   "menu": "국회입법조사처"
+   "menu": "국회입법조사처",
+   "required": []
   },
   {
    "code": "nezimfsfayvtciyvx",
    "name": "국회입법조사처 알림지(국회입법조사처보)",
    "org": "",
-   "menu": "국회입법조사처"
+   "menu": "국회입법조사처",
+   "required": []
   },
   {
    "code": "ngsyzvtlaqffhhthc",
    "name": "국회입법조사처 기타자료",
    "org": "",
-   "menu": "국회입법조사처"
+   "menu": "국회입법조사처",
+   "required": []
   },
   {
    "code": "ngqoyjbkaxutcpmot",
    "name": "국회도서관 업무추진비 집행현황",
    "org": "",
-   "menu": "국회 행정·재정"
+   "menu": "국회 행정·재정",
+   "required": []
   },
   {
    "code": "nlmqzojlayoicbxhw",
    "name": "국회입법조사처 업무추진비 집행현황",
    "org": "",
-   "menu": "국회 행정·재정"
+   "menu": "국회 행정·재정",
+   "required": []
   },
   {
    "code": "nwvrqwxyaytdsfvhu",
    "name": "국회의원 인적사항",
    "org": "",
-   "menu": "국회의원"
+   "menu": "국회의원",
+   "required": []
   },
   {
    "code": "nbqbmccpamsvwebkn",
    "name": "국회의원 정책 세미나 개최 현황",
    "org": "",
-   "menu": "국회의원"
+   "menu": "국회의원",
+   "required": [
+    "HOST_DT"
+   ]
   },
   {
    "code": "nmkoorezaqwzfsixy",
    "name": "지방의회 연수 교육일정",
    "org": "",
-   "menu": "문화·시설·행사"
+   "menu": "문화·시설·행사",
+   "required": []
   },
   {
    "code": "negjnychalvyrcifv",
    "name": "NABO 결산 분석",
    "org": "",
-   "menu": "국회예산정책처"
+   "menu": "국회예산정책처",
+   "required": []
   },
   {
    "code": "nayjnliqaexiioauy",
    "name": "법률안 심사 및 처리(본회의부의안건)",
    "org": "",
-   "menu": "본회의·표결"
+   "menu": "본회의·표결",
+   "required": []
   },
   {
    "code": "ngwksdbiacfrifqsi",
    "name": "국회뉴스ON_그건 이렇습니다",
    "org": "",
-   "menu": "보도·뉴스"
+   "menu": "보도·뉴스",
+   "required": []
   },
   {
    "code": "nyazvvwaarapcotdp",
    "name": "국회뉴스ON_발행물 및 보고서",
    "org": "",
-   "menu": "보도·뉴스"
+   "menu": "보도·뉴스",
+   "required": []
   },
   {
    "code": "nxtkyptyaolzcbfwl",
    "name": "법률안 심사 및 처리(위원회안, 대안)",
    "org": "",
-   "menu": "의안"
+   "menu": "의안",
+   "required": []
   },
   {
    "code": "nzsmstfjaswvtbzii",
    "name": "국회뉴스ON_의원의 맛과멋",
    "org": "",
-   "menu": "보도·뉴스"
+   "menu": "보도·뉴스",
+   "required": []
   },
   {
    "code": "nepfnxudavtvchtlu",
    "name": "국회뉴스ON_보좌진 이야기",
    "org": "",
-   "menu": "보도·뉴스"
+   "menu": "보도·뉴스",
+   "required": []
   },
   {
    "code": "nwbqublzajtcqpdae",
    "name": "법률안 심사 및 처리(계류의안)",
    "org": "",
-   "menu": "의안"
+   "menu": "의안",
+   "required": []
   },
   {
    "code": "nkulntiravezskrjd",
    "name": "국회뉴스ON_의원실 행사",
    "org": "",
-   "menu": "보도·뉴스"
+   "menu": "보도·뉴스",
+   "required": []
   },
   {
    "code": "nknsekyoahvonwlll",
    "name": "국회뉴스ON_의장동향",
    "org": "",
-   "menu": "보도·뉴스"
+   "menu": "보도·뉴스",
+   "required": []
   },
   {
    "code": "nzpltgfqabtcpsmai",
    "name": "법률안 심사 및 처리(처리의안)",
    "org": "",
-   "menu": "의안"
+   "menu": "의안",
+   "required": [
+    "AGE"
+   ]
   },
   {
    "code": "npsofwddayuhqhfgh",
    "name": "NABO 비용추계 및 재정전망",
    "org": "",
-   "menu": "국회예산정책처"
+   "menu": "국회예산정책처",
+   "required": []
   },
   {
    "code": "nxrkedghaikxodlja",
    "name": "NABO 대한민국 재정",
    "org": "",
-   "menu": "국회예산정책처"
+   "menu": "국회예산정책처",
+   "required": []
   },
   {
    "code": "nqbeopthavwwfbekw",
    "name": "역대 국회의원 위원회 경력",
    "org": "",
-   "menu": "역대 국회·선거"
+   "menu": "역대 국회·선거",
+   "required": [
+    "PROFILE_UNIT_CD"
+   ]
   },
   {
    "code": "nbiwfpqbaipwgkhfr",
    "name": "위원회 자료실",
    "org": "",
-   "menu": "위원회"
+   "menu": "위원회",
+   "required": []
   },
   {
    "code": "numwhtqhavaqssfle",
    "name": "국회의원 연구단체 등록현황",
    "org": "",
-   "menu": "연구단체"
+   "menu": "연구단체",
+   "required": [
+    "REGDAESU"
+   ]
   },
   {
    "code": "ncwgseseafwbuheph",
    "name": "위원회 회의록",
    "org": "",
-   "menu": "회의록·발언"
+   "menu": "회의록·발언",
+   "required": [
+    "DAE_NUM",
+    "CONF_DATE"
+   ]
   },
   {
    "code": "BRIEF",
    "name": "국회미래연구원 브리프형 심층분석 보고서",
    "org": "",
-   "menu": "도서관·미래연·법제실"
+   "menu": "도서관·미래연·법제실",
+   "required": []
   },
   {
    "code": "nmwywvbbajlawfrsk",
    "name": "NABO 대한민국 공공기관",
    "org": "",
-   "menu": "국회예산정책처"
+   "menu": "국회예산정책처",
+   "required": []
   },
   {
    "code": "nzdppcljavkxnylqs",
    "name": "NATV 뉴스_토론회/세미나",
    "org": "",
-   "menu": "보도·뉴스"
+   "menu": "보도·뉴스",
+   "required": []
   },
   {
    "code": "nshnpsvaalefpwslj",
    "name": "NATV 뉴스_기타",
    "org": "",
-   "menu": "보도·뉴스"
+   "menu": "보도·뉴스",
+   "required": []
   },
   {
    "code": "nbslryaradshbpbpm",
    "name": "본회의 처리안건_기타",
    "org": "",
-   "menu": "본회의·표결"
+   "menu": "본회의·표결",
+   "required": [
+    "AGE"
+   ]
   },
   {
    "code": "nlpoxcnfacjeiankg",
    "name": "의회외교 동향과 분석",
    "org": "",
-   "menu": "의회외교·English"
+   "menu": "의회외교·English",
+   "required": []
   },
   {
    "code": "nhtegpibasggyssce",
    "name": "국회입법조사처 연구보고서(국제통계 동향과 분석)",
    "org": "",
-   "menu": "국회입법조사처"
+   "menu": "국회입법조사처",
+   "required": []
   },
   {
    "code": "nlfmqyizaorhysrgf",
    "name": "국회입법조사처 연구보고서(국정감사관련(보고서))",
    "org": "",
-   "menu": "국회입법조사처"
+   "menu": "국회입법조사처",
+   "required": []
   },
   {
    "code": "nijtjlghaowvisahk",
    "name": "국회입법조사처 정책연구용역자료",
    "org": "",
-   "menu": "국회입법조사처"
+   "menu": "국회입법조사처",
+   "required": []
   },
   {
    "code": "nfhoxrreafqmtsesg",
    "name": "NABO 조세수첩",
    "org": "",
-   "menu": "국회예산정책처"
+   "menu": "국회예산정책처",
+   "required": []
   },
   {
    "code": "nsjmwljyauxvdodgh",
    "name": "NABO 재정동향 이슈",
    "org": "",
-   "menu": "국회예산정책처"
+   "menu": "국회예산정책처",
+   "required": []
   },
   {
    "code": "nsenmxrjatgxxndrm",
    "name": "NABO 경제ㆍ산업동향 이슈",
    "org": "",
-   "menu": "국회예산정책처"
+   "menu": "국회예산정책처",
+   "required": []
   },
   {
    "code": "nmfcjtvmajsbhhckf",
    "name": "국회의원 의정보고서",
    "org": "",
-   "menu": "국회의원"
+   "menu": "국회의원",
+   "required": []
   },
   {
    "code": "nyioaasianxlkcqxs",
    "name": "지역현안 입법지원 토론회 개최 내역",
    "org": "",
-   "menu": "도서관·미래연·법제실"
+   "menu": "도서관·미래연·법제실",
+   "required": []
   },
   {
    "code": "nprlapfmaufmqytet",
    "name": "역대 국회의원 현황",
    "org": "",
-   "menu": "역대 국회·선거"
+   "menu": "역대 국회·선거",
+   "required": [
+    "DAESU"
+   ]
   },
   {
    "code": "nubbgpxmawmzkclkc",
    "name": "역대 국회의장단 정보",
    "org": "",
-   "menu": "역대 국회·선거"
+   "menu": "역대 국회·선거",
+   "required": []
   },
   {
    "code": "nknmvzexapgiarqcd",
    "name": "국회예산정책처 업무추진비 집행현황",
    "org": "",
-   "menu": "국회예산정책처"
+   "menu": "국회예산정책처",
+   "required": []
   },
   {
    "code": "nekcaiymatialqlxr",
    "name": "본회의 일정",
    "org": "",
-   "menu": "일정"
+   "menu": "일정",
+   "required": [
+    "UNIT_CD"
+   ]
   },
   {
    "code": "ncdawwizazvcivann",
    "name": "9급 공개경쟁 채용현황",
    "org": "",
-   "menu": "국회 행정·재정"
+   "menu": "국회 행정·재정",
+   "required": []
   },
   {
    "code": "nokivirranikoinnk",
    "name": "역대 국회 선거일, 의원정수, 임기정보",
    "org": "",
-   "menu": "역대 국회·선거"
+   "menu": "역대 국회·선거",
+   "required": []
   },
   {
    "code": "nvarpwrqaklzxcmmp",
    "name": "역대 국회 정당별 국회의원 지역분포",
    "org": "",
-   "menu": "역대 국회·선거"
+   "menu": "역대 국회·선거",
+   "required": []
   },
   {
    "code": "ngdeoqgoablceakpp",
    "name": "역대 국회의원 재선 현황",
    "org": "",
-   "menu": "역대 국회·선거"
+   "menu": "역대 국회·선거",
+   "required": []
   },
   {
    "code": "nmkjkjpwaxfhwdnjl",
    "name": "역대 여성 국회의원 현황",
    "org": "",
-   "menu": "역대 국회·선거"
+   "menu": "역대 국회·선거",
+   "required": []
   },
   {
    "code": "nqxsurgrayxndzwjf",
    "name": "국회도서관 사업에 관한 행정정보 공표",
    "org": "",
-   "menu": "국회 행정·재정"
+   "menu": "국회 행정·재정",
+   "required": []
   },
   {
    "code": "ncfunqmvaeyhftgsq",
    "name": "국회도서관 기타 행정정보 공표",
    "org": "",
-   "menu": "국회 행정·재정"
+   "menu": "국회 행정·재정",
+   "required": []
   },
   {
    "code": "nxeytfqvawilyincp",
    "name": "NABO 예산 분석",
    "org": "",
-   "menu": "국회예산정책처"
+   "menu": "국회예산정책처",
+   "required": []
   },
   {
    "code": "nrbcmchtaaqktsbjf",
    "name": "예산정책연구",
    "org": "",
-   "menu": "국회예산정책처"
+   "menu": "국회예산정책처",
+   "required": []
   },
   {
    "code": "nakxneqwaouwyagim",
    "name": "정책연구용역",
    "org": "",
-   "menu": "국회예산정책처"
+   "menu": "국회예산정책처",
+   "required": []
   },
   {
    "code": "nozwevvqatjorgvoc",
    "name": "국회예산정책처 홍보물",
    "org": "",
-   "menu": "국회예산정책처"
+   "menu": "국회예산정책처",
+   "required": []
   },
   {
    "code": "nkcyfxwnanwqvlysg",
    "name": "국회예산정책처 연차보고서",
    "org": "",
-   "menu": "국회예산정책처"
+   "menu": "국회예산정책처",
+   "required": []
   },
   {
    "code": "nhllwdafacadantme",
    "name": "연도별 연구단체 건수",
    "org": "",
-   "menu": "연구단체"
+   "menu": "연구단체",
+   "required": []
   },
   {
    "code": "NARSBOOKDATA",
    "name": "국회입법조사처 연구보고서(외국입법·정책 분석)",
    "org": "",
-   "menu": "국회입법조사처"
+   "menu": "국회입법조사처",
+   "required": []
   },
   {
    "code": "FORUM",
    "name": "국회미래연구원 미래포럼",
    "org": "",
-   "menu": "도서관·미래연·법제실"
+   "menu": "도서관·미래연·법제실",
+   "required": []
   },
   {
    "code": "nzkepuxpasyzvbrsu",
    "name": "퇴직 공직자 취업이력 공시",
    "org": "",
-   "menu": "국회 행정·재정"
+   "menu": "국회 행정·재정",
+   "required": []
   },
   {
    "code": "naqngwqyayereswlo",
    "name": "의원실 지원경비 현황",
    "org": "",
-   "menu": "국회 행정·재정"
+   "menu": "국회 행정·재정",
+   "required": []
   },
   {
    "code": "nujtkaefaqkaqvsdm",
    "name": "입법고시(5급) 채용현황",
    "org": "",
-   "menu": "국회 행정·재정"
+   "menu": "국회 행정·재정",
+   "required": []
   },
   {
    "code": "nztwkhgzakucszgls",
    "name": "사업별 예산 편성 규모",
    "org": "",
-   "menu": "국회 행정·재정"
+   "menu": "국회 행정·재정",
+   "required": []
   },
   {
    "code": "nabhvpvoadjjlckgw",
    "name": "국회 시설물 안내",
    "org": "",
-   "menu": "문화·시설·행사"
+   "menu": "문화·시설·행사",
+   "required": []
   },
   {
    "code": "njwcdwalactbvidal",
    "name": "행정입법 분석연구",
    "org": "",
-   "menu": "연구단체"
+   "menu": "연구단체",
+   "required": []
   },
   {
    "code": "nfzegpkvaclgtscxt",
    "name": "역대 국회의원 의원이력",
    "org": "",
-   "menu": "역대 국회·선거"
+   "menu": "역대 국회·선거",
+   "required": [
+    "PROFILE_UNIT_CD"
+   ]
   },
   {
    "code": "niqfwqfuaazozqwrj",
    "name": "국회사무처 2천만원 이상 수의계약 현황",
    "org": "",
-   "menu": "국회 행정·재정"
+   "menu": "국회 행정·재정",
+   "required": []
   },
   {
    "code": "nwaglmniarckeuvuh",
    "name": "국회사무처 1억원 이상 계약 현황",
    "org": "",
-   "menu": "국회 행정·재정"
+   "menu": "국회 행정·재정",
+   "required": []
   },
   {
    "code": "ANUREPORT",
    "name": "국회미래연구원 연차보고서",
    "org": "",
-   "menu": "도서관·미래연·법제실"
+   "menu": "도서관·미래연·법제실",
+   "required": []
   },
   {
    "code": "ngytonzwavydlbbha",
    "name": "전원위원회 회의록",
    "org": "",
-   "menu": "회의록·발언"
+   "menu": "회의록·발언",
+   "required": [
+    "DAE_NUM",
+    "CONF_DATE"
+   ]
   },
   {
    "code": "niykgszzaqxzdejiz",
    "name": "국회예산정책처 정보공개청구 처리현황 목록",
    "org": "",
-   "menu": "국회 행정·재정"
+   "menu": "국회 행정·재정",
+   "required": []
   },
   {
    "code": "nzygztwjapjjxayhe",
    "name": "국회입법조사처 정보공개청구 처리현황 목록",
    "org": "",
-   "menu": "국회 행정·재정"
+   "menu": "국회 행정·재정",
+   "required": []
   },
   {
    "code": "nbtkkkcoaffclmwoc",
    "name": "국회도서관 정보공개청구 처리현황 목록",
    "org": "",
-   "menu": "국회 행정·재정"
+   "menu": "국회 행정·재정",
+   "required": []
   },
   {
    "code": "nzkdlzgoadvnlcubt",
    "name": "국회도서관 정책연구용역 보고서",
    "org": "",
-   "menu": "도서관·미래연·법제실"
+   "menu": "도서관·미래연·법제실",
+   "required": []
   },
   {
    "code": "nfvmtaqoaldzhobsw",
    "name": "국회의원 소규모 연구용역 결과보고서",
    "org": "",
-   "menu": "연구단체"
+   "menu": "연구단체",
+   "required": [
+    "UNIT_CD"
+   ]
   },
   {
    "code": "nnzoijvcaiexypqaf",
    "name": "연구단체 활동실적",
    "org": "",
-   "menu": "연구단체"
+   "menu": "연구단체",
+   "required": []
   },
   {
    "code": "nipnblofawwyxdhmx",
    "name": "연구단체 연구활동비 집행현황",
    "org": "",
-   "menu": "연구단체"
+   "menu": "연구단체",
+   "required": []
   },
   {
    "code": "nvbqusufapyxesqek",
    "name": "우수연구단체 현황",
    "org": "",
-   "menu": "연구단체"
+   "menu": "연구단체",
+   "required": []
   },
   {
    "code": "nlhssknfaoxiofyix",
    "name": "8급 공개경쟁 채용현황",
    "org": "",
-   "menu": "국회 행정·재정"
+   "menu": "국회 행정·재정",
+   "required": []
   },
   {
    "code": "nwutmjsuayhwupoxc",
    "name": "국회채용_종합현황",
    "org": "",
-   "menu": "국회 행정·재정"
+   "menu": "국회 행정·재정",
+   "required": []
   },
   {
    "code": "nujvlukkawoxnwvmg",
    "name": "국회 보유 자산(전체)",
    "org": "",
-   "menu": "국회 행정·재정"
+   "menu": "국회 행정·재정",
+   "required": []
   },
   {
    "code": "noahbdisawgzvhooq",
    "name": "국회 보유 자산(건물)",
    "org": "",
-   "menu": "국회 행정·재정"
+   "menu": "국회 행정·재정",
+   "required": []
   },
   {
    "code": "nvkhvcvvavafkjqca",
    "name": "국회 보유 자산(토지)",
    "org": "",
-   "menu": "국회 행정·재정"
+   "menu": "국회 행정·재정",
+   "required": []
   },
   {
    "code": "nahfbzwvatmaxscwq",
    "name": "국회의원 겸직 결정 내역",
    "org": "",
-   "menu": "국회의원"
+   "menu": "국회의원",
+   "required": []
   },
   {
    "code": "nasnutdbapnfphwyr",
    "name": "국회의원 직무상 국외활동 신고 내역",
    "org": "",
-   "menu": "국회의원"
+   "menu": "국회의원",
+   "required": []
   },
   {
    "code": "nakxubpbapfmxdzrc",
    "name": "국회입법조사처 학술지(입법과 정책)",
    "org": "",
-   "menu": "국회입법조사처"
+   "menu": "국회입법조사처",
+   "required": []
   },
   {
    "code": "nyapimeoaczouxzhb",
    "name": "국회입법조사처 세미나·간담회",
    "org": "",
-   "menu": "국회입법조사처"
+   "menu": "국회입법조사처",
+   "required": []
   },
   {
    "code": "nbeysefuaxfqkbynf",
    "name": "국회입법조사처 연차보고서",
    "org": "",
-   "menu": "국회입법조사처"
+   "menu": "국회입법조사처",
+   "required": []
   },
   {
    "code": "nryvgajaaeerxmdyb",
    "name": "수입징수현황(수입항별)",
    "org": "",
-   "menu": "국회 행정·재정"
+   "menu": "국회 행정·재정",
+   "required": []
   },
   {
    "code": "nalacaiwauxiynsxt",
    "name": "국회사무처 업무추진비 집행현황",
    "org": "",
-   "menu": "국회 행정·재정"
+   "menu": "국회 행정·재정",
+   "required": []
   },
   {
    "code": "ndaabdwcatyjpopzn",
    "name": "수입징수현황(수입목별)",
    "org": "",
-   "menu": "국회 행정·재정"
+   "menu": "국회 행정·재정",
+   "required": []
   },
   {
    "code": "nqflguqiachajqpaq",
    "name": "지출집행현황(단위사업별)",
    "org": "",
-   "menu": "국회 행정·재정"
+   "menu": "국회 행정·재정",
+   "required": []
   },
   {
    "code": "njzofberazvhjncha",
    "name": "지출집행현황(세부사업별)",
    "org": "",
-   "menu": "국회 행정·재정"
+   "menu": "국회 행정·재정",
+   "required": [
+    "FSCL_YY"
+   ]
   },
   {
    "code": "nxcxrdmpaonzzbkic",
    "name": "의원외교협의회 명단",
    "org": "",
-   "menu": "의회외교·English"
+   "menu": "의회외교·English",
+   "required": []
   },
   {
    "code": null,
    "name": "의원연맹별 보조금 예산",
    "org": "",
-   "menu": "원자료"
+   "menu": "원자료",
+   "required": []
   },
   {
    "code": "npvzeftnakulkqsfg",
    "name": "법제실 발간자료",
    "org": "",
-   "menu": "도서관·미래연·법제실"
+   "menu": "도서관·미래연·법제실",
+   "required": []
   },
   {
    "code": "ngktubbaavswhlnle",
    "name": "국회사무처 정보공개청구 처리현황 목록",
    "org": "",
-   "menu": "국회 행정·재정"
+   "menu": "국회 행정·재정",
+   "required": []
   },
   {
    "code": "nfwzyvuxacqtkttvr",
    "name": "정보공개청구 이의신청 처리현황",
    "org": "",
-   "menu": "국회 행정·재정"
+   "menu": "국회 행정·재정",
+   "required": []
   },
   {
    "code": "npryvxppapmxgwpxw",
    "name": "정보공개청구 행정심판 결과현황",
    "org": "",
-   "menu": "국회 행정·재정"
+   "menu": "국회 행정·재정",
+   "required": []
   },
   {
    "code": "nasphyhkaiaivedef",
    "name": "정보공개청구 행정소송 판결현황",
    "org": "",
-   "menu": "국회 행정·재정"
+   "menu": "국회 행정·재정",
+   "required": []
   },
   {
    "code": "ntexdxjbamdpccvnt",
    "name": "국회 및 국회사무처 소관 법인별 보조금 예산",
    "org": "",
-   "menu": "국회 행정·재정"
+   "menu": "국회 행정·재정",
+   "required": []
   },
   {
    "code": "nedjqrnlavrvcycue",
    "name": "역대 정당별 국회의원 선거결과",
    "org": "",
-   "menu": "역대 국회·선거"
+   "menu": "역대 국회·선거",
+   "required": []
   },
   {
    "code": "nzivskufaliivfhpb",
    "name": "역대 의안 통계",
    "org": "",
-   "menu": "의안 통계"
+   "menu": "의안 통계",
+   "required": []
   },
   {
    "code": "nbicgazsalnfamoyp",
    "name": "의원친선협회 임·회원 명단",
    "org": "",
-   "menu": "의회외교·English"
+   "menu": "의회외교·English",
+   "required": []
   },
   {
    "code": "nrjoiyzqaxpwfzuut",
    "name": "국회뉴스ON_외부기고",
    "org": "",
-   "menu": "보도·뉴스"
+   "menu": "보도·뉴스",
+   "required": []
   },
   {
    "code": "nzmimeepazxkubdpn",
    "name": "국회의원 발의법률안",
    "org": "",
-   "menu": "의안"
+   "menu": "의안",
+   "required": [
+    "AGE"
+   ]
   },
   {
    "code": "nbdlhufiaebnmjfxf",
    "name": "국회의원 보좌직원 채용",
    "org": "",
-   "menu": "국회의원"
+   "menu": "국회의원",
+   "required": []
   },
   {
    "code": "nzjvrirbauqmffblj",
    "name": "NABO 재정사업 평가",
    "org": "",
-   "menu": "국회예산정책처"
+   "menu": "국회예산정책처",
+   "required": []
   },
   {
    "code": "ncrwiahparxrpodcv",
    "name": "연구단체 연구활동 보고서",
    "org": "",
-   "menu": "연구단체"
+   "menu": "연구단체",
+   "required": [
+    "REGDAESU"
+   ]
   },
   {
    "code": "njlyptmbatwuwjtxf",
    "name": "의사일정공지",
    "org": "",
-   "menu": "일정"
+   "menu": "일정",
+   "required": []
   },
   {
    "code": "nkhynxdkagqtlgsqg",
    "name": "주요정치일정",
    "org": "",
-   "menu": "일정"
+   "menu": "일정",
+   "required": []
   },
   {
    "code": "nhedurlwawoquyxwn",
    "name": "국회의장 주요일정",
    "org": "",
-   "menu": "일정"
+   "menu": "일정",
+   "required": []
   },
   {
    "code": "npfoswpxawimahqlt",
    "name": "국회문화극장 공연 일정",
    "org": "",
-   "menu": "문화·시설·행사"
+   "menu": "문화·시설·행사",
+   "required": []
   },
   {
    "code": "nfzxkpetatunooatq",
    "name": "국회문화극장 영화 일정",
    "org": "",
-   "menu": "문화·시설·행사"
+   "menu": "문화·시설·행사",
+   "required": []
   },
   {
    "code": "nptukpvcaxiaaaffa",
    "name": "아트갤러리 전시 일정",
    "org": "",
-   "menu": "문화·시설·행사"
+   "menu": "문화·시설·행사",
+   "required": []
   },
   {
    "code": "nneiozjtawpqhaidq",
    "name": "국회개방행사 일정",
    "org": "",
-   "menu": "문화·시설·행사"
+   "menu": "문화·시설·행사",
+   "required": []
   },
   {
    "code": "noqtcnaiatcpgepvt",
    "name": "국회방송 편성표",
    "org": "",
-   "menu": "문화·시설·행사"
+   "menu": "문화·시설·행사",
+   "required": [
+    "FORMATION_DT"
+   ]
   },
   {
    "code": "nrsldhjpaemrmolla",
    "name": "위원회별 일정",
    "org": "",
-   "menu": "일정"
+   "menu": "일정",
+   "required": [
+    "UNIT_CD"
+   ]
   },
   {
    "code": "nvqbafvaajdiqhehi",
    "name": "청원 계류현황",
    "org": "",
-   "menu": "청원"
+   "menu": "청원",
+   "required": []
   },
   {
    "code": "nttmdfdcaakvibdar",
    "name": "위원회별 전체회의 일정",
    "org": "",
-   "menu": "일정"
+   "menu": "일정",
+   "required": [
+    "UNIT_CD"
+   ]
   },
   {
    "code": "nrkqqbvfanfybishu",
    "name": "위원회별 소위원회 일정",
    "org": "",
-   "menu": "일정"
+   "menu": "일정",
+   "required": [
+    "UNIT_CD"
+   ]
   },
   {
    "code": "ncryefyuaflxnqbqo",
    "name": "청원 처리현황",
    "org": "",
-   "menu": "청원"
+   "menu": "청원",
+   "required": [
+    "AGE"
+   ]
   },
   {
    "code": "napvpafracrdkxmoq",
    "name": "위원회별 공청회 일정",
    "org": "",
-   "menu": "일정"
+   "menu": "일정",
+   "required": [
+    "UNIT_CD"
+   ]
   },
   {
    "code": "ncocpgfiaoituanbr",
    "name": "의안별 표결현황",
    "org": "",
-   "menu": "본회의·표결"
+   "menu": "본회의·표결",
+   "required": [
+    "AGE"
+   ]
   },
   {
    "code": "nmykqpjxamciskklk",
    "name": "시민의정연수",
    "org": "",
-   "menu": "문화·시설·행사"
+   "menu": "문화·시설·행사",
+   "required": []
   },
   {
    "code": "nxjuyqnxadtotdrbw",
    "name": "법률안 심사 및 처리(최근 본회의처리 의안)",
    "org": "",
-   "menu": "의안"
+   "menu": "의안",
+   "required": [
+    "AGE"
+   ]
   },
   {
    "code": "nuvypcdgahexhvrjt",
    "name": "국회의원 상임위 활동",
    "org": "",
-   "menu": "국회의원"
+   "menu": "국회의원",
+   "required": [
+    "DAE_NUM"
+   ]
   },
   {
    "code": "nzhjpcyhahczgglqc",
    "name": "의회외교 실시내역",
    "org": "",
-   "menu": "의회외교·English"
+   "menu": "의회외교·English",
+   "required": []
   },
   {
    "code": "nlcqadrmachptelsf",
    "name": "의회외교포럼 활동보고",
    "org": "",
-   "menu": "의회외교·English"
+   "menu": "의회외교·English",
+   "required": []
   },
   {
    "code": "nzgjnvnraowulzqwl",
    "name": "본회의 처리안건_예산안",
    "org": "",
-   "menu": "나라살림·예결산"
+   "menu": "나라살림·예결산",
+   "required": [
+    "AGE"
+   ]
   },
   {
    "code": "nfcoioopazrwmjrgs",
    "name": "국회의원 세미나 일정",
    "org": "",
-   "menu": "국회의원"
+   "menu": "국회의원",
+   "required": []
   },
   {
    "code": "nknalejkafmvgzmpt",
    "name": "진행중 입법예고",
    "org": "",
-   "menu": "입법예고"
+   "menu": "입법예고",
+   "required": []
   },
   {
    "code": "npbzvuwvasdqldskm",
    "name": "국회의원 기자회견",
    "org": "",
-   "menu": "국회의원"
+   "menu": "국회의원",
+   "required": [
+    "TAKING_DATE"
+   ]
   },
   {
    "code": "nufjqmgtawuzxhila",
    "name": "NATV 뉴스_본회의",
    "org": "",
-   "menu": "보도·뉴스"
+   "menu": "보도·뉴스",
+   "required": []
   },
   {
    "code": "nauvppbxargkmyovh",
    "name": "NATV 뉴스_인물",
    "org": "",
-   "menu": "보도·뉴스"
+   "menu": "보도·뉴스",
+   "required": []
   },
   {
    "code": "nqfvrbsdafrmuzixe",
    "name": "날짜별 의정활동",
    "org": "",
-   "menu": "일정"
+   "menu": "일정",
+   "required": [
+    "DT",
+    "AGE"
+   ]
   },
   {
    "code": "negnlnyvatsjwocar",
    "name": "국회의원 SNS정보",
    "org": "",
-   "menu": "국회의원"
+   "menu": "국회의원",
+   "required": []
   },
   {
    "code": "nexgtxtmaamffofof",
    "name": "국회의원 의원이력",
    "org": "",
-   "menu": "국회의원"
+   "menu": "국회의원",
+   "required": []
   },
   {
    "code": "nuizrfvoaepvwrjtz",
    "name": "NATV 뉴스_위원회",
    "org": "",
-   "menu": "보도·뉴스"
+   "menu": "보도·뉴스",
+   "required": [
+    "REG_DATE"
+   ]
   },
   {
    "code": "nbzyjjyoamdqqjorw",
    "name": "NATV 뉴스_정당",
    "org": "",
-   "menu": "보도·뉴스"
+   "menu": "보도·뉴스",
+   "required": [
+    "REG_DATE"
+   ]
   },
   {
    "code": "nkalemivaqmoibxro",
    "name": "본회의 처리안건_결산",
    "org": "",
-   "menu": "나라살림·예결산"
+   "menu": "나라살림·예결산",
+   "required": [
+    "AGE"
+   ]
   },
   {
    "code": "nktulghcadyhmiqxi",
    "name": "위원회 위원 명단",
    "org": "",
-   "menu": "위원회"
+   "menu": "위원회",
+   "required": []
   },
   {
    "code": "nepjpxkkabqiqpbvk",
    "name": "정당 및 교섭단체 의석수 현황",
    "org": "",
-   "menu": "역대 국회·선거"
+   "menu": "역대 국회·선거",
+   "required": []
   },
   {
    "code": "nxrvzonlafugpqjuh",
    "name": "위원회 현황 정보",
    "org": "",
-   "menu": "위원회"
+   "menu": "위원회",
+   "required": []
   },
   {
    "code": "nljgwkpgacamiyjod",
    "name": "법제사례 연구발표",
    "org": "",
-   "menu": "도서관·미래연·법제실"
+   "menu": "도서관·미래연·법제실",
+   "required": []
   },
   {
    "code": "npeslxqbanwkimebr",
    "name": "국회의원 영상회의록(발언영상)",
    "org": "",
-   "menu": "회의록·발언"
+   "menu": "회의록·발언",
+   "required": [
+    "CT1",
+    "TAKING_DATE"
+   ]
   },
   {
    "code": "RESREPORT",
    "name": "국회미래연구원 연구보고서",
    "org": "",
-   "menu": "도서관·미래연·법제실"
+   "menu": "도서관·미래연·법제실",
+   "required": []
   },
   {
    "code": "npmbwjybaffxwvbbk",
    "name": "NABO 경제전망",
    "org": "",
-   "menu": "국회예산정책처"
+   "menu": "국회예산정책처",
+   "required": []
   },
   {
    "code": "nlugechzaowgqlopk",
    "name": "NABO 경제 정책 및 동향 분석",
    "org": "",
-   "menu": "국회예산정책처"
+   "menu": "국회예산정책처",
+   "required": []
   },
   {
    "code": "ndkuweviadcqkbjdl",
    "name": "NATV 뉴스_의장단",
    "org": "",
-   "menu": "보도·뉴스"
+   "menu": "보도·뉴스",
+   "required": []
   },
   {
    "code": "nwbpacrgavhjryiph",
    "name": "본회의 처리안건_법률안",
    "org": "",
-   "menu": "본회의·표결"
+   "menu": "본회의·표결",
+   "required": [
+    "AGE"
+   ]
   },
   {
    "code": "ndiwuqmpambgvnfsj",
    "name": "위원회 계류법률안",
    "org": "",
-   "menu": "위원회"
+   "menu": "위원회",
+   "required": [
+    "CURR_COMMITTEE"
+   ]
   },
   {
    "code": "nduvpkzfatqsoonnc",
    "name": "국회입법조사처 연구보고서(지표로 보는 이슈)",
    "org": "",
-   "menu": "국회입법조사처"
+   "menu": "국회입법조사처",
+   "required": []
   },
   {
    "code": "nvkfeqbsacvlzjmea",
    "name": "국회입법조사처 연구보고서(NARS 현안분석)",
    "org": "",
-   "menu": "국회입법조사처"
+   "menu": "국회입법조사처",
+   "required": []
   },
   {
    "code": "nusxjbgeahffxfrzl",
    "name": "국회입법조사처 연구보고서(입법영향분석보고서)",
    "org": "",
-   "menu": "국회입법조사처"
+   "menu": "국회입법조사처",
+   "required": []
   },
   {
    "code": "njythywqasrxkjxpv",
    "name": "국회입법조사처 연구보고서(입법·정책보고서)",
    "org": "",
-   "menu": "국회입법조사처"
+   "menu": "국회입법조사처",
+   "required": []
   },
   {
    "code": "ncydhlphalaqvuzph",
    "name": "국회입법조사처 연구보고서(외국입법 동향과 분석)",
    "org": "",
-   "menu": "국회입법조사처"
+   "menu": "국회입법조사처",
+   "required": []
   },
   {
    "code": "ndbehlnaagkjdvmdu",
    "name": "국회입법조사처 알림지(홍보책자)",
    "org": "",
-   "menu": "국회입법조사처"
+   "menu": "국회입법조사처",
+   "required": []
   },
   {
    "code": "VCONFPHCONFLIST",
    "name": "공청회 회의록",
    "org": "",
-   "menu": "회의록·발언"
+   "menu": "회의록·발언",
+   "required": [
+    "ERACO"
+   ]
   },
   {
    "code": "VCONFSUBCCONFLIST",
    "name": "소위원회 회의록",
    "org": "",
-   "menu": "회의록·발언"
+   "menu": "회의록·발언",
+   "required": []
   },
   {
    "code": "VCONFDETAIL",
    "name": "회의록별 상세정보",
    "org": "",
-   "menu": "회의록·발언"
+   "menu": "회의록·발언",
+   "required": [
+    "CONF_ID"
+   ]
   },
   {
    "code": "VCONFATTACRCLIST",
    "name": "시청각자료 목록",
    "org": "",
-   "menu": "회의록·발언"
+   "menu": "회의록·발언",
+   "required": []
   },
   {
    "code": "VCONFATTEXPLANLIST",
    "name": "제안설명서 목록",
    "org": "",
-   "menu": "의안"
+   "menu": "의안",
+   "required": []
   },
   {
    "code": "VCONFATTATBLIST",
    "name": "시정조치 결과보고서 목록",
    "org": "",
-   "menu": "국정감사·조사·청문"
+   "menu": "국정감사·조사·청문",
+   "required": []
   },
   {
    "code": "VCONFBLLLIST",
    "name": "회의별 안건목록",
    "org": "",
-   "menu": "의안"
+   "menu": "의안",
+   "required": [
+    "CONF_ID"
+   ]
   },
   {
    "code": "VCONFBILLLIST",
    "name": "회의별 의안목록",
    "org": "",
-   "menu": "의안"
+   "menu": "의안",
+   "required": []
   },
   {
    "code": "VCONFBILLCONFLIST",
    "name": "의안별 회의록 목록",
    "org": "",
-   "menu": "회의록·발언"
+   "menu": "회의록·발언",
+   "required": [
+    "BILL_ID"
+   ]
   },
   {
    "code": "nkimylolanvseqagq",
    "name": "회의록 대별 위원회 목록",
    "org": "",
-   "menu": "회의록·발언"
+   "menu": "회의록·발언",
+   "required": []
   },
   {
    "code": null,
    "name": "의안정보 통합 API",
    "org": "",
-   "menu": "원자료"
+   "menu": "원자료",
+   "required": [
+    "ERACO"
+   ]
   },
   {
    "code": null,
    "name": "의안 접수목록",
    "org": "",
-   "menu": "원자료"
+   "menu": "원자료",
+   "required": [
+    "BILL_ID"
+   ]
   },
   {
    "code": "NAMEMBERLEGISCHEDULE",
    "name": "국회의원 본회의 의사일정",
    "org": "",
-   "menu": "일정"
+   "menu": "일정",
+   "required": [
+    "NAAS_CD"
+   ]
   },
   {
    "code": "AUDITREPORTVISIBILITY",
    "name": "시정 및 처리 요구사항에 대한 결과보고서",
    "org": "",
-   "menu": "국정감사·조사·청문"
+   "menu": "국정감사·조사·청문",
+   "required": []
   },
   {
    "code": "NAMEMBERCMITSCHEDULE",
    "name": "국회의원 위원회 의사일정",
    "org": "",
-   "menu": "일정"
+   "menu": "일정",
+   "required": [
+    "NAAS_CD"
+   ]
   },
   {
    "code": "INVESTREPORTRESULT",
    "name": "국정조사 결과보고서",
    "org": "",
-   "menu": "국정감사·조사·청문"
+   "menu": "국정감사·조사·청문",
+   "required": []
   },
   {
    "code": "CHILDRENOPENRESULT",
    "name": "어린이국회 개최 결과",
    "org": "",
-   "menu": "문화·시설·행사"
+   "menu": "문화·시설·행사",
+   "required": []
   },
   {
    "code": "CHILDRENGREATBILL",
    "name": "어린이국회 우수법률안 소개",
    "org": "",
-   "menu": "문화·시설·행사"
+   "menu": "문화·시설·행사",
+   "required": []
   },
   {
    "code": "CLAWSTATE",
    "name": "위원회별 개정대상 법률 현황",
    "org": "",
-   "menu": "위원회"
+   "menu": "위원회",
+   "required": []
   },
   {
    "code": "CLAWLEGI",
    "name": "최근 헌재결정과 개정대상 법률",
    "org": "",
-   "menu": "위원회"
+   "menu": "위원회",
+   "required": []
   },
   {
    "code": "WEBCASTREALTIEM",
    "name": "실시간 의사중계 현황",
    "org": "",
-   "menu": "일정"
+   "menu": "일정",
+   "required": []
   },
   {
    "code": "WEBCASTVCONF",
    "name": "영상회의록 목록",
    "org": "",
-   "menu": "회의록·발언"
+   "menu": "회의록·발언",
+   "required": []
   },
   {
    "code": "NAMEMBERLEGIPTT",
    "name": "국회의원 청원현황",
    "org": "",
-   "menu": "청원"
+   "menu": "청원",
+   "required": [
+    "NAAS_CD"
+   ]
   },
   {
    "code": "NANETPBLMYEAR",
    "name": "국회도서관 연간보고서",
    "org": "",
-   "menu": "도서관·미래연·법제실"
+   "menu": "도서관·미래연·법제실",
+   "required": []
   },
   {
    "code": "NANETPBLMLEGINEW",
    "name": "최신외국입법정보",
    "org": "",
-   "menu": "도서관·미래연·법제실"
+   "menu": "도서관·미래연·법제실",
+   "required": []
   },
   {
    "code": "EVENTSCHEDULEMUSEUM",
    "name": "국회박물관 행사 일정",
    "org": "",
-   "menu": "문화·시설·행사"
+   "menu": "문화·시설·행사",
+   "required": []
   },
   {
    "code": "NANETPBLMLEGI",
    "name": "현안,외국에선",
    "org": "",
-   "menu": "의회외교·English"
+   "menu": "의회외교·English",
+   "required": []
   },
   {
    "code": "SPGRPSCHEDULE",
    "name": "의장단 주요일정",
    "org": "",
-   "menu": "일정"
+   "menu": "일정",
+   "required": []
   },
   {
    "code": "NABOPBLMDCSNREPORT",
    "name": "토론회 결과보고서",
    "org": "",
-   "menu": "국정감사·조사·청문"
+   "menu": "국정감사·조사·청문",
+   "required": []
   },
   {
    "code": "NABOPBLMTAXGOV",
    "name": "대한민국 조세",
    "org": "",
-   "menu": "국회예산정책처"
+   "menu": "국회예산정책처",
+   "required": []
   },
   {
    "code": "SPGRPPRESS",
    "name": "의장단 보도자료",
    "org": "",
-   "menu": "보도·뉴스"
+   "menu": "보도·뉴스",
+   "required": []
   },
   {
    "code": "NABOPBLMECNGOV",
    "name": "대한민국 경제",
    "org": "",
-   "menu": "국회예산정책처"
+   "menu": "국회예산정책처",
+   "required": []
   },
   {
    "code": "DIPLOMACYWORD",
    "name": "의회외교 영문의회용어검색",
    "org": "",
-   "menu": "의회외교·English"
+   "menu": "의회외교·English",
+   "required": []
   },
   {
    "code": "ALLSCHEDULE",
    "name": "국회일정 통합 API",
    "org": "",
-   "menu": "원자료"
+   "menu": "원자료",
+   "required": []
   },
   {
    "code": "DIPLOMACYTREND",
    "name": "의회외교 동향",
    "org": "",
-   "menu": "의회외교·English"
+   "menu": "의회외교·English",
+   "required": []
   },
   {
    "code": "ALLNAMEMBER",
    "name": "국회의원 정보 통합 API",
    "org": "",
-   "menu": "원자료"
+   "menu": "원자료",
+   "required": []
   },
   {
    "code": "ALLBILL",
    "name": "의안정보 통합 API",
    "org": "",
-   "menu": "원자료"
+   "menu": "원자료",
+   "required": [
+    "ERACO"
+   ]
   },
   {
    "code": "ALLNASPBLM",
    "name": "국회발간물 통합 API",
    "org": "",
-   "menu": "원자료"
+   "menu": "원자료",
+   "required": []
   },
   {
    "code": "DIPLOMACYREVLAW",
    "name": "의회외교 해외주요법률 제개정",
    "org": "",
-   "menu": "의회외교·English"
+   "menu": "의회외교·English",
+   "required": []
   },
   {
    "code": "ALLNANETPBLM",
    "name": "국회도서관 제공 자료 통합 API",
    "org": "",
-   "menu": "원자료"
+   "menu": "원자료",
+   "required": []
   },
   {
    "code": "ENSPEAKERACTIVITI",
    "name": "(영문)국회의장 주요동정",
    "org": "",
-   "menu": "의회외교·English"
+   "menu": "의회외교·English",
+   "required": []
   },
   {
    "code": "ENSPEAKERSPEECHES",
    "name": "(영문)국회의장 연설문",
    "org": "",
-   "menu": "의회외교·English"
+   "menu": "의회외교·English",
+   "required": []
   },
   {
    "code": "ALLNARSPBLM",
    "name": "국회입법조사처 제공 자료 통합 API",
    "org": "",
-   "menu": "원자료"
+   "menu": "원자료",
+   "required": []
   },
   {
    "code": "ENNAMEMBER",
    "name": "(영문)국회의원 정보",
    "org": "",
-   "menu": "의회외교·English"
+   "menu": "의회외교·English",
+   "required": []
   },
   {
    "code": "ENCMITINFO",
    "name": "(영문)위원회 정보",
    "org": "",
-   "menu": "의회외교·English"
+   "menu": "의회외교·English",
+   "required": []
   },
   {
    "code": "ALLNAFIPBLM",
    "name": "국회미래연구원 제공 자료 통합 API",
    "org": "",
-   "menu": "원자료"
+   "menu": "원자료",
+   "required": []
   },
   {
    "code": "ENSCHEDULENOTICE",
    "name": "(영문)국회일정",
    "org": "",
-   "menu": "의회외교·English"
+   "menu": "의회외교·English",
+   "required": []
   },
   {
    "code": "ENPRESS",
    "name": "(영문)국회 소식 및 보도자료",
    "org": "",
-   "menu": "의회외교·English"
+   "menu": "의회외교·English",
+   "required": []
   },
   {
    "code": "BILLRCP",
    "name": "의안 접수목록",
    "org": "",
-   "menu": "의안"
+   "menu": "의안",
+   "required": [
+    "BILL_ID"
+   ]
   },
   {
    "code": "BILLINFOPPSR",
    "name": "의안 제안자정보",
    "org": "",
-   "menu": "의안"
+   "menu": "의안",
+   "required": [
+    "BILL_ID"
+   ]
   },
   {
    "code": "BILLINFODETAIL",
    "name": "의안 상세정보",
    "org": "",
-   "menu": "의안"
+   "menu": "의안",
+   "required": [
+    "BILL_ID"
+   ]
   },
   {
    "code": "BILLJUDGE",
    "name": "의안 심사정보(예ㆍ결산 제외)",
    "org": "",
-   "menu": "의안"
+   "menu": "의안",
+   "required": []
   },
   {
    "code": "BUDGETJUDGE",
    "name": "예결산 심사정보",
    "org": "",
-   "menu": "나라살림·예결산"
+   "menu": "나라살림·예결산",
+   "required": []
   },
   {
    "code": "BILLSESSPROD",
    "name": "회기정보",
    "org": "",
-   "menu": "일정"
+   "menu": "일정",
+   "required": []
   },
   {
    "code": "BILLCNTMAIN",
    "name": "처리 의안통계(총괄)",
    "org": "",
-   "menu": "의안 통계"
+   "menu": "의안 통계",
+   "required": [
+    "ERACO"
+   ]
   },
   {
    "code": "BILLCNTCMIT",
    "name": "처리 의안통계(위원회별)",
    "org": "",
-   "menu": "의안 통계"
+   "menu": "의안 통계",
+   "required": [
+    "ERACO"
+   ]
   },
   {
    "code": "BILLCNTLAWDIV",
    "name": "처리 의안통계(의안종류별ㆍ위원회별)",
    "org": "",
-   "menu": "의안 통계"
+   "menu": "의안 통계",
+   "required": [
+    "ERACO"
+   ]
   },
   {
    "code": "BILLCNTLAWCMIT",
    "name": "처리 의안통계(위원회별 법률안)",
    "org": "",
-   "menu": "의안 통계"
+   "menu": "의안 통계",
+   "required": [
+    "ERACO"
+   ]
   },
   {
    "code": "BILLCNTPRPSR",
    "name": "처리 의안통계(발의주체별 법률안)",
    "org": "",
-   "menu": "의안 통계"
+   "menu": "의안 통계",
+   "required": [
+    "ERACO"
+   ]
   },
   {
    "code": "BILLCNTRSVT",
    "name": "계류의안 통계",
    "org": "",
-   "menu": "의안 통계"
+   "menu": "의안 통계",
+   "required": []
   },
   {
    "code": "PTTRCP",
    "name": "청원 접수목록",
    "org": "",
-   "menu": "청원"
+   "menu": "청원",
+   "required": [
+    "ERACO"
+   ]
   },
   {
    "code": "PTTINFOPPSR",
    "name": "청원 소개의원 정보",
    "org": "",
-   "menu": "청원"
+   "menu": "청원",
+   "required": [
+    "PTT_ID"
+   ]
   },
   {
    "code": null,
    "name": "법률안 제안이유 및 주요내용",
    "org": "",
-   "menu": "원자료"
+   "menu": "원자료",
+   "required": [
+    "BILL_NO"
+   ]
   },
   {
    "code": "PTTINFODETAIL",
    "name": "청원 상세정보",
    "org": "",
-   "menu": "청원"
+   "menu": "청원",
+   "required": [
+    "PTT_ID"
+   ]
   },
   {
    "code": "PTTJUDGE",
    "name": "청원 심사정보",
    "org": "",
-   "menu": "청원"
+   "menu": "청원",
+   "required": []
   },
   {
    "code": "BILLREPORT",
    "name": "연차보고서",
    "org": "",
-   "menu": "국회 행정·재정"
+   "menu": "국회 행정·재정",
+   "required": []
   },
   {
    "code": "BILLJUDGECONF",
    "name": "의안 위원회심사 회의정보 조회",
    "org": "",
-   "menu": "의안"
+   "menu": "의안",
+   "required": [
+    "BILL_ID"
+   ]
   },
   {
    "code": "BILLLWJUDGECONF",
    "name": "의안 법사위 회의정보 조회",
    "org": "",
-   "menu": "의안"
+   "menu": "의안",
+   "required": [
+    "BILL_ID"
+   ]
   },
   {
    "code": "BUDGETADJUDGE",
    "name": "예결산 예비심사 정보 조회",
    "org": "",
-   "menu": "나라살림·예결산"
+   "menu": "나라살림·예결산",
+   "required": [
+    "BILL_ID"
+   ]
   },
   {
    "code": "BUDGETJUDGECONF",
    "name": "예결산 종합심사 회의정보 조회",
    "org": "",
-   "menu": "나라살림·예결산"
+   "menu": "나라살림·예결산",
+   "required": [
+    "BILL_ID"
+   ]
   },
   {
    "code": "PTTCNTMAIN",
    "name": "청원 통계",
    "org": "",
-   "menu": "청원"
+   "menu": "청원",
+   "required": [
+    "ERACO"
+   ]
   },
   {
    "code": "AUDITREPORTRESULT",
    "name": "국정감사 결과보고서",
    "org": "",
-   "menu": "국정감사·조사·청문"
+   "menu": "국정감사·조사·청문",
+   "required": []
   },
   {
    "code": "ENBCONFBILL",
    "name": "(영문)최신 처리 의안",
    "org": "",
-   "menu": "의회외교·English"
+   "menu": "의회외교·English",
+   "required": []
   },
   {
    "code": "ALLNABOPBLM",
    "name": "국회예산정책처 제공 자료 통합 API",
    "org": "",
-   "menu": "원자료"
+   "menu": "원자료",
+   "required": []
   },
   {
    "code": "NAMEMBEREVENT",
    "name": "의원실 행사 정보",
    "org": "",
-   "menu": "국회의원"
+   "menu": "국회의원",
+   "required": []
   },
   {
    "code": "VCONFBUDGETCONFLIST",
    "name": "예결산특별위원회 회의록",
    "org": "",
-   "menu": "나라살림·예결산"
+   "menu": "나라살림·예결산",
+   "required": [
+    "ERACO"
+   ]
   },
   {
    "code": "VCONFSPCCONFLIST",
    "name": "특별위원회 회의록",
    "org": "",
-   "menu": "회의록·발언"
+   "menu": "회의록·발언",
+   "required": [
+    "ERACO"
+   ]
   },
   {
    "code": "VCONFAPIGCONFLIST",
    "name": "국정감사 회의록",
    "org": "",
-   "menu": "국정감사·조사·청문"
+   "menu": "국정감사·조사·청문",
+   "required": [
+    "ERACO"
+   ]
   },
   {
    "code": "VCONFPIPCONFLIST",
    "name": "국정조사 회의록",
    "org": "",
-   "menu": "국정감사·조사·청문"
+   "menu": "국정감사·조사·청문",
+   "required": [
+    "ERACO"
+   ]
   },
   {
    "code": "VCONFCFRMCONFLIST",
    "name": "인사청문회 회의록",
    "org": "",
-   "menu": "국정감사·조사·청문"
+   "menu": "국정감사·조사·청문",
+   "required": [
+    "ERACO"
+   ]
   },
   {
    "code": "VCONFCHCONFLIST",
    "name": "청문회 회의록",
    "org": "",
-   "menu": "국정감사·조사·청문"
+   "menu": "국정감사·조사·청문",
+   "required": [
+    "ERACO"
+   ]
   },
   {
    "code": "VCONFJMCONFLIST",
    "name": "연석회의 회의록",
    "org": "",
-   "menu": "회의록·발언"
+   "menu": "회의록·발언",
+   "required": [
+    "ERACO"
+   ]
   },
   {
    "code": "VCONFDNACONFLIST",
    "name": "대통령취임연설 포함 회의록",
    "org": "",
-   "menu": "회의록·발언"
+   "menu": "회의록·발언",
+   "required": [
+    "ERACO"
+   ]
   },
   {
    "code": "VCONFSNACONFLIST",
    "name": "대통령시정연설 포함 회의록",
    "org": "",
-   "menu": "회의록·발언"
+   "menu": "회의록·발언",
+   "required": [
+    "ERACO"
+   ]
   },
   {
    "code": "VCONFFDCONFLIST",
    "name": "외빈연설 포함 회의록",
    "org": "",
-   "menu": "회의록·발언"
+   "menu": "회의록·발언",
+   "required": [
+    "ERACO"
+   ]
   },
   {
    "code": "VCONFATTAPPENDIXLIST",
    "name": "회의록별 부록 정보",
    "org": "",
-   "menu": "회의록·발언"
+   "menu": "회의록·발언",
+   "required": [
+    "CONF_ID"
+   ]
   },
   {
    "code": "VCONFATTQNALIST",
    "name": "서면질의답변서 목록",
    "org": "",
-   "menu": "회의록·발언"
+   "menu": "회의록·발언",
+   "required": []
   }
  ]
 }
