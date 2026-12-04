@@ -143,10 +143,75 @@ async function viewAll() {
       c.apis.filter(a => a.menu === m.name).map(a => `<a class="card" href="#/api/${esc(a.code)}">${esc(a.name)}<small>${esc(a.code)}</small></a>`).join('')).join('')}`;
 }
 
+// AI 검색: 예산 프리즘의 AI 중계 Worker(/ask)를 쓴다. 키는 그쪽 Worker에만 있고, 이 사이트는 키를 다루지 않는다.
+const AI_API = 'https://aibudget-ai.lloydnam.workers.dev/ask';
+
+function keywordsOf(q) {
+  return q.split(/\s+/).map(t => t.trim()).filter(t => t.length >= 2).slice(0, 6);
+}
+
+async function aiSources(q) {
+  const kws = keywordsOf(q);
+  const sources = [];
+  // 1) 저장된 의원 인적사항에서 이름·정당·위원회가 맞는 의원
+  const rows = await members();
+  for (const r of rows.filter(r => kws.some(k => [r.HG_NM, r.POLY_NM, r.CMIT_NM].join(' ').includes(k))).slice(0, 5)) {
+    sources.push({ kind: '사업', title: `${r.HG_NM} 의원 인적사항`, source: '열린국회정보 · 국회의원 인적사항',
+      facts: `정당 ${r.POLY_NM || '-'}, 지역구 ${r.ORIG_NM || '-'}, 선수 ${r.REELE_GBN_NM || '-'}, 위원회 ${r.CMIT_NM || '-'}` });
+  }
+  // 2) 실시간: 의안 검색 결과 중 키워드가 제목에 들어간 것 (Worker 경유)
+  if (WORKER_URL && kws.length) {
+    try {
+      const r = await fetch(`${WORKER_URL}/raw/TVBPMBILL11?pSize=100&AGE=22&BILL_NAME=${encodeURIComponent(kws[0])}`);
+      const body = await r.json();
+      const rows2 = (body.TVBPMBILL11?.[1]?.row || []).filter(b => kws.some(k => (b.BILL_NAME || '').includes(k))).slice(0, 6);
+      for (const b of rows2) {
+        sources.push({ kind: '사업', title: b.BILL_NAME, source: '열린국회정보 · 의안 검색',
+          facts: `발의일 ${b.PROPOSE_DT || '-'}, 발의자 ${b.PROPOSER || '-'}, 처리 상태 ${b.PASS_GUBUN || b.PROC_RESULT_CD || '-'}, 위원회 ${b.CURR_COMMITTEE || '-'}` });
+      }
+    } catch (e) { /* 실시간 자료가 없어도 AI 검색은 계속 */ }
+  }
+  return sources;
+}
+
 function viewAiPlaceholder() {
   app.innerHTML = `
     <h1>AI 검색</h1>
-    <div class="notice">AI 검색은 새 Worker를 배포한 뒤 켜집니다. 예산 프리즘 Worker의 LLM 경로를 사용하며, 답은 찾아온 자료 안에서만 만들고 출처를 붙입니다.</div>`;
+    <p class="muted">찾아온 국회 자료 안에서만 답합니다. 답에는 출처 번호를 붙입니다.</p>
+    <textarea id="aiq" rows="3" style="width:100%;font-size:15px" placeholder="예: 기후에너지환경 관련 발의법률안이 있나요?"></textarea>
+    <p><button class="ghost" id="aigo" type="button">질문하기</button> <span id="aistate" class="muted"></span></p>
+    <div id="aiout"></div>`;
+  document.getElementById('aigo').addEventListener('click', async () => {
+    const q = document.getElementById('aiq').value.trim();
+    const out = document.getElementById('aiout');
+    const st = document.getElementById('aistate');
+    if (!q) { st.textContent = '질문을 입력해 주세요'; return; }
+    st.textContent = '자료를 찾는 중…';
+    out.innerHTML = '';
+    const sources = await aiSources(q);
+    st.textContent = `찾은 자료 ${sources.length}건 · 답을 만드는 중…`;
+    if (!sources.length) {
+      out.innerHTML = '<div class="notice">질문과 맞는 자료를 찾지 못했습니다. 키워드를 바꿔 보세요.</div>';
+      st.textContent = '';
+      return;
+    }
+    try {
+      const r = await fetch(AI_API, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ q, sources, llm: 'gemini' }) });
+      const j = await r.json();
+      if (!r.ok || !j.answer) {
+        out.innerHTML = `<div class="notice">${esc(j.error || 'AI 답을 받지 못했습니다.')}</div>`;
+      } else {
+        const fb = (j.fallback || []).map(f => `${esc(f.name)} 실패(${esc(f.error)})`).join(' · ');
+        out.innerHTML = (fb ? `<div class="notice">⚠ ${fb} → ${esc(j.name)}로 자동 전환</div>` : '') +
+          `<div class="card" style="white-space:pre-wrap">${esc(j.answer)}</div>` +
+          `<h2>찾은 자료</h2>` + sources.map((x, i) => `<div class="card">[${i + 1}] ${esc(x.title)}<small>${esc(x.source)} · ${esc(x.facts)}</small></div>`).join('');
+      }
+    } catch (e) {
+      out.innerHTML = '<div class="notice">AI 검색 서버에 연결하지 못했습니다.</div>';
+    }
+    st.textContent = '';
+  });
 }
 
 function notFound() { app.innerHTML = `<h1>페이지를 찾을 수 없습니다</h1><p><a href="#/">처음으로</a></p>`; }
