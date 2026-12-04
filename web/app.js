@@ -212,7 +212,7 @@ async function viewBudget() {
   const apis = c.apis.filter(a => a.menu === '나라살림·예결산');
   app.innerHTML = `
     <section class="sec"><div class="row"><h2>나라살림 · 예결산</h2><span class="muted">${apis.length}종</span></div>
-      <a class="card" href="https://lloydknam.github.io/AIBudget/" target="_blank" rel="noopener">
+      <a class="card" href="https://github.com/lloydknam/AIBudget" target="_blank" rel="noopener">
         <strong>예산 프리즘(AIBudget)에서 보기</strong>
         <small>국가 예산 자료 분석은 AIBudget에서 합니다. 이 사이트는 링크만 둡니다.</small></a></section>
     <section class="sec"><h2>열린국회정보 예결산 API</h2>
