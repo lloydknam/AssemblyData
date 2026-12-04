@@ -56,8 +56,8 @@ export default {
       const r = await fetch(`https://www.law.go.kr/DRF/lawSearch.do?OC=${encodeURIComponent(env.LAW_OC)}&target=law&type=XML&display=20&query=${encodeURIComponent(q)}`);
       const xml = await r.text();
       const laws = [...xml.matchAll(/<law id="\d+">([\s\S]*?)<\/law>/g)].map(mm => {
-        const g = tag => ((mm[1].match(new RegExp(`<${tag}>([\\s\\S]*?)<\\/${tag}>`)) || [])[1] || "").replace(/<[^>]+>/g, "").trim();
-        return { 법령명: g("법령명한글"), 소관부처: g("소관부처명"), 법령구분: g("법령구분명"), 시행일자: g("시행일자"), 공포일자: g("공포일자"), 상세링크: g("법령상세링크") };
+        const g = tag => ((mm[1].match(new RegExp(`<${tag}>([\\s\\S]*?)<\\/${tag}>`)) || [])[1] || "").replace(/<!\[CDATA\[|\]\]>/g, "").replace(/<[^>]+>/g, "").trim();
+        return { 법령명: g("법령명한글"), 소관부처: g("소관부처명"), 법령구분: g("법령구분명"), 시행일자: g("시행일자"), 공포일자: g("공포일자") };
       });
       const total = Number((xml.match(/<totalCnt>(\d+)<\/totalCnt>/) || [])[1] || 0);
       return json({ total, laws }, 200, { ...cors, "Cache-Control": "max-age=3600" });
