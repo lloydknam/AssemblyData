@@ -95,3 +95,4 @@ body.wide .grid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
   body::before, .live i { animation:none; }
   .card, .tile, .chip { transition:none; }
 }
+.num-sm { color:var(--lime); font-weight:700; font-size:12.5px; }

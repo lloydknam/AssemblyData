@@ -68,6 +68,38 @@ async function billStats() {
   return { rcp: total.RCP_CNT, proc: total.PROC_CNT, rsvt: total.RSVT_CNT, members: members?.RCP_CNT || 0 };
 }
 
+async function loadSchedule() {
+  const r = await fetch(`${WORKER_URL}/raw/nekcaiymatialqlxr?UNIT_CD=100022&pSize=20`);
+  const body = await r.json();
+  const rows = body.nekcaiymatialqlxr?.[1]?.row || [];
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul' }).format(new Date());
+  const upcoming = rows.filter(x => x.MEETTING_DATE >= today).sort((a, b) => (a.MEETTING_DATE + a.MEETTING_TIME).localeCompare(b.MEETTING_DATE + b.MEETTING_TIME));
+  return { next: upcoming[0] || null, today };
+}
+
+function agendaItems(html) {
+  return String(html || '').replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, '')
+    .split('\n').map(t => t.trim()).filter(t => /^\d+\./.test(t));
+}
+
+async function renderSchedule() {
+  const el = document.getElementById('sched');
+  if (!el) return;
+  try {
+    const { next } = await loadSchedule();
+    if (!next) { el.innerHTML = '<div class="card"><span class="muted">예정된 본회의 일정이 없습니다.</span></div>'; return; }
+    const items = agendaItems(next.CONTS);
+    el.innerHTML = `
+      <a class="card" href="${esc(next.LINK_URL)}" target="_blank" rel="noopener">
+        <div class="row"><strong>${esc(next.TITLE)}</strong><span class="mono num-sm">${esc(next.MEETTING_DATE)} ${esc(next.MEETTING_TIME)}</span></div>
+        <small>${esc(next.MEETINGSESSION)} · 안건 ${items.length ? items.length + '건' : '공지 전'}</small>
+        ${items.slice(0, 4).map(t => `<small>· ${esc(t.replace(/^\d+\.\s*/, '').slice(0, 60))}</small>`).join('')}
+      </a>`;
+  } catch (e) {
+    el.innerHTML = '<div class="card"><span class="muted">일정을 불러오지 못했습니다.</span></div>';
+  }
+}
+
 async function viewHome() {
   app.innerHTML = `
     <section class="sec"><div class="row"><h2>의원 현황 · 22대</h2><a class="more" href="#/members">목록 보기</a></div>
@@ -76,8 +108,8 @@ async function viewHome() {
       <div class="card" id="funnel"><span class="muted">불러오는 중…</span></div></section>
     <section class="sec"><div class="row"><h2>최근 발의 의안</h2><a class="more" href="#/menu/2">더 보기</a></div>
       <div id="recent"><span class="muted">불러오는 중…</span></div></section>
-    <section class="sec"><div class="row"><h2>오늘 일정 · 본회의 처리</h2></div>
-      <div class="card"><span class="muted">일정·표결 API 연결 준비 중입니다. 지금은 열린국회정보 데이터를 실시간으로 가져오는 화면만 연결돼 있습니다.</span></div></section>
+    <section class="sec"><div class="row"><h2>다음 본회의 일정 · 22대</h2><a class="more" href="#/minutes">회의 목록</a></div>
+      <div id="sched"><span class="muted">불러오는 중…</span></div></section>
     <footer class="credit"><span class="brand-mark">LLOYD'S BALCONY LAB<span class="star">*</span></span>
       <span>with claude · GitHub(@lloydknam)</span><span>출처: 국회사무처 열린국회정보(공공누리 1유형)</span></footer>`;
 
@@ -124,6 +156,7 @@ async function viewHome() {
   } catch (e) {
     document.getElementById('recent').innerHTML = '';
   }
+  renderSchedule();
 }
 
 async function viewBills(page = 1) {
