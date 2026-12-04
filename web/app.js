@@ -34,9 +34,10 @@ async function billStats() {
   const r = await fetch(`${WORKER_URL}/raw/BILLCNTMAIN?ERACO=${encodeURIComponent('제22대')}&pSize=20`);
   const body = await r.json();
   const rows = body.BILLCNTMAIN?.[1]?.row || [];
-  const sum = k => rows.reduce((a, b) => a + (Number(b[k]) || 0), 0);
-  return { rcp: sum('RCP_CNT'), proc: sum('PROC_CNT'), rsvt: sum('RSVT_CNT'),
-    members: rows.find(b => b.BIL_DIV_NM2 === '의원발의')?.RCP_CNT || 0 };
+  const total = rows.find(b => b.BIL_DIV_NM2 === '총계');
+  const members = rows.find(b => b.BIL_DIV_NM2 === '의원발의');
+  if (!total) throw new Error('총계 행 없음');
+  return { rcp: total.RCP_CNT, proc: total.PROC_CNT, rsvt: total.RSVT_CNT, members: members?.RCP_CNT || 0 };
 }
 
 async function viewHome() {
