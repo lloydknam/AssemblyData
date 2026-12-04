@@ -969,30 +969,52 @@ async function viewPrism(parts) {
 }
 
 /* ================= 8. AI ================= */
+const STOP = new Set(['관련', '법안', '법률안', '의안', '어느', '어떤', '무엇', '뭐', '누구', '누구야', '몇', '많이', '많아', '많은', '있나', '있나요', '있어', '있는', '알려줘', '알려', '주세요', '현황', '대한', '관한', '위원회', '위원', '국회', '얼마나', '최근', '요즘', '언제', '어디', '정리', '해줘', '보여줘', '의원', '어떻게', '했어', '했나', '지금']);
+function keywords(q) {
+  return [...new Set(q.replace(/[?？!.,"'“”‘’()]/g, ' ').split(/\s+/)
+    .filter(t => !STOP.has(t))
+    .map(t => t.replace(/(으로|에서|에게|까지|부터|이랑|하고|은|는|이|가|을|를|에|의|로|과|와|도|만|요|야)$/, ''))
+    .filter(t => t.length >= 2 && !STOP.has(t)))].slice(0, 4);
+}
 async function aiSources(q) {
-  const kws = q.split(/\s+/).map(t => t.trim()).filter(t => t.length >= 2).slice(0, 6);
+  const kws = keywords(q);
   const out = [];
   const ms = await members();
-  ms.filter(m => kws.some(k => [m.HG_NM, m.POLY_NM, m.CMIT_NM, m.ORIG_NM].join(' ').includes(k))).slice(0, 5).forEach(m =>
-    out.push({ kind: '사업', title: `${m.HG_NM} 의원`, source: '열린국회정보 · 국회의원 인적사항', facts: `정당 ${m.POLY_NM}, 지역구 ${m.ORIG_NM}, 선수 ${m.REELE_GBN_NM}, 위원회 ${m.CMIT_NM}` }));
+  ms.filter(m => kws.some(k => [m.HG_NM, m.POLY_NM, m.ORIG_NM].join(' ').includes(k) || m.CMIT_NM.includes(k))).slice(0, 4).forEach(m =>
+    out.push({ kind: '사업', title: `${m.HG_NM} 의원`, source: '열린국회정보 · 국회의원 인적사항', facts: `정당 ${m.POLY_NM}, 지역구 ${m.ORIG_NM}, 선수 ${m.REELE_GBN_NM}, 위원회 ${m.CMIT_LIST.join('·')}` }));
+  try {
+    const cs = await cmitStats();
+    cs.filter(c => kws.some(k => c.name.includes(k))).slice(0, 2).forEach(c => {
+      const mem = ms.filter(m => m.CMIT_LIST.includes(c.name));
+      out.push({ kind: '재정통계', title: `${c.name} 현황`, source: '열린국회정보 · 처리 의안통계(위원회별)', facts: `접수 ${c.rcp}건, 처리 ${c.proc}건, 계류 ${c.rsvt}건, 처리율 ${pct(c.proc, c.rcp)}%. 위원 ${mem.length}명: ${mem.map(m => m.HG_NM + '(' + m.POLY_NM + ')').join(', ')}` });
+    });
+  } catch (e) { }
+  // 낱말마다 법안을 찾아, 모아서 위원회·처리 상태 분포를 한 자료로 만든다
+  const found = new Map();
+  for (const k of kws.slice(0, 3)) {
+    try { (await apiAll('TVBPMBILL11', { AGE: 22, BILL_NAME: k }, 3)).rows.forEach(b => found.set(b.BILL_ID, b)); } catch (e) { }
+  }
+  const bills = [...found.values()].sort((a, b) => nz(b.PROPOSE_DT).localeCompare(nz(a.PROPOSE_DT)));
+  if (bills.length) {
+    const tally = f => Object.entries(bills.reduce((m, b) => { const k = f(b) || '미정'; m[k] = (m[k] || 0) + 1; return m; }, {})).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v}건`).join(', ');
+    out.push({ kind: '재정통계', title: `'${kws.join("', '")}'이(가) 이름에 들어간 22대 법안 ${bills.length}건 분포`, source: '열린국회정보 · 의안 검색 집계',
+      facts: `소관위원회별: ${tally(b => nz(b.CURR_COMMITTEE))}. 처리 상태별: ${tally(b => nz(b.PROC_RESULT_CD) || '계류')}. 발의 주체별: ${tally(b => nz(b.PROPOSER_KIND))}. 가장 최근 발의 ${nz(bills[0].PROPOSE_DT)}, 가장 이른 발의 ${nz(bills[bills.length - 1].PROPOSE_DT)}.` });
+    bills.slice(0, 6).forEach(b => out.push({ kind: '사업', title: b.BILL_NAME, source: '열린국회정보 · 의안 검색',
+      facts: `발의일 ${nz(b.PROPOSE_DT)}, 제안 ${nz(b.PROPOSER)}, 상태 ${nz(b.PROC_RESULT_CD) || '계류'}, 소관위 ${nz(b.CURR_COMMITTEE) || '미정'}`, id: b.BILL_ID }));
+  }
   if (kws.length) {
     try {
-      const { rows } = await api('TVBPMBILL11', { AGE: 22, pSize: 100, BILL_NAME: kws[0] });
-      rows.filter(b => kws.some(k => b.BILL_NAME.includes(k))).slice(0, 6).forEach(b =>
-        out.push({ kind: '사업', title: b.BILL_NAME, source: '열린국회정보 · 의안 검색', facts: `발의일 ${nz(b.PROPOSE_DT)}, 발의자 ${nz(b.PROPOSER)}, 상태 ${nz(b.PROC_RESULT_CD) || '계류'}, 위원회 ${nz(b.CURR_COMMITTEE) || '-'}` }));
-    } catch (e) { }
-    try {
       const j = await (await fetch(`${W}/law?q=${E(kws[0])}`)).json();
-      (j.laws || []).slice(0, 5).forEach(l => out.push({ kind: '사업', title: l.법령명, source: '법제처 · 법령 검색', facts: `소관부처 ${l.소관부처 || '-'}, 구분 ${l.법령구분 || '-'}, 공포 ${l.공포일자 || '-'}, 시행 ${l.시행일자 || '-'}` }));
+      (j.laws || []).slice(0, 2).forEach(l => out.push({ kind: '사업', title: l.법령명, source: '법제처 · 법령 검색', facts: `소관부처 ${l.소관부처 || '-'}, 구분 ${l.법령구분 || '-'}, 공포 ${l.공포일자 || '-'}, 시행 ${l.시행일자 || '-'}` }));
     } catch (e) { }
   }
-  return out;
+  return out.slice(0, 10);
 }
 function viewAi() {
   app.innerHTML = `<div class="fade-in">${crumb([{ l: '국회', n: '22대', h: '#/' }, { l: 'AI', n: '자료 기반 답변' }])}
     <h2 class="page-h">AI에게 묻기</h2><p class="page-sub">국회 자료(의원·법안)와 법제처 법령을 먼저 찾은 뒤, 찾은 자료 안에서만 답합니다. 답에는 출처 번호가 붙습니다.</p>
     <section class="card"><textarea class="f" id="aiq" rows="3" style="border-radius:14px;resize:vertical" placeholder="예: 저출생 관련 법안은 어느 위원회에 많이 있나요?"></textarea>
-      <div class="chips">${['기후 관련 법안 알려줘', '연금 개혁 법안 현황', '보건복지위원회 위원은?'].map(x => `<button class="ex">${x}</button>`).join('')}</div>
+      <div class="chips">${['저출생 법안은 어느 위원회에 많아?', '연금 개혁 법안 현황', '보건복지위원회 위원은 누구야?'].map(x => `<button class="ex">${x}</button>`).join('')}</div>
       <button class="btn go" id="aigo">질문하기</button> <span class="sub" id="ais"></span></section><div id="aio"></div></div>`;
   document.querySelectorAll('.ex').forEach(b => b.onclick = () => { document.getElementById('aiq').value = b.textContent; });
   document.getElementById('aigo').onclick = async () => {
@@ -1005,8 +1027,8 @@ function viewAi() {
     try {
       const r = await fetch(AI_API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ q, sources: src, llm: 'gemini' }) });
       const j = await r.json();
-      fill('aio', !r.ok || !j.answer ? fail(j.error || 'AI 답을 받지 못했습니다.') : `<section class="card"><h2>답</h2><div style="white-space:pre-wrap">${esc(j.answer)}</div><p class="sub">${esc(j.name || '')}</p></section>
-        <section class="card"><h2>찾은 자료</h2>${src.map((x, i) => `<div class="item"><div class="t" style="font-size:14px">[${i + 1}] ${esc(x.title)}</div><div class="m">${esc(x.source)} · ${esc(x.facts)}</div></div>`).join('')}</section>`);
+      fill('aio', !r.ok || !j.answer ? fail(j.error || 'AI 답을 받지 못했습니다.') : `<section class="card"><h2>답</h2><div style="white-space:pre-wrap">${esc(j.answer).replace(/■ 사업 자료/g, '■ 국회 자료').replace(/■ 재정통계/g, '■ 통계').replace(/\[(\d+)\]/g, '<b style="color:var(--accent)">[$1]</b>')}</div><p class="sub">${esc(j.name || '')}</p></section>
+        <section class="card"><h2>찾은 자료</h2>${src.map((x, i) => `<${x.id ? `a href="#/bill/${E(x.id)}"` : 'div'} class="item"><div class="t" style="font-size:14px">[${i + 1}] ${esc(x.title)}</div><div class="m">${esc(x.source)} · ${esc(x.facts)}</div></${x.id ? 'a' : 'div'}>`).join('')}</section>`);
     } catch (e) { fill('aio', fail('AI 서버에 연결하지 못했습니다.')); }
     fill('ais', '');
   };
