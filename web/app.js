@@ -53,7 +53,12 @@ async function members() {
   if (MEMBERS) return MEMBERS;
   const r = await fetch('data/nwvrqwxyaytdsfvhu.json.gz');
   const txt = await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).text();
-  MEMBERS = JSON.parse(txt).rows.map(m => ({ ...m, CMIT_LIST: nz(m.CMIT_NM).split(',').map(s => s.trim()).filter(Boolean) }));
+  MEMBERS = JSON.parse(txt).rows.map(m => {
+    const list = nz(m.CMIT_NM).split(',').map(s => s.trim()).filter(Boolean);
+    // 대표 위원회: 상임위원회를 먼저 (특별위원회·국정조사는 뒤로)
+    const main = list.find(c => !/특별|국정조사|조사특위/.test(c)) || list[0] || '';
+    return { ...m, CMIT_LIST: [main, ...list.filter(c => c !== main)].filter(Boolean) };
+  });
   return MEMBERS;
 }
 const memberByName = async name => (await members()).find(m => m.HG_NM === name);
@@ -198,7 +203,7 @@ async function viewHome() {
   api('TVBPMBILL11', { AGE: 22, pSize: 6, pIndex: 1 }).then(({ rows }) => fill('hbills', rows.map(billItem).join('')))
     .catch(() => fill('hbills', fail('법안 자료를 불러오지 못했습니다.')));
   cmitStats().then(cs => {
-    const top = cs.filter(c => c.name !== '본회의').sort((a, b) => b.rsvt - a.rsvt).slice(0, 7);
+    const top = cs.sort((a, b) => b.rsvt - a.rsvt).slice(0, 7);
     const mx = top[0]?.rsvt || 1;
     fill('hcmit', top.map(c => `<a class="brow" href="#/cmit/${E(c.name)}"><span class="l">${esc(c.short)}</span><div class="bar"><i data-w="${pct(c.rsvt, mx)}" style="background:var(--warn)"></i></div><b>${fmt(c.rsvt)}</b></a>`).join('') + '<p class="sub">계류 의안 수 · 출처: 처리 의안통계(위원회별)</p>');
   }).catch(() => fill('hcmit', fail('위원회 통계를 불러오지 못했습니다.')));
@@ -216,7 +221,7 @@ function voteItem(v) {
 const shortCmit = n => n.replace('위원회', '위').replace('특별위', '특위');
 async function cmitStats() {
   const { rows } = await api('BILLCNTCMIT', { ERACO: ERA, pSize: 100 });
-  return rows.filter(r => nz(r.CMIT_NM)).map(r => ({ name: r.CMIT_NM, short: shortCmit(r.CMIT_NM), rcp: +r.RCP_CNT || 0, proc: +r.PROC_CNT || 0, rsvt: +r.RSVT_CNT || 0 }));
+  return rows.filter(r => nz(r.CMIT_NM) && !['총계', '미확정', '특위', '본회의'].includes(r.CMIT_NM)).map(r => ({ name: r.CMIT_NM, short: shortCmit(r.CMIT_NM), rcp: +r.RCP_CNT || 0, proc: +r.PROC_CNT || 0, rsvt: +r.RSVT_CNT || 0 }));
 }
 
 /* ================= 2. 의원 ================= */
@@ -362,7 +367,7 @@ async function viewBills(qp) {
     <section class="card" style="padding-top:6px"><h2 class="sec-h" style="margin-top:10px"><span id="bn">불러오는 중…</span><small>최근 발의순 · 누르면 진행 단계·표결까지</small></h2><div id="blist">${skel(8)}</div><div class="pager" id="bpg"></div></section></div>`;
   const go = o => { const p = new URLSearchParams({ ...(q && { q }), ...(cm && { c: cm }), ...o }); [...p].forEach(([k, v]) => !v && p.delete(k)); location.hash = '#/bills' + (p.toString() ? '?' + p : ''); };
   document.getElementById('bf').onsubmit = e => { e.preventDefault(); go({ q: document.getElementById('bq').value.trim(), page: '' }); };
-  cmitStats().then(cs => fill('bc', `<a href="#/bills${q ? '?q=' + E(q) : ''}" class="${cm ? '' : 'on'}">전체</a>` + cs.filter(c => c.name !== '본회의').sort((a, b) => b.rcp - a.rcp)
+  cmitStats().then(cs => fill('bc', `<a href="#/bills${q ? '?q=' + E(q) : ''}" class="${cm ? '' : 'on'}">전체</a>` + cs.filter(c => c.rsvt > 0).sort((a, b) => b.rcp - a.rcp)
     .map(c => `<a href="#/bills?${new URLSearchParams({ ...(q && { q }), c: c.name })}" class="${cm === c.name ? 'on' : ''}">${esc(c.short)}<small>${fmt(c.rcp)}</small></a>`).join(''))).catch(() => fill('bc', ''));
   try {
     const p = { AGE: 22, pSize: 20, pIndex: page };
@@ -438,8 +443,8 @@ async function viewBill(id) {
   api('VCONFBILLCONFLIST', { BILL_ID: id, pSize: 50 }).then(({ rows }) => {
     fill('bconf', rows.length ? rows.map(r => {
       const cid = nz(r.CONF_ID);
-      const t = [pick(r, 'CMIT_NM'), pick(r, 'SESS'), pick(r, 'DGR')].filter(Boolean).join(' ') || pick(r, 'CONF_NM', 'TITLE');
-      return `<a class="item" href="${cid ? '#/conf/' + E(cid) : esc(pick(r, 'DOWN_URL', 'URL'))}"><div class="t" style="font-size:14px">${esc(t)}</div><div class="m"><span>${esc(pick(r, 'CONF_DT', 'CONF_DATE'))}</span><span>${esc(pick(r, 'CONF_KND'))}</span></div></a>`;
+      const t = [pick(r, 'CMIT_NM') || pick(r, 'CONF_KND').replace(/\s*회의록$/, ''), pick(r, 'SB_CMIT_NM'), pick(r, 'SESS'), pick(r, 'DGR')].filter(Boolean).join(' ') || pick(r, 'CONF_NM', 'TITLE');
+      return `<a class="item" href="${cid ? '#/conf/' + E(cid) : esc(pick(r, 'DOWN_URL', 'URL'))}"><div class="t" style="font-size:14px">${esc(t)}</div><div class="m"><span>${esc(pick(r, 'CONF_DT', 'CONF_DATE').replace(/^(\d{4})(\d{2})(\d{2})$/, '$1-$2-$3'))}</span></div></a>`;
     }).join('') : '<p class="sub">이 법안을 다룬 회의록이 아직 없습니다.</p>');
   }).catch(() => fill('bconf', fail('회의록 자료를 불러오지 못했습니다.')));
 }
@@ -562,7 +567,7 @@ async function viewCmits() {
     <h2 class="page-h">위원회</h2><p class="page-sub">법안은 위원회에서 먼저 심사합니다. 막대는 접수된 의안 가운데 처리된 비율입니다.</p><div id="cl">${skel(8)}</div></div>`;
   try {
     const [cs, ms] = await Promise.all([cmitStats(), members()]);
-    const list = cs.filter(c => c.name !== '본회의').sort((a, b) => b.rcp - a.rcp);
+    const list = cs.filter(c => c.rsvt > 0 || ms.some(m => m.CMIT_LIST.includes(c.name))).sort((a, b) => b.rcp - a.rcp);
     fill('cl', `<div class="grid2">${list.map(c => {
       const mem = ms.filter(m => m.CMIT_LIST.includes(c.name));
       return `<a class="card" href="#/cmit/${E(c.name)}" style="text-decoration:none;display:block;margin:0"><h2 style="font-size:17px">${esc(c.name)}<small>${mem.length ? `위원 ${mem.length}명` : ''}</small></h2>
@@ -630,7 +635,7 @@ async function viewPrism(parts) {
   if (mode === 'bill') {
     fill('pc', crumb([{ l: '국회', n: '22대', h: '#/' }, { l: '국회지도', n: '법안' }]));
     fill('pn', '타일 크기는 위원회에 계류 중인 의안 수, 색이 진할수록 처리율이 낮습니다. 누르면 위원회로 들어갑니다. 출처: 처리 의안통계(위원회별)');
-    const cs = (await cmitStats()).filter(c => c.name !== '본회의' && c.rsvt > 0).sort((a, b) => b.rsvt - a.rsvt).map(c => ({ ...c, v: c.rsvt }));
+    const cs = (await cmitStats()).filter(c => c.rsvt > 0).sort((a, b) => b.rsvt - a.rsvt).map(c => ({ ...c, v: c.rsvt }));
     draw(cs, n => `#/cmit/${E(n.name)}`, n => tint('#ff8a3d', Math.min(.85, pct(n.proc, n.rcp) / 100)), n => `계류 ${fmt(n.rsvt)} · 처리율 ${pct(n.proc, n.rcp)}%`);
     return;
   }
