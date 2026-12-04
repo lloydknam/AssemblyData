@@ -330,8 +330,9 @@ async function viewMember(mona) {
   try {
     const r = await fetch(`${WORKER_URL}/raw/nzmimeepazxkubdpn?AGE=22&pIndex=1&pSize=100&PROPOSER=${encodeURIComponent(m.HG_NM)}`);
     const body = await r.json();
-    const rowsB = (body.nzmimeepazxkubdpn?.[1]?.row || []).filter(b => Object.values(b).some(v => String(v).includes(m.HG_NM)));
-    document.getElementById('bcount').textContent = `최근 100건 중 ${rowsB.length}건`;
+    const rowsB = (body.nzmimeepazxkubdpn?.[1]?.row || []);
+    const totalB = body.nzmimeepazxkubdpn?.[0]?.head?.[0]?.list_total_count ?? rowsB.length;
+document.getElementById('bcount').textContent = `발의 ${totalB}건`;
     document.getElementById('bills').innerHTML = rowsB.length ? rowsB.slice(0, 30).map(b => `
       <div class="card"><strong>${esc(b.BILL_NAME || b.BILL_NM || '')}</strong>
         <small>${esc(b.PROPOSE_DT || b.PROPOSE_DATE || '')}</small></div>`).join('')
