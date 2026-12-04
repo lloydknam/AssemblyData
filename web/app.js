@@ -176,6 +176,37 @@ async function viewVotes(page = 1) {
   }
 }
 
+async function viewMinutes(page = 1) {
+  app.innerHTML = `
+    <section class="sec"><div class="row"><h2>회의 영상·회의록 · 22대</h2><span class="muted" id="mn">불러오는 중…</span></div>
+      <p class="muted">위원회·본회의 회의 목록. 누르면 국회 영상회의록 페이지가 열립니다.</p></section>
+    <div id="mlist2"><span class="muted">불러오는 중…</span></div>
+    <div class="row" id="mpager"></div>
+    <p class="muted">출처: 열린국회정보 영상회의록 목록 (WEBCASTVCONF)</p>`;
+  try {
+    const r = await fetch(`${WORKER_URL}/raw/WEBCASTVCONF?pIndex=${page}&pSize=20`);
+    const body = await r.json();
+    const parts = body.WEBCASTVCONF || [];
+    const total = parts[0]?.head?.[0]?.list_total_count || 0;
+    const rows = parts[1]?.row || [];
+    document.getElementById('mn').textContent = `총 ${Number(total).toLocaleString()}건`;
+    document.getElementById('mlist2').innerHTML = rows.length ? rows.map(v => `
+      <a class="card" href="${esc(v.LINK_URL || '#')}" target="_blank" rel="noopener">
+        <strong>${esc(v.CONF_NM)}</strong>
+        <small>${esc(v.CONF_DT || '')} ${esc(v.CONF_PTM || '')} · ${esc(v.ERACO || '')}</small>
+      </a>`).join('') : '<p class="muted">회의 자료가 없습니다.</p>';
+    const pages = Math.ceil(total / 20);
+    document.getElementById('mpager').innerHTML = `
+      <button class="ghost" id="mprev" ${page <= 1 ? 'disabled' : ''}>이전</button>
+      <span class="muted">${page} / ${pages || 1}</span>
+      <button class="ghost" id="mnext" ${page >= pages ? 'disabled' : ''}>다음</button>`;
+    document.getElementById('mprev')?.addEventListener('click', () => { location.hash = `#/minutes/${page - 1}`; });
+    document.getElementById('mnext')?.addEventListener('click', () => { location.hash = `#/minutes/${page + 1}`; });
+  } catch (e) {
+    document.getElementById('mlist2').innerHTML = '<div class="notice">회의 자료를 불러오지 못했습니다.</div>';
+  }
+}
+
 async function viewMenu(id) {
   const c = await catalog();
   const menu = c.menus[Number(id)];
@@ -451,7 +482,7 @@ function route() {
   if (a === 'search') return viewSearch(decodeURIComponent(b || ''));
   if (a === 'all') return viewAll();
   if (a === 'votes') return viewVotes(Math.max(1, Number(c || 1)));
-  if (a === 'minutes') return viewComingSoon('회의록·발언');
+  if (a === 'minutes') return viewMinutes(Math.max(1, Number(c || 1)));
   if (a === 'ai') return viewAiPlaceholder();
   if (a === 'members') return viewMembers();
   if (a === 'member') return viewMember(decodeURIComponent(b));
