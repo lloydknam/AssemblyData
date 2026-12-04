@@ -177,7 +177,7 @@ function downloadCSV(name, header, rows) {
   document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
 }
 const DL = {};
-const dlBtn = (key, label = 'CSV 내려받기') => `<button class="btn dl" data-dl="${key}" type="button">${ICON.down}${esc(label)}</button>`;
+const dlBtn = (key, label = 'CSV 내려받기') => `<button class="btn dlb" data-dl="${key}" type="button">${ICON.down}${esc(label)}</button>`;
 document.addEventListener('click', e => { const b = e.target.closest('[data-dl]'); if (b && DL[b.dataset.dl]) { e.preventDefault(); DL[b.dataset.dl](); } });
 
 /* ---------- 동적 차트 ---------- */
@@ -185,22 +185,22 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-dl]'
 function lineChart(id, labels, series, opt = {}) {
   const el = document.getElementById(id);
   if (!el) return;
-  const Wd = 640, H = opt.h || 220, L = 40, R = 12, T = 14, B = 26;
+  const Wd = Math.max(300, Math.min(900, el.clientWidth || 640)), H = opt.h || 220, L = 40, R = 12, T = 14, B = 26;
   const max = Math.max(1, ...series.flatMap(s => s.values)) * 1.08;
   const x = i => L + (labels.length < 2 ? 0 : i * (Wd - L - R) / (labels.length - 1));
   const y = v => T + (H - T - B) * (1 - v / max);
   const path = vs => vs.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join('');
   const ticks = [0, .25, .5, .75, 1].map(f => Math.round(max / 1.08 * f));
-  const step = Math.max(1, Math.ceil(labels.length / 8));
+  const step = Math.max(1, Math.ceil(labels.length / Math.max(3, Math.floor(Wd / 80))));
   const gid = 'g' + Math.random().toString(36).slice(2, 7);
-  el.innerHTML = `<div class="chart"><svg viewBox="0 0 ${Wd} ${H}" preserveAspectRatio="none" class="lc">
+  el.innerHTML = `<div class="chart"><svg viewBox="0 0 ${Wd} ${H}" class="lc">
     <defs>${series.map((s, k) => `<linearGradient id="${gid}${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${s.color}" stop-opacity=".35"/><stop offset="1" stop-color="${s.color}" stop-opacity="0"/></linearGradient>`).join('')}</defs>
     ${ticks.map(t => `<line x1="${L}" x2="${Wd - R}" y1="${y(t)}" y2="${y(t)}" class="grid"/><text x="${L - 6}" y="${y(t) + 4}" text-anchor="end">${fmt(t)}</text>`).join('')}
-    ${labels.map((l, i) => i % step === 0 || i === labels.length - 1 ? `<text x="${x(i)}" y="${H - 6}" text-anchor="middle">${esc(opt.fmtX ? opt.fmtX(l) : l)}</text>` : '').join('')}
+    ${labels.map((l, i) => (i % step === 0 && labels.length - 1 - i >= step / 2) || i === labels.length - 1 ? `<text x="${x(i)}" y="${H - 6}" text-anchor="middle">${esc(opt.fmtX ? opt.fmtX(l) : l)}</text>` : '').join('')}
     ${series.map((s, k) => `${s.area !== false ? `<path class="area" d="${path(s.values)}L${x(s.values.length - 1)},${y(0)}L${x(0)},${y(0)}Z" fill="url(#${gid}${k})"/>` : ''}
       <path class="ln" d="${path(s.values)}" stroke="${s.color}" pathLength="1" style="animation-delay:${k * 150}ms"/>`).join('')}
-    <line class="cross" y1="${T}" y2="${H - B}" x1="-10" x2="-10"/>
-    ${series.map((s, k) => `<circle class="dot" r="4" fill="${s.color}" cx="-10" cy="-10" data-k="${k}"/>`).join('')}
+    <line class="cross" y1="${T}" y2="${H - B}" x1="0" x2="0" style="opacity:0"/>
+    ${series.map((s, k) => `<circle class="dot" r="4" fill="${s.color}" cx="0" cy="0" data-k="${k}" style="opacity:0"/>`).join('')}
     <rect x="${L}" y="0" width="${Wd - L - R}" height="${H}" fill="transparent" class="hit"/></svg>
     <div class="tip"></div></div>
     <div class="legend">${series.map(s => `<span><i style="background:${s.color}"></i>${esc(s.name)}</span>`).join('')}</div>`;
@@ -209,27 +209,27 @@ function lineChart(id, labels, series, opt = {}) {
     const r = svg.getBoundingClientRect();
     const px = (ev.clientX - r.left) / r.width * Wd;
     const i = Math.max(0, Math.min(labels.length - 1, Math.round((px - L) / ((Wd - L - R) / Math.max(1, labels.length - 1)))));
-    cross.setAttribute('x1', x(i)); cross.setAttribute('x2', x(i));
-    dots.forEach(d => { const s = series[d.dataset.k]; d.setAttribute('cx', x(i)); d.setAttribute('cy', y(s.values[i])); });
+    cross.setAttribute('x1', x(i)); cross.setAttribute('x2', x(i)); cross.style.opacity = 1;
+    dots.forEach(d => { const s = series[d.dataset.k]; d.setAttribute('cx', x(i)); d.setAttribute('cy', y(s.values[i])); d.style.opacity = 1; });
     tip.innerHTML = `<b>${esc(opt.fmtX ? opt.fmtX(labels[i], true) : labels[i])}</b>` + series.map(s => `<span><i style="background:${s.color}"></i>${esc(s.name)} ${fmt(s.values[i])}</span>`).join('');
     tip.style.opacity = 1;
     tip.style.left = Math.min(r.width - 150, Math.max(0, x(i) / Wd * r.width + 10)) + 'px';
   };
   svg.addEventListener('pointermove', move);
   svg.addEventListener('pointerdown', move);
-  svg.addEventListener('pointerleave', () => { tip.style.opacity = 0; cross.setAttribute('x1', -10); cross.setAttribute('x2', -10); dots.forEach(d => d.setAttribute('cx', -10)); });
+  svg.addEventListener('pointerleave', () => { tip.style.opacity = 0; cross.style.opacity = 0; dots.forEach(d => { d.style.opacity = 0; }); });
   if (opt.onPick) svg.addEventListener('click', ev => { const r = svg.getBoundingClientRect(); const i = Math.round(((ev.clientX - r.left) / r.width * Wd - L) / ((Wd - L - R) / Math.max(1, labels.length - 1))); opt.onPick(labels[Math.max(0, Math.min(labels.length - 1, i))]); });
 }
 // 점 그래프: 표결 하나가 점 하나. 누르면 법안으로
 function scatter(id, pts, opt = {}) {
   const el = document.getElementById(id);
   if (!el || !pts.length) return;
-  const Wd = 640, H = opt.h || 260, L = 40, R = 10, T = 10, B = 24;
+  const Wd = Math.max(300, Math.min(900, el.clientWidth || 640)), H = opt.h || 260, L = 40, R = 10, T = 10, B = 24;
   const xs = pts.map(p => p.x), x0 = Math.min(...xs), x1 = Math.max(...xs) || 1;
   const x = v => L + (Wd - L - R) * (v - x0) / Math.max(1, x1 - x0);
   const y = v => T + (H - T - B) * (1 - v);
   const mlabels = months(new Date(x0).toISOString().slice(0, 7), new Date(x1).toISOString().slice(0, 7));
-  const st = Math.max(1, Math.ceil(mlabels.length / 7));
+  const st = Math.max(1, Math.ceil(mlabels.length / Math.max(3, Math.floor(Wd / 90))));
   el.innerHTML = `<div class="chart"><svg viewBox="0 0 ${Wd} ${H}" class="sc">
     ${[0, .5, .67, 1].map(f => `<line x1="${L}" x2="${Wd - R}" y1="${y(f)}" y2="${y(f)}" class="grid${f === .5 ? ' mid' : ''}"/><text x="${L - 6}" y="${y(f) + 4}" text-anchor="end">${Math.round(f * 100)}%</text>`).join('')}
     ${mlabels.map((m, i) => i % st ? '' : `<text x="${x(Date.parse(m + '-01'))}" y="${H - 6}" text-anchor="middle">${m.slice(2).replace('-', '.')}</text>`).join('')}
@@ -299,9 +299,9 @@ function rankStrip(values, me, opt = {}) {
       <text x="${L}" y="${H - 4}">${esc(f(lo))}</text><text x="${Wd - R}" y="${H - 4}" text-anchor="end">${esc(f(hi))}</text></svg></div>`;
 }
 const ICON = {
-  play: '<svg class="ic" viewBox="0 0 24 24"><path d="M7 5v14l12-7z" fill="currentColor"/></svg>',
-  pause: '<svg class="ic" viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg>',
-  down: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>',
+  play: '<svg class="ic" width="15" height="15" viewBox="0 0 24 24"><path d="M7 5v14l12-7z" fill="currentColor"/></svg>',
+  pause: '<svg class="ic" width="15" height="15" viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg>',
+  down: '<svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>',
 };
 /* ---------- 움직임: 막대 늘이기, 숫자 세기 ---------- */
 function animateIn(root) {
@@ -475,7 +475,7 @@ async function membersRank(ms) {
     <div class="grid2"><section class="card"><h2>본회의 출석률 <small>낮은 순</small></h2><div id="rk-att">${skel(6)}</div></section>
       <section class="card"><h2>당 다수 의견과 다르게 투표 <small>많은 순</small></h2><div id="rk-dis">${skel(6)}</div></section></div>
     <div class="toolbar">${dlBtn('mstat', '의원별 표결·발의 통계 CSV')}</div>
-    <p class="notice" id="rk-note">출석률은 의원 재임 중 열린 본회의 표결 가운데 찬성·반대·기권으로 참여한 비율입니다. '당 다수 의견'은 같은 정당 의원들이 가장 많이 고른 선택으로, 공식 당론과 다를 수 있습니다.</p>`);
+    <p class="notice" id="rk-note">출석률은 의원 재임 중 열린 본회의 표결 가운데 찬성·반대·기권으로 참여한 비율입니다. 국무총리·장관 등을 겸한 의원은 본회의 표결에 거의 참여하지 않아 낮게 나옵니다. '당 다수 의견'은 같은 정당 의원들이 가장 많이 고른 선택으로, 공식 당론과 다를 수 있습니다.</p>`);
   const byCode = Object.fromEntries(ms.map(m => [m.MONA_CD, m]));
   billsLite().then(B => {
     const labels = months('2024-05', ym(todayKST()));
@@ -628,11 +628,13 @@ async function viewMember(mona) {
     if (vals.some(Boolean)) lineChart('mtrend', labels, [{ name: '달마다 대표발의', color: pc(m.POLY_NM), values: vals }], { h: 150, fmtX: (l, full) => full ? `${l.slice(0, 4)}년 ${+l.slice(5)}월` : `${l.slice(2, 4)}.${l.slice(5)}` });
   }).catch(() => { });
 
-  const [b, v] = await Promise.all([billP, voteP]);
-  const cnt = k => (v || []).filter(x => x.mod === k).length;
-  fill('mk', `<div class="kpi g"><b data-count="${b?.total || 0}">${fmt(b?.total)}</b><span>발의 참여 법안</span></div>
-    <div class="kpi"><b>${v ? `${cnt('찬성')}·${cnt('반대')}·${cnt('기권')}` : '-'}</b><span>최근 10건 찬성·반대·기권</span></div>
-    <div class="kpi ${cnt('불참') > 3 ? 'w' : ''}"><b>${v ? cnt('불참') : '-'}</b><span>최근 10건 중 불참</span></div>
+  const [b] = await Promise.all([billP, voteP]);
+  let lead = null;
+  try { lead = (await billsLite()).rows.filter(r => r.mona === mona); } catch (e) { }
+  const passed = lead ? lead.filter(r => /가결/.test(r.res)).length : null;
+  fill('mk', `<div class="kpi g"><b data-count="${lead ? lead.length : b?.lead || 0}">${fmt(lead ? lead.length : b?.lead)}</b><span>대표발의 법안</span></div>
+    <div class="kpi"><b>${passed == null ? '-' : fmt(passed)}</b><span>그 가운데 가결</span></div>
+    <div class="kpi"><b data-count="${b?.total || 0}">${fmt(b?.total)}</b><span>공동발의 포함 참여</span></div>
     <div class="kpi y"><b>${esc(m.REELE_GBN_NM)}</b><span>선수</span></div>`);
 }
 

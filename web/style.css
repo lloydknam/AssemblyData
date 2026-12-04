@@ -180,11 +180,10 @@ footer .lab-note{display:block;color:#d0342c;font-size:11px}
 .chart text{fill:var(--sub);font-size:11px;font-family:inherit}
 .chart .grid{stroke:var(--line);stroke-width:1}
 .chart .grid.mid{stroke:var(--line2);stroke-dasharray:3 3}
-.lc{height:220px}
-.lc .ln{fill:none;stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.6s cubic-bezier(.4,0,.2,1) forwards;vector-effect:non-scaling-stroke}
+.lc .ln{fill:none;stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.2s cubic-bezier(0.16,1,0.3,1) forwards}
 .lc .area{opacity:0;animation:fadeA .8s .9s forwards}
-.lc .cross{stroke:var(--sub);stroke-dasharray:3 3;vector-effect:non-scaling-stroke}
-.lc .dot{stroke:var(--bg);stroke-width:2;vector-effect:non-scaling-stroke}
+.lc .cross{stroke:var(--sub);stroke-dasharray:3 3;transition:opacity .12s}
+.lc .dot{stroke:var(--bg);stroke-width:2;transition:opacity .12s}
 .lc .hit{cursor:crosshair}
 @keyframes draw{to{stroke-dashoffset:0}}
 @keyframes fadeA{to{opacity:1}}
@@ -232,7 +231,7 @@ footer .lab-note{display:block;color:#d0342c;font-size:11px}
 .ava{position:relative;background:conic-gradient(from 210deg,var(--pc),color-mix(in srgb,var(--pc) 35%,#fff),var(--pc))!important;padding:3px;color:var(--pc)!important;box-shadow:0 3px 10px rgba(0,0,0,.35)}
 .ava>em{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;font-style:normal;background:radial-gradient(circle at 30% 25%,color-mix(in srgb,var(--pc) 30%,#151b24),#0b0f14 70%);color:#fff;font-weight:800}
 .ava>sup{position:absolute;right:-4px;bottom:-2px;background:var(--bg);border:1.5px solid var(--pc);color:var(--ink);border-radius:999px;font-size:10px;line-height:1;padding:2px 4px;font-weight:800}
-.dl{font-size:12px;padding:5px 11px}
+.dlb{font-size:12px;padding:5px 11px}
 .toolbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:flex-end;margin:-4px 0 8px}
 .sim{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 @media (max-width:560px){.sim{grid-template-columns:1fr}}
