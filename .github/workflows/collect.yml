@@ -36,7 +36,7 @@ jobs:
           args="--age ${AGE:-22}"
           if [ "$MODE" = "probe" ]; then
             CODES=$(python3 -c "import json;print(','.join(a['code'] for a in json.load(open('catalog/apis.json'))['apis'] if a['code']))")
-            args="$args --max-pages 1 --out probe"
+            args="$args --max-pages 1 --out probe --params catalog/probe_params.json"
           fi
           if [ -n "$CODES" ]; then args="$args --codes $CODES"; fi
           set -o pipefail

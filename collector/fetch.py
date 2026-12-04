@@ -18,10 +18,11 @@ DROP = {"nwvrqwxyaytdsfvhu": {"TEL_NO", "E_MAIL", "HOMEPAGE", "ASSEM_ADDR", "STA
 NEEDS_AGE = {"TVBPMBILL11", "nzmimeepazxkubdpn"}
 
 
-def get_page(code, key, age, p_index):
+def get_page(code, key, age, p_index, extra=None):
     q = {"KEY": key, "Type": "json", "pIndex": p_index, "pSize": PAGE}
     if age and code in NEEDS_AGE:
         q["AGE"] = age
+    q.update(extra or {})  # 코드별 필수 인자 (probe 등)
     req = urllib.request.Request(BASE + code + "?" + urllib.parse.urlencode(q), headers=UA)
     with urllib.request.urlopen(req, timeout=60) as r:
         return json.loads(r.read().decode("utf-8"))
@@ -44,11 +45,11 @@ def rows_and_total(body, code):
     return rows, total
 
 
-def fetch_code(code, key, age, max_pages):
+def fetch_code(code, key, age, max_pages, extra=None):
     rows, page = [], 1
     total = None
     while page <= max_pages:
-        body = get_page(code, key, age, page)
+        body = get_page(code, key, age, page, extra)
         part, total = rows_and_total(body, code)
         rows.extend(part)
         if not part or len(rows) >= (total or 0):
@@ -64,17 +65,19 @@ def main():
     ap.add_argument("--codes", default=",".join(PILOT))  # 기본: 레포에 저장하는 작은 자료
     ap.add_argument("--max-pages", type=int, default=50)
     ap.add_argument("--out", default="data")
+    ap.add_argument("--params", default="")  # {코드: {인자: 값}} JSON 파일 (선택)
     args = ap.parse_args()
 
     key = os.environ.get("ASSEMBLY_KEY", "").strip()
     if not key:
         sys.exit("ASSEMBLY_KEY가 없습니다.")
     os.makedirs(args.out, exist_ok=True)
+    params = json.load(open(args.params, encoding="utf-8")) if args.params else {}
     now = datetime.now(KST).strftime("%Y-%m-%d %H:%M KST")
     ok = fail = 0
     for code in [c.strip() for c in args.codes.split(",") if c.strip()]:  # 빈 코드는 건너뜀
         try:
-            rows, total, pages = fetch_code(code, key, args.age, args.max_pages)
+            rows, total, pages = fetch_code(code, key, args.age, args.max_pages, params.get(code))
             drop = DROP.get(code, set())
             rows = [{k: v for k, v in r.items() if k not in drop} for r in rows]
             doc = {"code": code, "age": args.age, "fetched_at": now,
