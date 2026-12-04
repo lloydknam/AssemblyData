@@ -1,4 +1,4 @@
-# probe 2026-12-04T15:57:47Z
+# probe 2026-12-04T16:08:00Z
 OK ncnpwqimabagvdmky: 11/11건, 1페이지
 OK nxycgjkkayfqaynjz: 209/209건, 1페이지
 OK njnuvjckavvwaohhj: 27/27건, 1페이지
@@ -19,7 +19,7 @@ OK ncnyddauatqkofnfe: 206/206건, 1페이지
 FAIL navxqzpzafxazsobg: RuntimeError 응답 없음: INFO-200 해당하는 데이터가 없습니다.
 OK nmpmwlsxaavvjbizm: 164/164건, 1페이지
 OK noxbiocwawvechjkc: 40/40건, 1페이지
-OK nyzrglyvagmrypezq: 1000/4188건, 2페이지
+OK nyzrglyvagmrypezq: 1000/4208건, 2페이지
 OK TBPRESSCONF: 1000/19147건, 2페이지
 FAIL nomxleneanjcruaez: RuntimeError 응답 없음: INFO-200 해당하는 데이터가 없습니다.
 FAIL nojepdqqaweusdfbi: RuntimeError 응답 없음: INFO-200 해당하는 데이터가 없습니다.
@@ -177,9 +177,9 @@ FAIL npeslxqbanwkimebr: RuntimeError 응답 없음: ERROR-300 필수 값이 누�
 OK RESREPORT: 257/257건, 1페이지
 OK npmbwjybaffxwvbbk: 52/52건, 1페이지
 OK nlugechzaowgqlopk: 158/158건, 1페이지
-OK ndkuweviadcqkbjdl: 1000/3408건, 2페이지
+OK ndkuweviadcqkbjdl: 1000/3409건, 2페이지
 OK nwbpacrgavhjryiph: 1000/1925건, 2페이지
-OK ndiwuqmpambgvnfsj: 1000/1729건, 2페이지
+OK ndiwuqmpambgvnfsj: 1000/1733건, 2페이지
 OK nduvpkzfatqsoonnc: 164/164건, 1페이지
 OK nvkfeqbsacvlzjmea: 771/771건, 1페이지
 OK nusxjbgeahffxfrzl: 108/108건, 1페이지
@@ -188,11 +188,11 @@ OK ncydhlphalaqvuzph: 71/71건, 1페이지
 OK ndbehlnaagkjdvmdu: 64/64건, 1페이지
 OK VCONFPHCONFLIST: 69/69건, 1페이지
 OK VCONFSUBCCONFLIST: 199/199건, 1페이지
-FAIL VCONFDETAIL: RuntimeError 시드 WEBCASTVCONF.CONF_ID 없음, 행 필드: ['ERACO', 'CONF_DT', 'CONF_PTM', 'CONF_NM', 'LINK_URL']
+FAIL VCONFDETAIL: RuntimeError 시드 실패 WEBCASTVCONF.CONF_ID 없음, 행 필드: ['ERACO', 'CONF_DT', 'CONF_PTM', 'CONF_NM', 'LINK_URL'] / VCONFPHCONFLIST: 응답 없음: ERROR-300 필수 값이 누락되어 있습니다. 요청인자를 참고 하십시오. / VCONFAPIGCONFLIST: 응답 없음: ERROR-300 필수 값이 누락되어 있습니다. 요청인자를 참고 하십시오. / VCONFBUDGETCONFLIST: 응답 없음: ERROR-300 필수 값이 누락되어 있습니다. 요청인자를 참고 하십시오.
 OK VCONFATTACRCLIST: 382/382건, 1페이지
 OK VCONFATTEXPLANLIST: 1000/2020건, 2페이지
 OK VCONFATTATBLIST: 295/295건, 1페이지
-FAIL VCONFBLLLIST: RuntimeError 시드 WEBCASTVCONF.CONF_ID 없음, 행 필드: ['ERACO', 'CONF_DT', 'CONF_PTM', 'CONF_NM', 'LINK_URL']
+FAIL VCONFBLLLIST: RuntimeError 시드 실패 WEBCASTVCONF.CONF_ID 없음, 행 필드: ['ERACO', 'CONF_DT', 'CONF_PTM', 'CONF_NM', 'LINK_URL'] / VCONFPHCONFLIST: 응답 없음: ERROR-300 필수 값이 누락되어 있습니다. 요청인자를 참고 하십시오. / VCONFAPIGCONFLIST: 응답 없음: ERROR-300 필수 값이 누락되어 있습니다. 요청인자를 참고 하십시오. / VCONFBUDGETCONFLIST: 응답 없음: ERROR-300 필수 값이 누락되어 있습니다. 요청인자를 참고 하십시오.
 OK VCONFBILLLIST: 1000/212711건, 2페이지
 FAIL VCONFBILLCONFLIST: RuntimeError 응답 없음: INFO-200 해당하는 데이터가 없습니다.
 OK nkimylolanvseqagq: 1000/1836건, 2페이지
@@ -217,7 +217,7 @@ OK NABOPBLMTAXGOV: 7/7건, 1페이지
 OK SPGRPPRESS: 1000/3817건, 2페이지
 OK NABOPBLMECNGOV: 6/6건, 1페이지
 OK DIPLOMACYWORD: 1000/1212건, 2페이지
-OK ALLSCHEDULE: 1000/95006건, 2페이지
+OK ALLSCHEDULE: 1000/95011건, 2페이지
 OK DIPLOMACYTREND: 45/45건, 1페이지
 OK ALLNAMEMBER: 1000/3296건, 2페이지
 FAIL ALLBILL: RuntimeError 응답 없음: ERROR-300 필수 값이 누락되어 있습니다. 요청인자를 참고 하십시오.
@@ -245,8 +245,8 @@ OK BILLCNTLAWCMIT: 25/25건, 1페이지
 OK BILLCNTPRPSR: 4/4건, 1페이지
 OK BILLCNTRSVT: 25/25건, 1페이지
 OK PTTRCP: 368/368건, 1페이지
-FAIL PTTINFOPPSR: RuntimeError 응답 없음: ERROR-300 필수 값이 누락되어 있습니다. 요청인자를 참고 하십시오.
-FAIL PTTINFODETAIL: RuntimeError 응답 없음: ERROR-300 필수 값이 누락되어 있습니다. 요청인자를 참고 하십시오.
+FAIL PTTINFOPPSR: RuntimeError 시드 실패 PTTRCP: 응답 없음: ERROR-300 필수 값이 누락되어 있습니다. 요청인자를 참고 하십시오.
+FAIL PTTINFODETAIL: RuntimeError 시드 실패 PTTRCP: 응답 없음: ERROR-300 필수 값이 누락되어 있습니다. 요청인자를 참고 하십시오.
 OK PTTJUDGE: 1000/4097건, 2페이지
 OK BILLREPORT: 1000/2223건, 2페이지
 FAIL BILLJUDGECONF: RuntimeError 응답 없음: INFO-200 해당하는 데이터가 없습니다.
@@ -260,7 +260,7 @@ OK ALLNABOPBLM: 1000/2541건, 2페이지
 FAIL NAMEMBEREVENT: RuntimeError 응답 없음: ERROR-300 필수 값이 누락되어 있습니다. 요청인자를 참고 하십시오.
 OK VCONFBUDGETCONFLIST: 53/53건, 1페이지
 OK VCONFSPCCONFLIST: 80/80건, 1페이지
-OK VCONFAPIGCONFLIST: 426/426건, 1페이지
+OK VCONFAPIGCONFLIST: 427/427건, 1페이지
 OK VCONFPIPCONFLIST: 37/37건, 1페이지
 OK VCONFCFRMCONFLIST: 78/78건, 1페이지
 OK VCONFCHCONFLIST: 44/44건, 1페이지
@@ -268,6 +268,6 @@ OK VCONFJMCONFLIST: 3/3건, 1페이지
 OK VCONFDNACONFLIST: 1/1건, 1페이지
 OK VCONFSNACONFLIST: 6/6건, 1페이지
 FAIL VCONFFDCONFLIST: RuntimeError 응답 없음: INFO-200 해당하는 데이터가 없습니다.
-FAIL VCONFATTAPPENDIXLIST: RuntimeError 시드 WEBCASTVCONF.CONF_ID 없음, 행 필드: ['ERACO', 'CONF_DT', 'CONF_PTM', 'CONF_NM', 'LINK_URL']
+FAIL VCONFATTAPPENDIXLIST: RuntimeError 시드 실패 WEBCASTVCONF.CONF_ID 없음, 행 필드: ['ERACO', 'CONF_DT', 'CONF_PTM', 'CONF_NM', 'LINK_URL'] / VCONFPHCONFLIST: 응답 없음: ERROR-300 필수 값이 누락되어 있습니다. 요청인자를 참고 하십시오. / VCONFAPIGCONFLIST: 응답 없음: ERROR-300 필수 값이 누락되어 있습니다. 요청인자를 참고 하십시오. / VCONFBUDGETCONFLIST: 응답 없음: ERROR-300 필수 값이 누락되어 있습니다. 요청인자를 참고 하십시오.
 OK VCONFATTQNALIST: 1000/3129건, 2페이지
 완료: 성공 239, 실패 32
