@@ -39,7 +39,8 @@ jobs:
             args="$args --max-pages 1 --out probe"
           fi
           if [ -n "$CODES" ]; then args="$args --codes $CODES"; fi
-          python3 collector/fetch.py $args
+          set -o pipefail
+          python3 collector/fetch.py $args | tee probe-log.txt
       - name: 확인용 결과 보관 (probe)
         if: ${{ github.event.inputs.mode == 'probe' }}
         uses: actions/upload-artifact@v4
@@ -47,6 +48,16 @@ jobs:
           name: probe-results
           path: probe/
           retention-days: 7
+      - name: probe 요약 커밋 (키 없음, 코드별 OK/FAIL 로그)
+        if: ${{ github.event.inputs.mode == 'probe' }}
+        run: |
+          mkdir -p catalog
+          { echo "# probe $(date -u +%FT%TZ)"; cat probe-log.txt; } > catalog/probe.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add catalog/probe.txt
+          git diff --cached --quiet || git commit -m "probe: 276종 점검 결과 갱신"
+          git push
       - name: 변경분 커밋
         if: ${{ github.event.inputs.mode != 'probe' }}
         run: |
