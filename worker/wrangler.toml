@@ -1,0 +1,11 @@
+name = "assembly-terminal"
+main = "src/index.js"
+compatibility_date = "2026-01-01"
+
+# 키는 secret으로만 넣는다 (워크플로가 ASSEMBLY_KEY 시크릿으로 등록)
+[vars]
+ALLOWED_ORIGINS = "https://lloydknam.github.io"
+
+[[kv_namespaces]]
+binding = "CACHE"
+id = "9e50afc2215b46acbe31721fad48bd04"
