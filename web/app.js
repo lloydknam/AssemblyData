@@ -28,6 +28,34 @@ async function loadLive(code) {
   return r.json();
 }
 
+
+const REDUCE = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function animateIn(root) {
+  root.querySelectorAll('[data-w]:not([data-done])').forEach(el => {
+    el.dataset.done = '1';
+    const w = el.dataset.w;
+    if (REDUCE) { el.style.width = w + '%'; return; }
+    el.style.width = '0%';
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      el.style.transition = 'width .9s cubic-bezier(.2,.8,.2,1)';
+      el.style.width = w + '%';
+    }));
+  });
+  root.querySelectorAll('[data-count]:not([data-done])').forEach(el => {
+    el.dataset.done = '1';
+    const to = Number(el.dataset.count) || 0;
+    if (REDUCE) { el.textContent = to.toLocaleString(); return; }
+    const t0 = performance.now();
+    const tick = t => {
+      const p = Math.min(1, (t - t0) / 900);
+      el.textContent = Math.round(to * (1 - Math.pow(1 - p, 3))).toLocaleString();
+      if (p < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  });
+}
+new MutationObserver(() => animateIn(app)).observe(app, { childList: true, subtree: true });
+
 function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 
 async function billStats() {
@@ -63,9 +91,9 @@ async function viewHome() {
     if (etc) main.push(['기타', etc]);
     const total = rows.length;
     document.getElementById('party').innerHTML = `
-      <div class="big"><span class="num">${total}</span> 재적 의원</div>
+      <div class="big"><span class="num" data-count="${total}">${total}</span> 재적 의원</div>
       ${main.map(([k, v], i) => `<div class="bar-row"><span class="lbl">${esc(k)}</span>
-        <div class="bar"><i style="width:${Math.round(v / total * 100)}%;background:${['#1E40AF','#2563EB','#3B82F6','#60A5FA','#94A3B8'][i]}"></i></div>
+        <div class="bar"><i data-w="${Math.round(v / total * 100)}" style="background:${['#C6F135','#3D7BFF','#FF7A1A','#E8336E','#8B7BFF'][i]};color:${['#C6F135','#3D7BFF','#FF7A1A','#E8336E','#8B7BFF'][i]}"></i></div>
         <b class="mono">${v}</b></div>`).join('')}
       <small class="muted">정당을 누르면 의원 목록으로 이동 · 출처: 열린국회정보 국회의원 인적사항</small>`;
   } catch (e) {
@@ -76,9 +104,9 @@ async function viewHome() {
   try {
     const st = await billStats();
     const bar = (label, n, color) => `<div class="bar-row"><span class="lbl">${label}</span>
-      <div class="bar"><i style="width:${Math.round(n / st.rcp * 100)}%;background:${color}"></i></div>
-      <b class="mono">${Number(n).toLocaleString()}</b></div>`;
-    document.getElementById('funnel').innerHTML = bar('접수·발의', st.rcp, '#1E40AF') + bar('계류', st.rsvt, '#3B82F6') + bar('처리', st.proc, '#C2410C') +
+      <div class="bar"><i data-w="${Math.round(n / st.rcp * 100)}" style="background:${color};color:${color}"></i></div>
+      <b class="mono" data-count="${n}">${Number(n).toLocaleString()}</b></div>`;
+    document.getElementById('funnel').innerHTML = bar('접수·발의', st.rcp, '#C6F135') + bar('계류', st.rsvt, '#3D7BFF') + bar('처리', st.proc, '#FF7A1A') +
       `<small class="muted">의원발의 ${Number(st.members).toLocaleString()}건 · 출처: 열린국회정보 처리 의안통계(총괄)</small>`;
   } catch (e) {
     document.getElementById('funnel').innerHTML = '<span class="muted">의안 통계를 불러오지 못했습니다.</span>';
