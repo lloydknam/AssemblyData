@@ -43,3 +43,6 @@ td, th { border-bottom:1px solid var(--line); padding:6px 4px; text-align:left; 
 body.wide { max-width:1100px; }
 body.wide .top, body.wide .bottom { max-width:1100px; }
 body.wide .grid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+
+.stack { display:flex; height:10px; border-radius:5px; overflow:hidden; background:#F1F5F9; }
+.stack i { display:block; height:100%; }

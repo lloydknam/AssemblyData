@@ -139,6 +139,43 @@ async function viewBills(page = 1) {
   load();
 }
 
+async function viewVotes(page = 1) {
+  app.innerHTML = `
+    <section class="sec"><div class="row"><h2>본회의·의안 표결 · 22대</h2><span class="muted" id="vn">불러오는 중…</span></div>
+      <p class="muted">찬성·반대·기권 비율 막대. 의안별 표결 현황 (열린국회정보)</p></section>
+    <div id="vlist"><span class="muted">불러오는 중…</span></div>
+    <div class="row" id="vpager"></div>
+    <p class="muted">출처: 열린국회정보 의안별 표결현황 (ncocpgfiaoituanbr)</p>`;
+  try {
+    const r = await fetch(`${WORKER_URL}/raw/ncocpgfiaoituanbr?AGE=22&pIndex=${page}&pSize=20`);
+    const body = await r.json();
+    const parts = body.ncocpgfiaoituanbr || [];
+    const total = parts[0]?.head?.[0]?.list_total_count || 0;
+    const rows = parts[1]?.row || [];
+    document.getElementById('vn').textContent = `총 ${Number(total).toLocaleString()}건`;
+    document.getElementById('vlist').innerHTML = rows.length ? rows.map(v => {
+      const voted = Math.max(1, Number(v.VOTE_TCNT) || 0);
+      const seg = (n, color) => `<i style="width:${Math.round((Number(n) || 0) / voted * 100)}%;background:${color}"></i>`;
+      return `
+      <a class="card" href="${esc(v.LINK_URL || '#')}" target="_blank" rel="noopener">
+        <strong>${esc(v.BILL_NAME)}</strong>
+        <small>${esc(v.PROC_DT || '')} · ${esc(v.CURR_COMMITTEE || '')} · ${esc(v.PROC_RESULT_CD || '')}</small>
+        <div class="stack">${seg(v.YES_TCNT, '#1E40AF')}${seg(v.NO_TCNT, '#C2410C')}${seg(v.BLANK_TCNT, '#94A3B8')}</div>
+        <small>찬성 ${esc(v.YES_TCNT ?? '-')} · 반대 ${esc(v.NO_TCNT ?? '-')} · 기권 ${esc(v.BLANK_TCNT ?? '-')} · 투표 ${esc(v.VOTE_TCNT ?? '-')}/${esc(v.MEMBER_TCNT ?? '-')}</small>
+      </a>`;
+    }).join('') : '<p class="muted">표결 자료가 없습니다.</p>';
+    const pages = Math.ceil(total / 20);
+    document.getElementById('vpager').innerHTML = `
+      <button class="ghost" id="vprev" ${page <= 1 ? 'disabled' : ''}>이전</button>
+      <span class="muted">${page} / ${pages || 1}</span>
+      <button class="ghost" id="vnext" ${page >= pages ? 'disabled' : ''}>다음</button>`;
+    document.getElementById('vprev')?.addEventListener('click', () => { location.hash = `#/votes/${page - 1}`; });
+    document.getElementById('vnext')?.addEventListener('click', () => { location.hash = `#/votes/${page + 1}`; });
+  } catch (e) {
+    document.getElementById('vlist').innerHTML = '<div class="notice">표결 자료를 불러오지 못했습니다.</div>';
+  }
+}
+
 async function viewMenu(id) {
   const c = await catalog();
   const menu = c.menus[Number(id)];
@@ -322,6 +359,10 @@ function viewAiPlaceholder() {
   });
 }
 
+function viewComingSoon(name) {
+  app.innerHTML = `<h1>${esc(name)}</h1><div class="notice">이 화면은 목업대로 만드는 중입니다. 실데이터 연결 전이라 준비 중으로 표시합니다.</div>`;
+}
+
 function notFound() { app.innerHTML = `<h1>페이지를 찾을 수 없습니다</h1><p><a href="#/">처음으로</a></p>`; }
 
 // 의원 화면: 레포의 인적사항 자료(gzip)를 쓴다
@@ -409,6 +450,8 @@ function route() {
   if (a === 'api') return viewApi(decodeURIComponent(b));
   if (a === 'search') return viewSearch(decodeURIComponent(b || ''));
   if (a === 'all') return viewAll();
+  if (a === 'votes') return viewVotes(Math.max(1, Number(c || 1)));
+  if (a === 'minutes') return viewComingSoon('회의록·발언');
   if (a === 'ai') return viewAiPlaceholder();
   if (a === 'members') return viewMembers();
   if (a === 'member') return viewMember(decodeURIComponent(b));
