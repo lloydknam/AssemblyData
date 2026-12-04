@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>의안 상세</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1E40AF;text-decoration:none}a:hover{color:#1E3A8A}
+.card{background:#FFFFFF;border:1px solid #E2E8F0;border-radius:12px;padding:12px}
+.h2{margin:0;font-size:14px;font-weight:700;color:#0F172A}
+.chip{border:1px solid #CBD5E1;background:#FFFFFF;border-radius:999px;padding:6px 12px;font-size:12px;color:#334155;font-family:inherit;white-space:nowrap}
+.mono{font-family:'IBM Plex Mono',monospace}
+.step{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10.5px;color:#475569;flex:1;text-align:center}
+.tab{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10.5px;color:#475569;min-width:56px;padding:6px 0}
+</style>
+</helmet>
+<div style="width:390px;height:1300px;box-sizing:border-box;position:relative;background:#F5F6F8;font-family:'IBM Plex Sans KR',system-ui,sans-serif;color:#0F172A;overflow:hidden">
+<header style="padding:8px 8px;background:#FFFFFF;border-bottom:1px solid #E2E8F0;display:flex;align-items:center;gap:4px">
+<a href="Main.dc.html" aria-label="뒤로" style="width:44px;height:44px;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0F172A" stroke-width="2" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></a>
+<span style="flex:1;font-size:15px;font-weight:600">의안 상세</span>
+<button aria-label="관심 추가" style="width:44px;height:44px;border:0;background:transparent;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="#F59E0B" stroke="#F59E0B" stroke-width="2" aria-hidden="true"><path d="M12 3l2.8 5.8 6.2.9-4.5 4.4 1 6.2L12 17.4 6.5 20.3l1-6.2L3 9.7l6.2-.9z"></path></svg></button>
+<button aria-label="공유" style="width:44px;height:44px;border:0;background:transparent;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0F172A" stroke-width="2" aria-hidden="true"><circle cx="6" cy="12" r="2.5"></circle><circle cx="18" cy="6" r="2.5"></circle><circle cx="18" cy="18" r="2.5"></circle><path d="M8.3 11l7.4-4M8.3 13l7.4 4"></path></svg></button>
+</header>
+
+<main style="padding:14px 16px 96px;display:flex;flex-direction:column;gap:14px">
+<section style="display:flex;flex-direction:column;gap:6px">
+<div style="display:flex;gap:6px;flex-wrap:wrap">
+<span style="font-size:11px;font-weight:600;color:#1E40AF;background:#DBEAFE;border-radius:6px;padding:2px 8px">기획예산처 소관</span>
+<span style="font-size:11px;color:#334155;background:#F1F5F9;border-radius:6px;padding:2px 8px">기획재정위원회</span>
+<span style="font-size:11px;color:#C2410C;background:#FFEDD5;border-radius:6px;padding:2px 8px;font-weight:600">계류</span>
+</div>
+<h1 style="margin:0;font-size:19px;line-height:1.4;font-weight:700">국가재정법 일부개정법률안</h1>
+<span style="font-size:12px;color:#475569">의안번호 <span class="mono">22XXXXX</span> · ○○○ 의원 대표발의 외 10인</span>
+</section>
+
+<section class="card" style="display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;justify-content:space-between;align-items:baseline"><h2 class="h2">진행 단계</h2><span style="font-size:11px;color:#475569">접수 후 <b class="mono">267</b>일</span></div>
+<div style="position:relative;display:flex">
+<div style="position:absolute;left:8%;right:8%;top:9px;height:2px;background:#E2E8F0"></div>
+<div style="position:absolute;left:8%;width:50%;top:9px;height:2px;background:#1E40AF"></div>
+<div class="step"><span style="width:20px;height:20px;border-radius:10px;background:#1E40AF;position:relative"></span><b style="color:#0F172A">접수</b><span class="mono">03.12</span></div>
+<div class="step"><span style="width:20px;height:20px;border-radius:10px;background:#1E40AF;position:relative"></span><b style="color:#0F172A">상정</b><span class="mono">06.20</span></div>
+<div class="step"><span style="width:20px;height:20px;border-radius:10px;background:#FFFFFF;border:3px solid #C2410C;box-sizing:border-box;position:relative"></span><b style="color:#C2410C">소위</b><span class="mono" style="color:#C2410C">12.05 예정</span></div>
+<div class="step"><span style="width:20px;height:20px;border-radius:10px;background:#E2E8F0;position:relative"></span><b>법사위</b><span>—</span></div>
+<div class="step"><span style="width:20px;height:20px;border-radius:10px;background:#E2E8F0;position:relative"></span><b>본회의</b><span>—</span></div>
+</div>
+<span style="font-size:11.5px;color:#475569">같은 위원회 법률안 평균 심사 기간 <b class="mono">210</b>일</span>
+</section>
+
+<section class="card" style="display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;justify-content:space-between;align-items:center"><h2 class="h2">제안이유 요약</h2><span style="font-size:10.5px;color:#334155;border:1px solid #CBD5E1;border-radius:999px;padding:2px 8px">AI 요약</span></div>
+<ul style="margin:0;padding-left:18px;font-size:13px;line-height:1.6;display:flex;flex-direction:column;gap:4px">
+<li>관리재정수지 적자 한도를 법률에 명시</li>
+<li>한도를 넘으면 재정건전화 계획을 국회에 제출</li>
+<li>경기침체·재난 때는 적용을 유예</li>
+</ul>
+<a href="#" style="font-size:12px">제안이유 원문 보기 →</a>
+</section>
+
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
+<section class="card" style="display:flex;flex-direction:column;gap:6px">
+<h2 class="h2" style="font-size:13px">비용추계</h2>
+<span style="font-size:12px;color:#475569">예산정책처</span>
+<strong class="mono" style="font-size:18px">추계 불필요</strong>
+<span style="font-size:11px;color:#475569">재정 수반 없음</span>
+</section>
+<section class="card" style="display:flex;flex-direction:column;gap:6px">
+<h2 class="h2" style="font-size:13px">공동발의 <span class="mono">11</span>명</h2>
+<div style="display:flex;flex-wrap:wrap;gap:4px">
+<span style="width:14px;height:14px;border-radius:7px;background:#2563EB"></span><span style="width:14px;height:14px;border-radius:7px;background:#2563EB"></span><span style="width:14px;height:14px;border-radius:7px;background:#2563EB"></span><span style="width:14px;height:14px;border-radius:7px;background:#2563EB"></span><span style="width:14px;height:14px;border-radius:7px;background:#2563EB"></span><span style="width:14px;height:14px;border-radius:7px;background:#2563EB"></span><span style="width:14px;height:14px;border-radius:7px;background:#2563EB"></span><span style="width:14px;height:14px;border-radius:7px;background:#2563EB"></span><span style="width:14px;height:14px;border-radius:7px;background:#DC2626"></span><span style="width:14px;height:14px;border-radius:7px;background:#DC2626"></span><span style="width:14px;height:14px;border-radius:7px;background:#94A3B8"></span>
+</div>
+<span style="font-size:11px;color:#475569">A <span class="mono">8</span> · B <span class="mono">2</span> · 기타 <span class="mono">1</span></span>
+</section>
+</div>
+
+<section class="card" style="display:flex;flex-direction:column;gap:0;padding:4px 12px">
+<h2 class="h2" style="padding:10px 0 4px">관련 회의</h2>
+<a href="#" style="display:flex;gap:10px;padding:10px 0;border-bottom:1px solid #F1F5F9;color:#0F172A;align-items:center"><span class="mono" style="font-size:12px;color:#475569;width:40px">12.05</span><span style="flex:1;font-size:13px">경제재정소위 · 심사 예정</span><span style="font-size:11px;color:#C2410C;font-weight:600">내일</span></a>
+<a href="#" style="display:flex;gap:10px;padding:10px 0;border-bottom:1px solid #F1F5F9;color:#0F172A;align-items:center"><span class="mono" style="font-size:12px;color:#475569;width:40px">06.20</span><span style="flex:1;font-size:13px">기획재정위 전체회의 · 제안설명</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="2" aria-label="영상 있음" role="img"><rect x="3" y="6" width="13" height="12" rx="2"></rect><path d="M16 10l5-3v10l-5-3"></path></svg></a>
+<a href="#" style="display:flex;gap:10px;padding:10px 0;color:#0F172A;align-items:center"><span class="mono" style="font-size:12px;color:#475569;width:40px">03.12</span><span style="flex:1;font-size:13px">의안 접수 · 소관위 회부</span></a>
+</section>
+
+<section style="display:flex;flex-direction:column;gap:6px">
+<h2 class="h2">같이 심사될 수 있는 의안 <span class="mono" style="color:#475569">2</span></h2>
+<a href="#" class="card" style="display:flex;justify-content:space-between;color:#0F172A;font-size:13px;padding:10px 12px"><span>국가재정법 개정안 ② 예타 면제 요건</span><span style="font-size:11px;color:#475569">계류</span></a>
+<a href="#" class="card" style="display:flex;justify-content:space-between;color:#0F172A;font-size:13px;padding:10px 12px"><span>국가재정법 개정안 ③ 성과관리 보고</span><span style="font-size:11px;color:#475569">계류</span></a>
+</section>
+
+<div style="display:flex;gap:8px">
+<button class="chip" style="flex:1;height:44px;background:#1E40AF;color:#FFFFFF;border-color:#1E40AF">한 장 요약 PDF</button>
+<button class="chip" style="flex:1;height:44px">보고서용 복사</button>
+</div>
+<span style="font-size:11px;color:#475569;text-align:center">예시 화면 · 출처 의안정보 API, 예산정책처</span>
+</main>
+
+<nav aria-label="하단 메뉴" style="position:absolute;left:0;right:0;bottom:0;background:#FFFFFF;border-top:1px solid #E2E8F0;display:flex;justify-content:space-around;padding:4px 8px 18px">
+<a href="Main.dc.html" class="tab"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11l9-7 9 7v9H3z"></path></svg>오늘</a>
+<a href="AI.dc.html" class="tab"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"></path></svg>AI 검색</a>
+<a href="Members.dc.html" class="tab"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1-4 4-6 8-6s7 2 8 6"></path></svg>의원</a>
+<a href="Bill.dc.html" class="tab" style="color:#1E40AF;font-weight:700"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"></path><path d="M9 12h7M9 16h7"></path></svg>의안</a>
+<a href="Menu.dc.html" class="tab"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"></path></svg>전체</a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1300}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>
