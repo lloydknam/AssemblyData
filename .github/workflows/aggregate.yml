@@ -1,0 +1,31 @@
+name: aggregate-for-charts
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "47 20 * * *"   # 매일 05:47 KST
+permissions:
+  contents: write
+concurrency:
+  group: aggregate
+  cancel-in-progress: false
+jobs:
+  aggregate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 집계 (키는 Secrets에서만 읽음)
+        env:
+          ASSEMBLY_KEY: ${{ secrets.ASSEMBLY_KEY }}
+        run: python3 collector/aggregate.py
+      - name: 커밋
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/bills_lite.json.gz data/votes.json.gz
+          git diff --cached --quiet && exit 0
+          git commit -m "data: 차트용 집계 갱신 $(date -u +%F)"
+          for i in 1 2 3; do git pull --rebase origin main && git push && break; sleep 5; done
