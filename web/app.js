@@ -280,30 +280,39 @@ async function members() {
 
 async function viewMembers() {
   const rows = await members();
-  const parties = [...new Set(rows.map(r => r.POLY_NM).filter(Boolean))].sort();
+  const cnt = {};
+  rows.forEach(r => { const k = r.POLY_NM || '기타'; cnt[k] = (cnt[k] || 0) + 1; });
+  const parties = Object.entries(cnt).sort((x, y) => y[1] - x[1]);
   app.innerHTML = `
-    <h1>국회의원</h1>
-    <p class="muted">인적사항 ${rows.length}명 (기준: 저장된 자료 · 갱신일은 상세 화면 하단)</p>
-    <input type="search" id="mq" placeholder="이름, 정당, 위원회">
-    <p><select id="mp" style="width:100%;padding:10px;font-size:15px;border:1px solid var(--line);border-radius:10px">
-      <option value="">전체 정당</option>${parties.map(p => `<option>${esc(p)}</option>`).join('')}
-    </select></p>
-    <div id="mlist"></div>`;
+    <section class="sec"><div class="row"><h2>국회의원 · 22대</h2><span class="muted">${rows.length}명</span></div>
+      <div class="chips" id="pchips">
+        <button class="chip on" data-p="">전체 ${rows.length}</button>
+        ${parties.map(([k, v]) => `<button class="chip" data-p="${esc(k)}">${esc(k)} ${v}</button>`).join('')}
+      </div>
+      <div class="searchbox"><input id="mq" aria-label="의원 검색" placeholder="이름, 정당, 위원회"></div>
+    </section>
+    <div id="mlist"></div>
+    <p class="muted">출처: 열린국회정보 국회의원 인적사항 · 저장된 자료 기준</p>`;
+  let party = '';
   const draw = () => {
     const q = document.getElementById('mq').value.trim();
-    const party = document.getElementById('mp').value;
     const hits = rows.filter(r =>
-      (!party || r.POLY_NM === party) &&
-      (!q || [r.HG_NM, r.POLY_NM, r.CMIT_NM].join(' ').includes(q))).slice(0, 60);
+      (!party || (r.POLY_NM || '기타') === party) &&
+      (!q || [r.HG_NM, r.POLY_NM, r.CMIT_NM].join(' ').includes(q))).slice(0, 80);
     document.getElementById('mlist').innerHTML = hits.map(r => `
-      <a class="card" href="#/member/${esc(r.MONA_CD)}">${esc(r.HG_NM)} <span class="muted">${esc(r.POLY_NM || '')}</span>
-      <small>${esc(r.CMIT_NM || '')} · ${esc(r.REELE_GBN_NM || '')}</small></a>`).join('') || '<p class="muted">일치하는 의원이 없습니다.</p>';
+      <a class="card" href="#/member/${esc(r.MONA_CD)}">
+        <div class="row"><strong>${esc(r.HG_NM)}</strong><span class="muted">${esc(r.POLY_NM || '')}</span></div>
+        <small>${esc(r.ORIG_NM || '')} · ${esc(r.REELE_GBN_NM || '')}</small>
+        <small>${esc((r.CMIT_NM || '').split(',')[0])}</small></a>`).join('') || '<p class="muted">일치하는 의원이 없습니다.</p>';
   };
+  document.querySelectorAll('#pchips .chip').forEach(btn => btn.addEventListener('click', () => {
+    party = btn.dataset.p;
+    document.querySelectorAll('#pchips .chip').forEach(x => x.classList.toggle('on', x === btn));
+    draw();
+  }));
   document.getElementById('mq').addEventListener('input', draw);
-  document.getElementById('mp').addEventListener('change', draw);
   draw();
 }
-
 async function viewMember(mona) {
   const rows = await members();
   const m = rows.find(r => r.MONA_CD === mona);
