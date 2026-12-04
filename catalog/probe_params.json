@@ -111,7 +111,7 @@
   "ERACO": "제22대",
   "AGE": "22",
   "DAE_NUM": "22",
-  "BILL_KIND": "@BILLCNTLAWDIV.LAW_KIND|BILLCNTLAWDIV.BILL_KIND"
+  "BILL_NO": "@TVBPMBILL11.BILL_NO|nzmimeepazxkubdpn.BILL_NO"
  },
  "BILLCNTMAIN": {
   "ERACO": "제22대"
