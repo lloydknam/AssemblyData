@@ -970,6 +970,9 @@ async function viewPrism(parts) {
 
 /* ================= 8. AI ================= */
 const STOP = new Set(['관련', '법안', '법률안', '의안', '어느', '어떤', '무엇', '뭐', '누구', '누구야', '몇', '많이', '많아', '많은', '있나', '있나요', '있어', '있는', '알려줘', '알려', '주세요', '현황', '대한', '관한', '위원회', '위원', '국회', '얼마나', '최근', '요즘', '언제', '어디', '정리', '해줘', '보여줘', '의원', '어떻게', '했어', '했나', '지금']);
+// 법안 이름에 실제로 쓰이는 말로 넓혀 찾는다
+const SYN = { 저출생: ['저출산', '출산'], 저출산: ['저출생', '출산'], 출산: ['저출산'], AI: ['인공지능'], 인공지능: ['인공지능'], 전세: ['임대차', '전세사기'], 전세사기: ['임대차'], 부동산: ['주택', '임대차'], 집값: ['주택'],
+  노인: ['고령'], 고령화: ['고령', '저출산'], 의대: ['의료', '의사'], 의료: ['의료법'], 기후: ['탄소중립', '기후위기'], 탄소: ['탄소중립'], 반도체: ['반도체'], 청년: ['청년'], 장애인: ['장애인'], 아동: ['아동', '아이'], 육아: ['육아', '영유아', '보육'] };
 function keywords(q) {
   return [...new Set(q.replace(/[?？!.,"'“”‘’()]/g, ' ').split(/\s+/)
     .filter(t => !STOP.has(t))
@@ -980,7 +983,7 @@ async function aiSources(q) {
   const kws = keywords(q);
   const out = [];
   const ms = await members();
-  ms.filter(m => kws.some(k => [m.HG_NM, m.POLY_NM, m.ORIG_NM].join(' ').includes(k) || m.CMIT_NM.includes(k))).slice(0, 4).forEach(m =>
+  ms.filter(m => kws.some(k => [m.HG_NM, m.POLY_NM, m.ORIG_NM, ...m.CMIT_LIST].join(' ').includes(k))).slice(0, 4).forEach(m =>
     out.push({ kind: '사업', title: `${m.HG_NM} 의원`, source: '열린국회정보 · 국회의원 인적사항', facts: `정당 ${m.POLY_NM}, 지역구 ${m.ORIG_NM}, 선수 ${m.REELE_GBN_NM}, 위원회 ${m.CMIT_LIST.join('·')}` }));
   try {
     const cs = await cmitStats();
@@ -991,13 +994,14 @@ async function aiSources(q) {
   } catch (e) { }
   // 낱말마다 법안을 찾아, 모아서 위원회·처리 상태 분포를 한 자료로 만든다
   const found = new Map();
-  for (const k of kws.slice(0, 3)) {
+  const terms = [...new Set(kws.slice(0, 3).flatMap(k => [k, ...(SYN[k] || [])]))].slice(0, 5);
+  for (const k of terms) {
     try { (await apiAll('TVBPMBILL11', { AGE: 22, BILL_NAME: k }, 3)).rows.forEach(b => found.set(b.BILL_ID, b)); } catch (e) { }
   }
   const bills = [...found.values()].sort((a, b) => nz(b.PROPOSE_DT).localeCompare(nz(a.PROPOSE_DT)));
   if (bills.length) {
     const tally = f => Object.entries(bills.reduce((m, b) => { const k = f(b) || '미정'; m[k] = (m[k] || 0) + 1; return m; }, {})).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v}건`).join(', ');
-    out.push({ kind: '재정통계', title: `'${kws.join("', '")}'이(가) 이름에 들어간 22대 법안 ${bills.length}건 분포`, source: '열린국회정보 · 의안 검색 집계',
+    out.push({ kind: '재정통계', title: `'${terms.join("', '")}'이(가) 이름에 들어간 22대 법안 ${bills.length}건 분포`, source: '열린국회정보 · 의안 검색 집계',
       facts: `소관위원회별: ${tally(b => nz(b.CURR_COMMITTEE))}. 처리 상태별: ${tally(b => nz(b.PROC_RESULT_CD) || '계류')}. 발의 주체별: ${tally(b => nz(b.PROPOSER_KIND))}. 가장 최근 발의 ${nz(bills[0].PROPOSE_DT)}, 가장 이른 발의 ${nz(bills[bills.length - 1].PROPOSE_DT)}.` });
     bills.slice(0, 6).forEach(b => out.push({ kind: '사업', title: b.BILL_NAME, source: '열린국회정보 · 의안 검색',
       facts: `발의일 ${nz(b.PROPOSE_DT)}, 제안 ${nz(b.PROPOSER)}, 상태 ${nz(b.PROC_RESULT_CD) || '계류'}, 소관위 ${nz(b.CURR_COMMITTEE) || '미정'}`, id: b.BILL_ID }));
@@ -1021,7 +1025,8 @@ function viewAi() {
     const q = document.getElementById('aiq').value.trim();
     if (!q) return fill('ais', '질문을 입력해 주세요');
     fill('ais', '자료를 찾는 중…'); fill('aio', '');
-    const src = await aiSources(q);
+    let src = [];
+    try { src = await aiSources(q); } catch (e) { console.error(e); }
     if (!src.length) { fill('ais', ''); return fill('aio', fail('질문과 맞는 자료를 찾지 못했습니다. 낱말을 바꿔 보세요.')); }
     fill('ais', `자료 ${src.length}건 · 답을 만드는 중…`);
     try {
