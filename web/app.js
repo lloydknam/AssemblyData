@@ -100,6 +100,27 @@ async function renderSchedule() {
   }
 }
 
+async function renderHomeVotes() {
+  const el = document.getElementById('homevotes');
+  if (!el) return;
+  try {
+    const r = await fetch(`${WORKER_URL}/raw/ncocpgfiaoituanbr?AGE=22&pIndex=1&pSize=3`);
+    const body = await r.json();
+    const rows = body.ncocpgfiaoituanbr?.[1]?.row || [];
+    el.innerHTML = rows.length ? rows.map(v => {
+      const voted = Math.max(1, Number(v.VOTE_TCNT) || 0);
+      const seg = (n, c) => `<i style="width:${Math.round((Number(n) || 0) / voted * 100)}%;background:${c}"></i>`;
+      return `<a class="card" href="${esc(v.LINK_URL || '#')}" target="_blank" rel="noopener">
+        <strong>${esc(v.BILL_NAME)}</strong>
+        <small>${esc(v.PROC_DT || '')} · ${esc(v.PROC_RESULT_CD || '')}</small>
+        <div class="stack">${seg(v.YES_TCNT, '#C6F135')}${seg(v.NO_TCNT, '#FF7A1A')}${seg(v.BLANK_TCNT, '#8A93A3')}</div>
+        <small>찬성 ${esc(v.YES_TCNT ?? '-')} · 반대 ${esc(v.NO_TCNT ?? '-')} · 기권 ${esc(v.BLANK_TCNT ?? '-')}</small></a>`;
+    }).join('') : '<span class="muted">표결 자료가 없습니다.</span>';
+  } catch (e) {
+    el.innerHTML = '<span class="muted">표결 자료를 불러오지 못했습니다.</span>';
+  }
+}
+
 async function viewHome() {
   app.innerHTML = `
     <section class="sec"><div class="row"><h2>의원 현황 · 22대</h2><a class="more" href="#/members">목록 보기</a></div>
@@ -110,6 +131,8 @@ async function viewHome() {
       <div id="recent"><span class="muted">불러오는 중…</span></div></section>
     <section class="sec"><div class="row"><h2>다음 본회의 일정 · 22대</h2><a class="more" href="#/minutes">회의 목록</a></div>
       <div id="sched"><span class="muted">불러오는 중…</span></div></section>
+    <section class="sec"><div class="row"><h2>최근 본회의 표결</h2><a class="more" href="#/votes">전체 표결</a></div>
+      <div id="homevotes"><span class="muted">불러오는 중…</span></div></section>
     <footer class="credit"><span class="brand-mark">LLOYD'S BALCONY LAB<span class="star">*</span></span>
       <span>with claude · GitHub(@lloydknam)</span><span>출처: 국회사무처 열린국회정보(공공누리 1유형)</span></footer>`;
 
@@ -157,6 +180,7 @@ async function viewHome() {
     document.getElementById('recent').innerHTML = '';
   }
   renderSchedule();
+  renderHomeVotes();
 }
 
 async function viewBills(page = 1) {
