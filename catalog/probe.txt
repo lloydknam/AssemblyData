@@ -1,4 +1,4 @@
-# probe 2026-12-04T15:47:30Z
+# probe 2026-12-04T15:57:47Z
 OK ncnpwqimabagvdmky: 11/11건, 1페이지
 OK nxycgjkkayfqaynjz: 209/209건, 1페이지
 OK njnuvjckavvwaohhj: 27/27건, 1페이지
@@ -22,7 +22,7 @@ OK noxbiocwawvechjkc: 40/40건, 1페이지
 OK nyzrglyvagmrypezq: 1000/4188건, 2페이지
 OK TBPRESSCONF: 1000/19147건, 2페이지
 FAIL nomxleneanjcruaez: RuntimeError 응답 없음: INFO-200 해당하는 데이터가 없습니다.
-FAIL nojepdqqaweusdfbi: RuntimeError 응답 없음: ERROR-300 필수 값이 누락되어 있습니다. 요청인자를 참고 하십시오.
+FAIL nojepdqqaweusdfbi: RuntimeError 응답 없음: INFO-200 해당하는 데이터가 없습니다.
 OK nswsyvysaidgdhsch: 1000/5021건, 2페이지
 FAIL nzbyfwhwaoanttzje: RuntimeError 응답 없음: INFO-200 해당하는 데이터가 없습니다.
 OK ninnagrlaelvtzfnt: 1000/138626건, 2페이지
@@ -169,7 +169,7 @@ OK nexgtxtmaamffofof: 610/610건, 1페이지
 FAIL nuizrfvoaepvwrjtz: RuntimeError 응답 없음: INFO-200 해당하는 데이터가 없습니다.
 FAIL nbzyjjyoamdqqjorw: RuntimeError 응답 없음: INFO-200 해당하는 데이터가 없습니다.
 OK nkalemivaqmoibxro: 3/3건, 1페이지
-OK nktulghcadyhmiqxi: 474/474건, 1페이지
+OK nktulghcadyhmiqxi: 454/454건, 1페이지
 OK nepjpxkkabqiqpbvk: 9/9건, 1페이지
 OK nxrvzonlafugpqjuh: 359/359건, 1페이지
 OK nljgwkpgacamiyjod: 37/37건, 1페이지
@@ -188,11 +188,11 @@ OK ncydhlphalaqvuzph: 71/71건, 1페이지
 OK ndbehlnaagkjdvmdu: 64/64건, 1페이지
 OK VCONFPHCONFLIST: 69/69건, 1페이지
 OK VCONFSUBCCONFLIST: 199/199건, 1페이지
-FAIL VCONFDETAIL: KeyError 'CONF_ID'
+FAIL VCONFDETAIL: RuntimeError 시드 WEBCASTVCONF.CONF_ID 없음, 행 필드: ['ERACO', 'CONF_DT', 'CONF_PTM', 'CONF_NM', 'LINK_URL']
 OK VCONFATTACRCLIST: 382/382건, 1페이지
 OK VCONFATTEXPLANLIST: 1000/2020건, 2페이지
 OK VCONFATTATBLIST: 295/295건, 1페이지
-FAIL VCONFBLLLIST: KeyError 'CONF_ID'
+FAIL VCONFBLLLIST: RuntimeError 시드 WEBCASTVCONF.CONF_ID 없음, 행 필드: ['ERACO', 'CONF_DT', 'CONF_PTM', 'CONF_NM', 'LINK_URL']
 OK VCONFBILLLIST: 1000/212711건, 2페이지
 FAIL VCONFBILLCONFLIST: RuntimeError 응답 없음: INFO-200 해당하는 데이터가 없습니다.
 OK nkimylolanvseqagq: 1000/1836건, 2페이지
@@ -268,6 +268,6 @@ OK VCONFJMCONFLIST: 3/3건, 1페이지
 OK VCONFDNACONFLIST: 1/1건, 1페이지
 OK VCONFSNACONFLIST: 6/6건, 1페이지
 FAIL VCONFFDCONFLIST: RuntimeError 응답 없음: INFO-200 해당하는 데이터가 없습니다.
-FAIL VCONFATTAPPENDIXLIST: KeyError 'CONF_ID'
+FAIL VCONFATTAPPENDIXLIST: RuntimeError 시드 WEBCASTVCONF.CONF_ID 없음, 행 필드: ['ERACO', 'CONF_DT', 'CONF_PTM', 'CONF_NM', 'LINK_URL']
 OK VCONFATTQNALIST: 1000/3129건, 2페이지
 완료: 성공 239, 실패 32
