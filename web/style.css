@@ -731,3 +731,8 @@ footer .vcount .hits{display:inline-block;line-height:0}
 .hp-detail{min-height:28px;margin:10px 0 6px;color:var(--sub);font-size:13px}
 .hp-detail b,.hp-detail strong{color:var(--ink)}
 @media(max-width:640px){.hp-chart{gap:2px;height:138px}.hp-bars{height:108px}.hp-col small{font-size:9px}.hp-head{display:block}.hp-period{width:max-content;margin:8px 0}}
+
+.hp-actions{display:flex;align-items:center;gap:8px}
+.vl-clickdetail{margin:8px 0 0;padding:8px 11px;background:var(--card2);border:1px solid var(--line);border-radius:9px;color:var(--sub);font-size:12px}
+.vl-clickdetail b{color:var(--ink)}.vl-clickdetail a{color:var(--accent);font-weight:700;text-decoration:none}
+@media(max-width:640px){.hp-actions{justify-content:space-between;margin:8px 0}}
