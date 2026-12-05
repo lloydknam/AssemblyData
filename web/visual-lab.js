@@ -53,6 +53,15 @@ function mountChart(id, option) {
   const c=window.echarts.init(el,null,{renderer:'canvas'});
   c.setOption(option,true);
   charts.push(c);
+  c.on('click',p=>{
+    const d=p.data||{},name=String(p.name||d.name||d.source||'선택 항목');
+    const raw=p.value??d.value??'';
+    const value=Array.isArray(raw)?raw.join(' · '):typeof raw==='object'?JSON.stringify(raw):String(raw);
+    let panel=el.parentElement.querySelector('.vl-clickdetail');
+    if(!panel){panel=document.createElement('div');panel.className='vl-clickdetail';panel.setAttribute('role','status');el.insertAdjacentElement('afterend',panel);}
+    const memberId=String(d.id||'').startsWith('m:')?String(d.id).slice(2):'';
+    panel.innerHTML='<b>'+esc(name)+'</b>'+(value?'<span> · '+esc(value)+'</span>':'')+(d.source&&d.target?'<span> · '+esc(d.source)+' → '+esc(d.target)+'</span>':'')+(memberId?' · <a href="#/member/'+encodeURIComponent(memberId)+'">의원 상세 보기</a>':'');
+  });
   if(!resizeObserver){resizeObserver=new ResizeObserver(()=>charts.forEach(x=>x.resize()));}
   resizeObserver.observe(el);
   return c;
@@ -179,15 +188,16 @@ function filteredData(d) {
   const now=new Date(), cutoff=new Date(now.getFullYear(),now.getMonth()-Number(filterState.period||0)+1,1);
   const bills=d.bills.filter(x=>{
     const raw=String(x.date||'').replace(/[^0-9]/g,'');
-    const dt=/^\\d{8}/.test(raw)?new Date(+raw.slice(0,4),+raw.slice(4,6)-1,+raw.slice(6,8)):null;
+    const dt=/^\d{8}/.test(raw)?new Date(+raw.slice(0,4),+raw.slice(4,6)-1,+raw.slice(6,8)):null;
     return (!filterState.period||!dt||dt>=cutoff)&&(!filterState.committee||x.committee===filterState.committee);
   });
   const members=d.members.filter(m=>!filterState.party||m.POLY_NM===filterState.party);
   const codes=new Set(members.map(m=>m.MONA_CD));
+  const scopedBills=bills.filter(x=>!filterState.party||codes.has(x.proposer));
   const stats=d.stats.filter(x=>(!filterState.party||x.party===filterState.party)&&(!filterState.committee||x.committees.includes(filterState.committee)));
   const billIds=new Set(bills.map(x=>String(x.id)));
   const voteBills=d.voteBills;
-  return {...d,bills,members,stats,voteBills};
+  return {...d,bills:scopedBills,members,stats,voteBills};
 }
 function updateFilterCount(d) {
   const el=$('#vlf-count');if(!el)return;
