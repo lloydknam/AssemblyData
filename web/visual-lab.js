@@ -8,7 +8,7 @@ const PARTY = {'더불어민주당':'#3b82f6','국민의힘':'#ef4444','조국�
 let charts = [], active = 'overview', loaded = null, resizeObserver = null;
 const $ = (s, root=document) => root.querySelector(s);
 function shell() {
-  return '<div class="fade-in vl-root"><div class="crumb"><span class="lv">시각분석</span><ol><li><span class="cur"><span class="cn">국회 데이터 비주얼랩</span></span></li></ol></div><div class="vl-head"><div><div class="vl-eyebrow">ASSEMBLY DATA / VISUAL INTELLIGENCE</div><h2 class="page-h">국회 비주얼랩</h2><p class="page-sub">공개된 국회 데이터를 흐름·관계·시간·지역의 관점에서 탐색합니다.</p></div><div class="vl-live"><i></i> DATA-DRIVEN</div></div><div class="vl-tabs" role="tablist" aria-label="시각분석 메뉴"><button class="on" data-vtab="overview">종합</button><button data-vtab="flow">법안 흐름</button><button data-vtab="keywords">정책 키워드</button><button data-vtab="network">관계망</button><button data-vtab="activity">의정활동</button><button data-vtab="region">지역 분포</button><button data-vtab="duration">처리기간</button></div><div id="vl-stage"><div class="vl-loading"><span></span> 국회 데이터를 분석하고 있습니다…</div></div><p class="vl-footnote">자료: 국회사무처 열린국회정보 Open API · 사이트에 저장된 22대 국회 집계자료 · 지표는 수집 범위 내 단순 집계이며 의정활동의 질적 평가나 인과관계를 뜻하지 않습니다.</p></div>';
+  return '<div class="fade-in vl-root"><div class="crumb"><span class="lv">시각분석</span><ol><li><span class="cur"><span class="cn">국회 데이터 비주얼랩</span></span></li></ol></div><div class="vl-head"><div><div class="vl-eyebrow">ASSEMBLY DATA / VISUAL INTELLIGENCE</div><h2 class="page-h">국회 비주얼랩</h2><p class="page-sub">공개된 국회 데이터를 흐름·관계·시간·지역의 관점에서 탐색합니다.</p></div><div class="vl-live"><i></i> DATA-DRIVEN</div></div><div class="vl-filterbar" aria-label="공통 분석 필터"><label>기간 <select id="vlf-period"><option value="all">전체 기간</option><option value="3">최근 3개월</option><option value="6" selected>최근 6개월</option><option value="12">최근 1년</option><option value="24">최근 2년</option></select></label><label>위원회 <select id="vlf-committee"><option value="">전체 위원회</option></select></label><label>정당 <select id="vlf-party"><option value="">전체 정당</option></select></label><button type="button" class="btn" id="vlf-reset">필터 초기화</button><span id="vlf-count" aria-live="polite"></span></div><div class="vl-tabs" role="tablist" aria-label="시각분석 메뉴"><button class="on" data-vtab="overview">종합</button><button data-vtab="flow">법안 흐름</button><button data-vtab="keywords">정책 키워드</button><button data-vtab="network">관계망</button><button data-vtab="activity">의정활동</button><button data-vtab="region">지역 분포</button><button data-vtab="duration">처리기간</button></div><div id="vl-stage"><div class="vl-loading"><span></span> 국회 데이터를 분석하고 있습니다…</div></div><p class="vl-footnote">자료: 국회사무처 열린국회정보 Open API · 사이트에 저장된 22대 국회 집계자료 · 지표는 수집 범위 내 단순 집계이며 의정활동의 질적 평가나 인과관계를 뜻하지 않습니다.</p></div>';
 }
 async function gz(name) {
   const r = await fetch('data/' + name + '.json.gz', {cache:'no-cache'});
@@ -41,7 +41,7 @@ function dispose() {
   if(resizeObserver){resizeObserver.disconnect();resizeObserver=null;}
 }
 function card(id,title,sub,wide=false) {
-  return '<section class="vl-card'+(wide?' wide':'')+'"><div class="vl-cardhead"><div><h3>'+title+'</h3>'+(sub?'<p>'+sub+'</p>':'')+'</div><span class="vl-cardmark">PUBLIC DATA</span></div><div class="vl-chart" id="'+id+'"></div></section>';
+  return '<section class="vl-card'+(wide?' wide':'')+'" data-chart-card="'+id+'"><div class="vl-cardhead"><div><h3>'+title+'</h3>'+(sub?'<p>'+sub+'</p>':'')+'</div><div class="vl-cardtools"><span class="vl-cardmark">PUBLIC DATA</span><button type="button" class="vl-tool" data-vl-expand="'+id+'" aria-label="차트 크게 보기">확대</button><button type="button" class="vl-tool" data-vl-csv="'+id+'">CSV</button></div></div><div class="vl-chart" id="'+id+'"></div></section>';
 }
 function kpis(d) {
   const done=d.bills.filter(x=>x.processed).length, voted=d.voteBills.length;
@@ -58,7 +58,7 @@ function mountChart(id, option) {
   return c;
 }
 function base(extra={}) {
-  return Object.assign({backgroundColor:'transparent',animationDuration:850,textStyle:{fontFamily:'Pretendard, sans-serif',color:'#aeb8c6'},tooltip:{trigger:'axis',backgroundColor:'#121923',borderColor:'#344152',textStyle:{color:'#f4f7fb'},confine:true},grid:{left:48,right:24,top:38,bottom:48,containLabel:false},toolbox:{show:true,right:8,feature:{saveAsImage:{title:'이미지 저장'},restore:{title:'초기화'}}}},extra);
+  return Object.assign({backgroundColor:'transparent',animationDuration:850,textStyle:{fontFamily:'Pretendard, sans-serif',color:'#aeb8c6'},tooltip:{trigger:'axis',backgroundColor:'#121923',borderColor:'#344152',textStyle:{color:'#f4f7fb'},confine:true},grid:{left:48,right:24,top:38,bottom:48,containLabel:false},toolbox:{show:true,right:8,feature:{dataView:{show:true,readOnly:true,title:'원자료 보기',lang:['원자료','닫기','새로고침']},magicType:{show:true,type:['line','bar','stack'],title:{line:'선 그래프',bar:'막대 그래프',stack:'누적'}},dataZoom:{show:true,title:{zoom:'영역 확대',back:'확대 해제'}},saveAsImage:{title:'이미지 저장'},restore:{title:'초기화'}}}},extra);
 }
 function monthKey(date) {
   const v=String(date||'').replaceAll('-','');
@@ -171,14 +171,52 @@ async function show(tab,host,d) {
   active=tab;dispose();
   document.querySelectorAll('[data-vtab]').forEach(b=>{const on=b.dataset.vtab===tab;b.classList.toggle('on',on);b.setAttribute('aria-selected',String(on));});
   host.innerHTML='<div class="vl-loading"><span></span> 차트를 구성하고 있습니다…</div>';
-  try{await ensureEcharts();if(active!==tab)return;RENDER[tab](host,d);}
+  try{await ensureEcharts();if(active!==tab)return;RENDER[tab](host,filteredData(d));updateFilterCount(d);}
   catch(e){host.innerHTML='<div class="vl-error"><b>시각화 화면을 열지 못했습니다.</b><p>'+esc(e.message||e)+'</p><button class="btn" id="vl-retry">다시 시도</button></div>';$('#vl-retry',host)?.addEventListener('click',()=>show(tab,host,d));}
 }
+let filterState={period:'6',committee:'',party:''};
+function filteredData(d) {
+  const now=new Date(), cutoff=new Date(now.getFullYear(),now.getMonth()-Number(filterState.period||0)+1,1);
+  const bills=d.bills.filter(x=>{
+    const raw=String(x.date||'').replace(/[^0-9]/g,'');
+    const dt=/^\\d{8}/.test(raw)?new Date(+raw.slice(0,4),+raw.slice(4,6)-1,+raw.slice(6,8)):null;
+    return (!filterState.period||!dt||dt>=cutoff)&&(!filterState.committee||x.committee===filterState.committee);
+  });
+  const members=d.members.filter(m=>!filterState.party||m.POLY_NM===filterState.party);
+  const codes=new Set(members.map(m=>m.MONA_CD));
+  const stats=d.stats.filter(x=>(!filterState.party||x.party===filterState.party)&&(!filterState.committee||x.committees.includes(filterState.committee)));
+  const billIds=new Set(bills.map(x=>String(x.id)));
+  const voteBills=d.voteBills;
+  return {...d,bills,members,stats,voteBills};
+}
+function updateFilterCount(d) {
+  const el=$('#vlf-count');if(!el)return;
+  const f=filteredData(d);el.textContent='분석 대상 '+fmt(f.bills.length)+'건 · 의원 '+fmt(f.stats.length)+'명';
+}
+function setupFilters(app,d,host) {
+  const committee=$('#vlf-committee',app),party=$('#vlf-party',app);
+  [...new Set(d.bills.map(x=>x.committee).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ko')).forEach(x=>committee.add(new Option(x,x)));
+  [...new Set(d.members.map(x=>x.POLY_NM).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ko')).forEach(x=>party.add(new Option(x,x)));
+  $('#vlf-period',app).value=filterState.period;
+  committee.value=filterState.committee;party.value=filterState.party;
+  const refresh=()=>show(active,host,d);
+  $('#vlf-period',app).addEventListener('change',e=>{filterState.period=e.target.value;refresh();});
+  committee.addEventListener('change',e=>{filterState.committee=e.target.value;refresh();});
+  party.addEventListener('change',e=>{filterState.party=e.target.value;refresh();});
+  $('#vlf-reset',app).addEventListener('click',()=>{filterState={period:'6',committee:'',party:''};$('#vlf-period',app).value='6';committee.value='';party.value='';refresh();});
+  app.addEventListener('click',e=>{
+    const exp=e.target.closest('[data-vl-expand]');
+    if(exp){const section=app.querySelector('[data-chart-card="'+exp.dataset.vlExpand+'"]');if(section){section.classList.toggle('vl-expanded');exp.textContent=section.classList.contains('vl-expanded')?'축소':'확대';setTimeout(()=>charts.forEach(c=>c.resize()),80);}return;}
+    const csv=e.target.closest('[data-vl-csv]');
+    if(csv){const chart=charts.find(c=>c.getDom()?.id===csv.dataset.vlCsv);if(!chart)return;const opt=chart.getOption(),series=opt.series||[],labels=(opt.xAxis||[])[0]?.data||[];const rows=[];series.forEach((s,i)=>{(s.data||[]).forEach((item,j)=>{const val=typeof item==='object'?(item.value??item.name??''):item;rows.push([s.name||'계열 '+(i+1),labels[j]??j,val]);});});const escCell=x=>{const t=String(x??'');return /[",\\n]/.test(t)?'"'+t.replace(/"/g,'""')+'"':t;};const blob=new Blob(['\\uFEFF'+[['계열','항목','값'],...rows].map(r=>r.map(escCell).join(',')).join('\\r\\n')],{type:'text/csv;charset=utf-8'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=csv.dataset.vlCsv+'.csv';a.click();URL.revokeObjectURL(url);}
+  });
+  app.addEventListener('keydown',e=>{if(e.key==='Escape'){app.querySelectorAll('.vl-expanded').forEach(x=>x.classList.remove('vl-expanded'));app.querySelectorAll('[data-vl-expand]').forEach(x=>x.textContent='확대');charts.forEach(c=>c.resize());}});
+}
 export async function renderVisualLab(app) {
-  dispose();app.innerHTML=shell();
+  dispose();app.innerHTML=shell();filterState={period:'6',committee:'',party:''};
   const host=$('#vl-stage',app);
   try{
-    const d=await load();
+    const d=await load();setupFilters(app,d,host);
     app.querySelectorAll('[data-vtab]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.vtab,host,d)));
     await show('overview',host,d);
   }catch(e){host.innerHTML='<div class="vl-error"><b>분석자료를 불러오지 못했습니다.</b><p>'+esc(e.message||e)+'</p><button class="btn" id="vl-retry">다시 시도</button></div>';$('#vl-retry',host)?.addEventListener('click',()=>renderVisualLab(app));}
