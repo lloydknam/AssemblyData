@@ -51,7 +51,7 @@ jobs:
           const errors = [];
           const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
           page.on('pageerror', e => errors.push(e.message));
-          await page.goto('https://lloydknam.github.io/AssemblyData/?smoke=20261206i#/', { waitUntil: 'domcontentloaded' });
+          await page.goto('https://lloydknam.github.io/AssemblyData/?smoke=20261206j#/', { waitUntil: 'domcontentloaded' });
           await page.waitForSelector('#home-pulse', { timeout: 60000 });
           await page.waitForFunction(() => document.querySelector('script[type="module"]')?.src.includes('20261206i'), { timeout: 60000 });
           let pulseReady = false;
