@@ -2,6 +2,8 @@ name: policy-explore
 # 정책 자료 후보 API 점검 (수동 실행). 결과는 catalog/policy_explore.json 에 남는다.
 on:
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   explore:
     runs-on: ubuntu-latest

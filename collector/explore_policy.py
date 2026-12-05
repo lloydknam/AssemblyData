@@ -49,7 +49,21 @@ def main():
     for code, label in CANDIDATES:
         entry = {"code": code, "label": label}
         try:
-            total, rows = A.call(code, pIndex=1, pSize=100)
+            extra = {}
+            if code == "nbqbmccpamsvwebkn":
+                # 필수 인자 HOST_DT: 형식을 몇 가지 시험한다
+                for v in ["2026", "20260101", "2026-01-01", "202601"]:
+                    try:
+                        total, rows = A.call(code, pIndex=1, pSize=100, HOST_DT=v)
+                        if total or rows:
+                            extra = {"HOST_DT": v}
+                            break
+                    except Exception as e:
+                        entry.setdefault("tried", []).append(f"{v}: {str(e)[:60]}")
+                if not extra:
+                    raise RuntimeError("HOST_DT 형식을 찾지 못함")
+            else:
+                total, rows = A.call(code, pIndex=1, pSize=100)
             fields = []
             for r in rows:
                 for k in r:
@@ -66,9 +80,11 @@ def main():
             tkeys = [k for k in fields if TITLE_KEY.search(k)][:1]
             for r in rows[:3]:
                 titles.append({k: A.nz(r.get(k))[:40] for k in tkeys})
-            entry.update({"total": total, "fetched": len(rows), "fields": fields,
+            entry.update({"params": extra, "total": total, "fetched": len(rows), "fields": fields,
                           "latest_by_date_field": latest, "sample_titles": titles})
-            print(f"{code} {label}: 전체 {total}건, 항목 {len(fields)}개, 날짜 {latest}")
+            print(f"{code} {label}: 전체 {total}건, 항목 {fields}, 날짜 {latest}, 인자 {extra}")
+            for t in titles:
+                print("   예:", t)
         except Exception as e:
             entry["error"] = str(e)[:200]
             print(f"{code} {label}: 실패 {entry['error']}")
