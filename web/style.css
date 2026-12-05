@@ -577,3 +577,53 @@ textarea.f:focus,input.f:focus,select.f:focus{border-color:var(--accent);box-sha
   [id]{scroll-margin-top:calc(var(--hdr-h) + 54px)}
   .hsearch input,.hsearch input[type=search]{height:32px!important;min-height:0!important;padding-top:0;padding-bottom:0}
 }
+
+/* ===== Impeccable critique 반영 (F1–F11) =====
+   숫자: 상자 타일 대신 한 줄 띠(가는 구분선) — 숫자는 흰색, 색은 찬반·가부 같은 뜻에만.
+   모양 규칙 3가지: 전환=흰 알약(seg) · 거르기/선택=알약(선택 시 민트 바탕) · 실행=모서리 10px 사각 버튼.
+   사람 링크(사진+이름)는 테두리 없이. */
+.kpis{display:grid;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:0;border-block:1px solid var(--line);margin:0 0 14px}
+.kpi{background:none;border:0;border-radius:0;padding:10px 14px}
+.kpi+.kpi{border-left:1px solid var(--line)}
+a.kpi:hover{background:rgba(255,255,255,.035);border-color:var(--line)}
+.kpi b{font-size:24px;font-weight:800}
+.kpi.g b,.kpi.w b,.kpi.y b{color:inherit}
+.card .kpis{margin-bottom:12px}
+.dday{display:flex;align-items:baseline;gap:8px;margin:0 0 6px}.dday b{font-size:22px;font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums}.dday span{color:var(--sub);font-size:13px}
+.lead2{margin-top:14px}
+.card.lead h2{font-size:20px}
+.chips button.on,.chips a.on{background:rgba(40,204,149,.14);border-color:rgba(40,204,149,.55);color:var(--accent)}
+.btn{border-radius:10px}.dlb{border-radius:10px}
+.chips a:has(.ava){border:0;background:none;padding:4px 8px 4px 0;font-weight:600}
+.chips:has(a .ava){gap:4px 10px}
+.prof .ava>sup{display:none}
+.toolbar.tb-end{justify-content:flex-end;margin:10px 0 0}
+#mlist+.toolbar.tb-end{margin:8px 0 14px}
+.ixbar:empty{display:none}
+.ixbar{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;margin:0 0 8px}
+.ixbar::-webkit-scrollbar{display:none}
+.ixbar a{flex:none;display:grid;place-items:center;min-width:34px;height:34px;border-radius:8px;color:var(--sub);text-decoration:none;font-weight:700;font-size:15px}
+.ixbar a:hover,.ixbar a:active{background:rgba(40,204,149,.14);color:var(--accent)}
+.ixh{margin:12px 0 0;padding:8px 0 2px;border-top:1px solid var(--line);font-size:13px;font-weight:800;color:var(--accent);scroll-margin-top:calc(var(--hdr-h) + 16px)}
+.ixh:first-child{margin-top:0;border-top:0}
+@media (max-width:719px){
+  .kpis{border-block:1px solid var(--line)}
+  .kpis>:last-child:nth-child(odd){grid-column:auto}
+  .kpi{padding:8px 8px}
+  .kpi:first-child{padding-left:2px}
+  .kpi b{font-size:19px}
+  .kpi span{font-size:12px;line-height:1.35;display:block}
+  .lead2{margin-top:0}
+  .card.lead h2{font-size:19px}
+  .crumb .cl{display:none}
+  .crumb{min-height:24px;margin:4px 0 4px}
+  .ixbar{position:sticky;top:calc(var(--hdr-h) + 43px);z-index:30;background:rgba(10,12,16,.94);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);padding:4px 0;margin:0 -10px 6px;padding-inline:8px}
+  .ixh{scroll-margin-top:calc(var(--hdr-h) + 43px + 50px)}
+}
+@media (max-width:719px){
+  .crumb li+li::before{top:50%;transform:translateY(-55%)}
+  .crumb a .cn{color:var(--sub);font-weight:600}
+  .crumb ol{gap:0 18px}
+}
+@media (max-width:719px){.crumb ol{align-items:center}.crumb a,.crumb span.cur{min-height:32px;justify-content:center;padding:0}}
+.lead2+section,.lead2+.recent{margin-top:18px}@media (max-width:719px){.lead2+section{margin-top:14px}}
