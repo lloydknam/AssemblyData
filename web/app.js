@@ -766,7 +766,7 @@ async function billStats() {
 function renderHomePulse(B) {
   const host=document.getElementById('hpulse-chart'),detail=document.getElementById('hpulse-detail');
   if(!host)return;
-  const parse=s=>{const v=String(s||'').replace(/[^0-9]/g,'');return /^\d{8}$/.test(v)?v.slice(0,4)+'-'+v.slice(4,6):/^\d{6}$/.test(v)?v.slice(0,4)+'-'+v.slice(4,6):'';};
+  const parse=s=>{const v=String(s||'').replace(/[^0-9]/g,'');return /^\d{6}/.test(v)?v.slice(0,4)+'-'+v.slice(4,6):'';};
   const proposals={},processed={};
   B.rows.forEach(r=>{const p=parse(r.dt),q=parse(r.pdt);if(p)proposals[p]=(proposals[p]||0)+1;if(q)processed[q]=(processed[q]||0)+1;});
   const all=[...new Set([...Object.keys(proposals),...Object.keys(processed)])].sort();
