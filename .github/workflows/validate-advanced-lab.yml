@@ -72,7 +72,14 @@ jobs:
           for (const tab of tabs) {
             await page.locator('[data-vtab="'+tab+'"]').click();
             await page.waitForSelector('#vl-stage .vl-card', { timeout: 15000 });
-            if (tab === 'obsidian') {\n            await page.waitForSelector('#vl-obsidian canvas', { timeout: 15000 });\n            await page.locator('#ob-mode').selectOption('local');\n            await page.locator('#ob-root').selectOption({ index: 1 });\n            await page.waitForTimeout(700);\n            if (!(await page.locator('#ob-count').innerText()).includes('노드')) throw new Error('Obsidian graph controls failed');\n          }\n          console.log('PASS visual tab: '+tab);
+            if (tab === 'obsidian') {
+              await page.waitForSelector('#vl-obsidian canvas', { timeout: 15000 });
+              await page.locator('#ob-mode').selectOption('local');
+              await page.locator('#ob-root').selectOption({ index: 1 });
+              await page.waitForTimeout(700);
+              if (!(await page.locator('#ob-count').innerText()).includes('노드')) throw new Error('Obsidian graph controls failed');
+            }
+            console.log('PASS visual tab: '+tab);
           }
           await page.locator('#vlf-period').selectOption('3');
           await page.locator('#vlf-reset').click();
