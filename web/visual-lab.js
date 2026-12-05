@@ -331,7 +331,7 @@ async function show(tab,host,d) {
   active=tab;dispose();
   document.querySelectorAll('[data-vtab]').forEach(b=>{const on=b.dataset.vtab===tab;b.classList.toggle('on',on);b.setAttribute('aria-selected',String(on));});
   host.innerHTML='<div class="vl-loading"><span></span> 차트를 구성하고 있습니다…</div>';
-  try{await ensureEcharts();if(active!==tab)return;RENDER[tab](host,filteredData(d));updateFilterCount(d);}
+  try{await ensureEcharts();if(active!==tab)return;RENDER[tab](host,tab==='obsidian'?{...filteredData(d),bills:d.bills}:filteredData(d));updateFilterCount(d);}
   catch(e){host.innerHTML='<div class="vl-error"><b>시각화 화면을 열지 못했습니다.</b><p>'+esc(e.message||e)+'</p><button class="btn" id="vl-retry">다시 시도</button></div>';$('#vl-retry',host)?.addEventListener('click',()=>show(tab,host,d));}
 }
 let filterState={period:'6',committee:'',party:''};
