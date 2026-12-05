@@ -35,8 +35,18 @@
   <p class="notice">출처: 국회사무처 열린국회정보 Open API(공공누리 제1유형) · 법제처 국가법령정보. 실시간 자료는 6시간 단위로 캐시됩니다.
     <a href="#/data">자료 내려받기 · 원자료 276종</a> · <a href="https://lloydknam.github.io/AIBudget/" target="_blank" rel="noopener">클사무관의 예산 프리즘</a></p>
   <a class="lab" href="https://github.com/lloydknam" target="_blank" rel="noopener" title="GitHub(@lloydknam)"><img src="assets/lockup-dark.svg" alt="Lloyd's Balcony Lab · with claude · GitHub(@lloydknam)" height="34"></a>
-  <img class="vc" src="https://hits.sh/lloydknam.github.io/AssemblyData.svg?style=flat-square&amp;label=%EB%B0%A9%EB%AC%B8%EC%9E%90" alt="방문자 수" width="80" height="17" loading="lazy">
+  <div class="vcount">
+    <img class="vc" src="https://hits.sh/lloydknam.github.io/AssemblyData.svg?style=flat-square&amp;label=%EC%A0%84%EC%B2%B4%20%EB%B0%A9%EB%AC%B8%EC%9E%90" alt="전체 방문자 수" width="110" height="20" loading="lazy">
+    <img class="vc" id="vc-today" alt="오늘 방문자 수" width="110" height="20" loading="lazy">
+  </div>
 </footer>
+<script>
+  /* 오늘 방문자: 한국 날짜(KST)를 키에 붙여 날마다 따로 집계 */
+  (function () {
+    var d = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+    document.getElementById('vc-today').src = 'https://hits.sh/lloydknam.github.io/AssemblyData/today-' + d + '.svg?style=flat-square&label=%EC%98%A4%EB%8A%98%20%EB%B0%A9%EB%AC%B8%EC%9E%90';
+  })();
+</script>
 <script type="module" src="app.js?v=20261205m"></script>
 </body>
 </html>
