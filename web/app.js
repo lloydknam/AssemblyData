@@ -1560,10 +1560,9 @@ function route() {
   const a = parts[0] || '';
   const b = parts[1] ? decodeURIComponent(parts[1]) : '';
   const key = NAV[a] || (a === 'data' ? 'data' : a ? '-' : '');
-  document.querySelectorAll('#tabs a,#btabs a,.sheet-in a').forEach(x => { const on = x.dataset.k === key; x.classList.toggle('here', on); on ? x.setAttribute('aria-current', 'page') : x.removeAttribute('aria-current'); });
-  const more = document.getElementById('bmore');
-  if (more) more.classList.toggle('here', ['meetings', 'policy', 'cmits', 'prism', 'ai', 'data'].includes(key));
-  closeSheet(); closeGloss();
+  document.querySelectorAll('#tabs a').forEach(x => { const on = x.dataset.k === key; x.classList.toggle('here', on); on ? x.setAttribute('aria-current', 'page') : x.removeAttribute('aria-current'); });
+  navReveal(!route.done);
+  closeGloss();
   RID++;
   const first = !route.done; route.done = true;
   window.scrollTo(0, 0);
@@ -1600,11 +1599,17 @@ function route() {
     notFound();
   } catch (e) { console.error(e); app.innerHTML = fail('화면을 그리지 못했습니다.'); }
 }
-const sheet = document.getElementById('sheet'), bmore = document.getElementById('bmore');
-function closeSheet() { if (sheet && !sheet.hidden) { sheet.hidden = true; bmore.setAttribute('aria-expanded', 'false'); } }
-bmore?.addEventListener('click', () => { const open = sheet.hidden; sheet.hidden = !open; bmore.setAttribute('aria-expanded', String(open)); if (open) sheet.querySelector('a')?.focus(); });
-sheet?.addEventListener('click', e => { if (e.target === sheet) closeSheet(); });
-addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
+/* 위쪽 메뉴: 좁은 화면에서는 옆으로 밀어 보는 한 줄. 지금 화면 메뉴가 보이도록 옮기고, 더 있는 쪽 끝을 흐리게 */
+const navEl = document.getElementById('tabs');
+function navEdges() { if (!navEl) return; const max = navEl.scrollWidth - navEl.clientWidth; navEl.classList.toggle('more-l', navEl.scrollLeft > 4); navEl.classList.toggle('more-r', navEl.scrollLeft < max - 4); }
+function navReveal(instant) {
+  const cur = navEl?.querySelector('a.here'); if (!cur || navEl.scrollWidth <= navEl.clientWidth) return navEdges();
+  const left = cur.offsetLeft - (navEl.clientWidth - cur.offsetWidth) / 2;
+  navEl.scrollTo({ left: Math.max(0, left), behavior: instant || REDUCE ? 'auto' : 'smooth' });
+  setTimeout(navEdges, instant ? 0 : 350);
+}
+navEl?.addEventListener('scroll', navEdges, { passive: true });
+addEventListener('resize', navEdges);
 const net = document.getElementById('net');
 addEventListener('offline', () => { if (net) net.hidden = false; });
 addEventListener('online', () => { if (net) net.hidden = true; });

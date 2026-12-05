@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://assembly-terminal.lloydnam.workers.dev" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="style.css?v=20261205r">
+<link rel="stylesheet" href="style.css?v=20261205t">
 </head>
 <body>
 <a class="skip" href="#app">본문으로 건너뛰기</a>
@@ -31,7 +31,7 @@
     <div id="gres" role="listbox" aria-label="검색 결과"></div>
   </div>
 </header>
-<nav id="tabs" aria-label="주 메뉴">
+<div class="navbar"><nav id="tabs" aria-label="주 메뉴">
   <a href="#/" data-k="">오늘</a>
   <a href="#/members" data-k="members">의원</a>
   <a href="#/bills" data-k="bills">법안</a>
@@ -41,7 +41,8 @@
   <a href="#/cmits" data-k="cmits">위원회</a>
   <a href="#/prism" data-k="prism">국회지도</a>
   <a href="#/ai" data-k="ai">AI</a>
-</nav>
+  <a href="#/data" data-k="data">자료</a>
+</nav></div>
 <div id="net" class="net" role="status" hidden>인터넷 연결이 끊겼습니다. 이미 불러온 화면은 계속 볼 수 있습니다.</div>
 <main id="app" tabindex="-1"><noscript><p class="page-sub" style="padding:24px 0">이 사이트는 자바스크립트를 켜야 볼 수 있습니다. 국회 자료는 <a href="https://open.assembly.go.kr" style="color:#28cc95">열린국회정보</a>에서도 볼 수 있습니다.</p></noscript></main>
 <footer>
@@ -61,24 +62,7 @@
     document.getElementById('vc-today').src = 'https://hits.sh/lloydknam.github.io/AssemblyData/today-' + d + '.svg?style=flat-square&label=%EC%98%A4%EB%8A%98%20%EB%B0%A9%EB%AC%B8%EC%9E%90';
   })();
 </script>
-<!-- 모바일 하단 탭: 손가락이 닿기 쉬운 아래쪽에 자주 쓰는 네 곳과 더보기 -->
-<nav id="btabs" aria-label="빠른 메뉴">
-  <a href="#/" data-k=""><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg><span>오늘</span></a>
-  <a href="#/members" data-k="members"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span>의원</span></a>
-  <a href="#/bills" data-k="bills"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h7M9 7h4"/></svg><span>법안</span></a>
-  <a href="#/votes" data-k="votes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20a8 8 0 0 1 16 0"/><circle cx="7" cy="16" r="1.4"/><circle cx="12" cy="13" r="1.4"/><circle cx="17" cy="16" r="1.4"/></svg><span>표결</span></a>
-  <button type="button" id="bmore" aria-expanded="false" aria-controls="sheet"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg><span>더보기</span></button>
-</nav>
-<div id="sheet" class="sheet" hidden>
-  <div class="sheet-in" aria-label="더보기 메뉴">
-    <a href="#/meetings" data-k="meetings">회의·회의록</a>
-    <a href="#/policy" data-k="policy">정책</a>
-    <a href="#/cmits" data-k="cmits">위원회</a>
-    <a href="#/prism" data-k="prism">국회지도</a>
-    <a href="#/ai" data-k="ai">AI에게 묻기</a>
-    <a href="#/data" data-k="data">자료 내려받기</a>
-  </div>
-</div>
-<script type="module" src="app.js?v=20261205r"></script>
+
+<script type="module" src="app.js?v=20261205t"></script>
 </body>
 </html>
