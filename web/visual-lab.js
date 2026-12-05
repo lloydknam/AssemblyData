@@ -1,0 +1,185 @@
+// 클사무관의 국회터미널 — 기존 공개 집계자료를 활용한 인터랙티브 시각분석실
+const DATA = {};
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = n => Number(n || 0).toLocaleString('ko-KR');
+const pct = (a,b) => b ? Math.round(a/b*1000)/10 : 0;
+const palette = ['#39d6a0','#55a8ff','#ffb454','#b38cff','#ff7188','#58d5d1','#a5d66f','#f28cda','#8ca6ff'];
+const PARTY = {'더불어민주당':'#3b82f6','국민의힘':'#ef4444','조국혁신당':'#22b8d8','개혁신당':'#ff8a3d','진보당':'#e0457b','기본소득당':'#2dd4bf','사회민주당':'#f5b400','무소속':'#8a909c'};
+let charts = [], active = 'overview', loaded = null, resizeObserver = null;
+const $ = (s, root=document) => root.querySelector(s);
+function shell() {
+  return '<div class="fade-in vl-root"><div class="crumb"><span class="lv">시각분석</span><ol><li><span class="cur"><span class="cn">국회 데이터 비주얼랩</span></span></li></ol></div><div class="vl-head"><div><div class="vl-eyebrow">ASSEMBLY DATA / VISUAL INTELLIGENCE</div><h2 class="page-h">국회 비주얼랩</h2><p class="page-sub">공개된 국회 데이터를 흐름·관계·시간·지역의 관점에서 탐색합니다.</p></div><div class="vl-live"><i></i> DATA-DRIVEN</div></div><div class="vl-tabs" role="tablist" aria-label="시각분석 메뉴"><button class="on" data-vtab="overview">종합</button><button data-vtab="flow">법안 흐름</button><button data-vtab="keywords">정책 키워드</button><button data-vtab="network">관계망</button><button data-vtab="activity">의정활동</button><button data-vtab="region">지역 분포</button><button data-vtab="duration">처리기간</button></div><div id="vl-stage"><div class="vl-loading"><span></span> 국회 데이터를 분석하고 있습니다…</div></div><p class="vl-footnote">자료: 국회사무처 열린국회정보 Open API · 사이트에 저장된 22대 국회 집계자료 · 지표는 수집 범위 내 단순 집계이며 의정활동의 질적 평가나 인과관계를 뜻하지 않습니다.</p></div>';
+}
+async function gz(name) {
+  const r = await fetch('data/' + name + '.json.gz', {cache:'no-cache'});
+  if (!r.ok) throw new Error(name + ' 자료를 불러오지 못했습니다.');
+  return JSON.parse(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).text());
+}
+async function load() {
+  if (loaded) return loaded;
+  const [b,v,m] = await Promise.all([gz('bills_lite'),gz('votes'),gz('nwvrqwxyaytdsfvhu')]);
+  const members = (m.rows || []).map(x => {
+    const committees = String(x.CMIT_NM || '').split(',').map(s=>s.trim()).filter(Boolean);
+    return {...x, committees};
+  });
+  const bills = (b.rows || []).map(r => ({date:String(r[0]||''),committee:b.dicts.c?.[r[1]]||'위원회 미정',result:b.dicts.r?.[r[2]]||'결과 미기재',proposer:r[3]||'',kind:b.dicts.k?.[r[4]]||'기타',processed:String(r[5]||''),id:r[6]||'',title:r[7]||''}));
+  const voteMembers = v.members || [], voteBills = (v.bills || []).filter(x=>x.v);
+  const billCount = {};
+  bills.forEach(x=>{if(x.proposer)billCount[x.proposer]=(billCount[x.proposer]||0)+1;});
+  const stats = voteMembers.map(([code,name,party],i)=>{
+    let eligible=0,cast=0,yes=0,no=0,abstain=0,absent=0;
+    voteBills.forEach(b=>{const x=b.v[i];if(!x||x===' ')return;eligible++;if(x==='-')absent++;else{cast++;if(x==='Y')yes++;if(x==='N')no++;if(x==='A')abstain++;}});
+    const m=members.find(z=>z.MONA_CD===code)||{};
+    return {code,name:name||m.HG_NM||code,party:party||m.POLY_NM||'정당 미상',eligible,cast,yes,no,abstain,absent,attendance:eligible?cast/eligible:0,bills:billCount[code]||0,region:m.ORIG_NM||'지역 미상',committees:m.committees||[]};
+  }).filter(x=>x.eligible||x.bills);
+  loaded={b,v,members,bills,stats,voteBills};
+  return loaded;
+}
+function dispose() {
+  charts.forEach(c=>{try{c.dispose();}catch(e){}});
+  charts=[];
+  if(resizeObserver){resizeObserver.disconnect();resizeObserver=null;}
+}
+function card(id,title,sub,wide=false) {
+  return '<section class="vl-card'+(wide?' wide':'')+'"><div class="vl-cardhead"><div><h3>'+title+'</h3>'+(sub?'<p>'+sub+'</p>':'')+'</div><span class="vl-cardmark">LIVE DATA</span></div><div class="vl-chart" id="'+id+'"></div></section>';
+}
+function kpis(d) {
+  const done=d.bills.filter(x=>x.processed).length, voted=d.voteBills.length;
+  return '<div class="vl-kpis"><div><span>수집 의안</span><b>'+fmt(d.bills.length)+'</b><small>22대 국회</small></div><div><span>처리일 기재</span><b>'+fmt(done)+'</b><small>'+pct(done,d.bills.length)+'%</small></div><div><span>표결 자료 안건</span><b>'+fmt(voted)+'</b><small>본회의</small></div><div><span>활동지표 산출 의원</span><b>'+fmt(d.stats.length)+'</b><small>공개 표결 기준</small></div></div>';
+}
+function mountChart(id, option) {
+  const el=document.getElementById(id);
+  if(!el||!window.echarts)return;
+  const c=window.echarts.init(el,null,{renderer:'canvas'});
+  c.setOption(option,true);
+  charts.push(c);
+  if(!resizeObserver){resizeObserver=new ResizeObserver(()=>charts.forEach(x=>x.resize()));}
+  resizeObserver.observe(el);
+  return c;
+}
+function base(extra={}) {
+  return Object.assign({backgroundColor:'transparent',animationDuration:850,textStyle:{fontFamily:'Pretendard, sans-serif',color:'#aeb8c6'},tooltip:{trigger:'axis',backgroundColor:'#121923',borderColor:'#344152',textStyle:{color:'#f4f7fb'},confine:true},grid:{left:48,right:24,top:38,bottom:48,containLabel:false},toolbox:{show:true,right:8,feature:{saveAsImage:{title:'이미지 저장'},restore:{title:'초기화'}}}},extra);
+}
+function monthKey(date) {
+  const v=String(date||'').replaceAll('-','');
+  return /^\d{6}/.test(v)?v.slice(0,4)+'-'+v.slice(4,6):'';
+}
+function monthCounts(rows) {
+  const o={};
+  rows.forEach(x=>{const k=monthKey(x.date);if(k)o[k]=(o[k]||0)+1;});
+  return Object.entries(o).sort((a,b)=>a[0].localeCompare(b[0]));
+}
+function renderOverview(el,d) {
+  const months=monthCounts(d.bills), top=Object.entries(d.bills.reduce((o,x)=>{o[x.committee]=(o[x.committee]||0)+1;return o;},{})).sort((a,b)=>b[1]-a[1]).slice(0,10);
+  el.innerHTML=kpis(d)+'<div class="vl-grid">'+card('vl-month','월별 법안 발의 흐름','월별 발의 건수 · 확대·축소 및 데이터 포인트 확인')+card('vl-committee','법안이 모이는 위원회','현재 수집된 의안의 소관위원회 기준')+card('vl-sankey','법안 흐름: 발의 주체 → 위원회 → 처리결과','공개 집계 필드로 연결한 흐름이며 실제 심사 단계 전체를 뜻하지 않습니다.',true)+'</div><div class="vl-insight"><b>읽는 법</b><span>차트의 항목·범례를 클릭하면 표시를 켜고 끌 수 있습니다. 막대·선 위에 마우스를 올리면 세부 수치를 확인할 수 있습니다. 차트 우측 상단에서 PNG 저장도 가능합니다.</span></div>';
+  mountChart('vl-month',base({tooltip:{trigger:'axis'},xAxis:{type:'category',data:months.map(x=>x[0]),axisLabel:{rotate:35}},yAxis:{type:'value',splitLine:{lineStyle:{color:'#252e3a'}}},series:[{name:'발의 건수',type:'line',smooth:true,data:months.map(x=>x[1]),symbolSize:7,lineStyle:{width:3,color:palette[0]},itemStyle:{color:palette[0]},areaStyle:{opacity:.12,color:palette[0]}}]}));
+  mountChart('vl-committee',base({grid:{left:120,right:30,top:18,bottom:20},xAxis:{type:'value',splitLine:{lineStyle:{color:'#252e3a'}}},yAxis:{type:'category',inverse:true,data:top.map(x=>x[0]),axisLabel:{width:110,overflow:'truncate'}},series:[{type:'bar',data:top.map((x,i)=>({value:x[1],itemStyle:{color:palette[i%palette.length],borderRadius:[0,6,6,0]}})),barMaxWidth:18,label:{show:true,position:'right',color:'#dce3ed',formatter:p=>fmt(p.value)}}]}));
+  sankey('vl-sankey',d);
+}
+function sankey(id,d) {
+  const edges=new Map(),add=(a,b,n)=>{const k=a+'→'+b;edges.set(k,(edges.get(k)||0)+n);};
+  d.bills.forEach(x=>{add(x.kind,x.committee,1);add(x.committee,x.result,1);});
+  const links=[...edges.entries()].map(([k,value])=>{const [source,target]=k.split('→');return {source,target,value};});
+  const names=[...new Set(links.flatMap(x=>[x.source,x.target]))];
+  mountChart(id,base({tooltip:{trigger:'item',formatter:p=>p.dataType==='edge'?esc(p.data.source)+' → '+esc(p.data.target)+'<br><b>'+fmt(p.data.value)+'건</b>':esc(p.name)},series:[{type:'sankey',data:names.map((name,i)=>({name,itemStyle:{color:palette[i%palette.length]}})),links:links,orient:'horizontal',nodeAlign:'justify',nodeWidth:15,nodeGap:12,layoutIterations:24,emphasis:{focus:'adjacency'},lineStyle:{color:'gradient',curveness:.5,opacity:.32},label:{color:'#d9e1eb',fontSize:11}}]}));
+}
+function renderFlow(el,d) {
+  const kinds={},committees={},results={};
+  d.bills.forEach(x=>{kinds[x.kind]=(kinds[x.kind]||0)+1;committees[x.committee]=(committees[x.committee]||0)+1;results[x.result]=(results[x.result]||0)+1;});
+  el.innerHTML='<div class="vl-grid">'+card('vl-flow-sankey','법안 흐름 Sankey','발의 주체·소관위원회·처리결과의 연결 규모',true)+card('vl-kind','발의 주체별 구성','')+card('vl-result','처리결과 구성','')+'</div><div class="vl-note">이 시각화는 수집된 의안 목록의 발의 주체·소관위원회·처리결과 필드를 연결한 것입니다. 각 법안의 소위원회·법사위·본회의 등 실제 심사 단계별 이동 이력은 개별 법안 상세에서 확인해야 합니다.</div>';
+  sankey('vl-flow-sankey',d);
+  const pie=(id,obj)=>mountChart(id,base({tooltip:{trigger:'item',formatter:p=>esc(p.name)+'<br><b>'+fmt(p.value)+'건 ('+p.percent+'%)</b>'},legend:{bottom:0,textStyle:{color:'#aeb8c6'}},series:[{type:'pie',radius:['38%','68%'],center:['50%','44%'],avoidLabelOverlap:true,itemStyle:{borderColor:'#0d1118',borderWidth:2,borderRadius:5},label:{color:'#dce3ed',formatter:'{b}\n{d}%'},data:Object.entries(obj).sort((a,b)=>b[1]-a[1]).slice(0,12).map((x,i)=>({name:x[0],value:x[1],itemStyle:{color:palette[i%palette.length]}}))}]}));
+  pie('vl-kind',kinds);pie('vl-result',results);
+}
+function renderKeywords(el,d) {
+  const terms=['AI','인공지능','저출생','기후','반도체','주거','의료','노동','교육','연금','지역균형'];
+  const months=monthCounts(d.bills).map(x=>x[0]);
+  const series=terms.map((term,i)=>({name:term,type:'line',smooth:true,symbol:'none',lineStyle:{width:2},data:months.map(m=>d.bills.filter(x=>monthKey(x.date)===m&&String(x.title).includes(term)).length),itemStyle:{color:palette[i%palette.length]}}));
+  const totals=terms.map(t=>({name:t,value:d.bills.filter(x=>String(x.title).includes(t)).length})).sort((a,b)=>b.value-a.value);
+  el.innerHTML='<div class="vl-grid">'+card('vl-keytrend','정책 키워드 월별 추이','법안명에 키워드가 포함된 건수 · 여러 키워드 중복 집계',true)+card('vl-keyrank','법안명 키워드 언급량','검색 대상은 현재 수집된 법안명입니다.')+'</div><div class="vl-note">키워드 포함 여부를 기준으로 한 단순 문자열 집계입니다. 법안 본문 전체의 의미 분석이나 정책 중요도·예산 규모를 뜻하지 않습니다. 표기 방식이 다른 유사어는 별도로 집계됩니다.</div>';
+  mountChart('vl-keytrend',base({legend:{type:'scroll',bottom:0,textStyle:{color:'#aeb8c6'}},grid:{left:48,right:20,top:30,bottom:68},xAxis:{type:'category',data:months,axisLabel:{rotate:35}},yAxis:{type:'value',minInterval:1,splitLine:{lineStyle:{color:'#252e3a'}}},series}));
+  mountChart('vl-keyrank',base({grid:{left:95,right:35,top:15,bottom:20},xAxis:{type:'value',splitLine:{lineStyle:{color:'#252e3a'}}},yAxis:{type:'category',inverse:true,data:totals.map(x=>x.name)},series:[{type:'bar',data:totals.map((x,i)=>({value:x.value,itemStyle:{color:palette[i%palette.length],borderRadius:[0,5,5,0]}})),label:{show:true,position:'right',color:'#dce3ed'}}]}));
+}
+function renderNetwork(el,d) {
+  const partyNodes=new Map(),committeeNodes=new Map(),memberNodes=[],links=[];
+  const countByCode={};d.bills.forEach(x=>{if(x.proposer)countByCode[x.proposer]=(countByCode[x.proposer]||0)+1;});
+  const people=d.members.filter(m=>m.MONA_CD).slice().sort((a,b)=>(countByCode[b.MONA_CD]||0)-(countByCode[a.MONA_CD]||0)).slice(0,110);
+  people.forEach((m,i)=>{
+    const party=m.POLY_NM||'정당 미상',com=(m.committees||[]).find(x=>!/특별|국정조사/.test(x))||(m.committees||[])[0]||'위원회 미상';
+    if(!partyNodes.has(party))partyNodes.set(party,{id:'p:'+party,name:party,category:0,symbolSize:30,itemStyle:{color:PARTY[party]||palette[3]}});
+    if(!committeeNodes.has(com))committeeNodes.set(com,{id:'c:'+com,name:com,category:1,symbolSize:22,itemStyle:{color:palette[1]}});
+    memberNodes.push({id:'m:'+m.MONA_CD,name:m.HG_NM||m.MONA_CD,category:2,symbolSize:Math.max(7,Math.min(18,8+Math.sqrt(countByCode[m.MONA_CD]||0))),itemStyle:{color:PARTY[party]||palette[3]},party,committee:com});
+    links.push({source:'p:'+party,target:'m:'+m.MONA_CD,value:1},{source:'m:'+m.MONA_CD,target:'c:'+com,value:1});
+  });
+  const nodes=[...partyNodes.values(),...committeeNodes.values(),...memberNodes];
+  el.innerHTML='<div class="vl-grid">'+card('vl-network','정당 · 의원 · 위원회 관계망','노드를 드래그하고 확대·축소해 연결 구조를 살펴보세요.',true)+card('vl-network-party','정당별 의원 구성','관계망에 포함된 의원 기준')+'</div><div class="vl-note">관계망은 저장된 의원 인적사항의 정당·소속위원회 필드를 연결한 탐색용 그림입니다. 다중 위원회 소속은 대표 상임위원회 하나로 단순화했으며, 정당 간 협력·정책적 친밀도 등을 의미하지 않습니다. 복잡도를 낮추기 위해 대표발의 건수가 많은 의원 최대 110명을 표시합니다.</div>';
+  mountChart('vl-network',base({tooltip:{trigger:'item',formatter:p=>p.dataType==='node'?'<b>'+esc(p.data.name)+'</b>'+(p.data.party?'<br>'+esc(p.data.party)+' · '+esc(p.data.committee):''):'연결'},legend:[{data:['정당','위원회','의원'],textStyle:{color:'#aeb8c6'},top:4}],series:[{type:'graph',layout:'force',data:nodes.map(n=>({...n,category:n.category})),links,categories:[{name:'정당'},{name:'위원회'},{name:'의원'}],roam:true,draggable:true,focusNodeAdjacency:true,force:{repulsion:260,gravity:.08,edgeLength:[35,105],layoutAnimation:true},edgeSymbol:['none','none'],lineStyle:{color:'source',curveness:.08,opacity:.28},label:{show:true,position:'right',color:'#dce3ed',fontSize:10},emphasis:{focus:'adjacency',lineStyle:{width:2,opacity:.8}}}]}));
+  const parties={};people.forEach(m=>{const p=m.POLY_NM||'정당 미상';parties[p]=(parties[p]||0)+1;});
+  mountChart('vl-network-party',base({grid:{left:105,right:25,top:16,bottom:18},xAxis:{type:'value',splitLine:{lineStyle:{color:'#252e3a'}}},yAxis:{type:'category',inverse:true,data:Object.keys(parties).sort((a,b)=>parties[a]-parties[b])},series:[{type:'bar',data:Object.entries(parties).sort((a,b)=>a[1]-b[1]).map(x=>({value:x[1],itemStyle:{color:PARTY[x[0]]||palette[3],borderRadius:[0,5,5,0]}})),label:{show:true,position:'right',color:'#dce3ed'}}]}));
+}
+function renderActivity(el,d) {
+  const top=d.stats.slice().sort((a,b)=>b.bills-a.bills).slice(0,18);
+  const avg=d.stats.reduce((a,x)=>a+x.attendance,0)/Math.max(1,d.stats.length);
+  el.innerHTML='<div class="vl-kpis compact"><div><span>평균 표결 참여율</span><b>'+pct(d.stats.reduce((a,x)=>a+x.attendance,0),d.stats.length)+'%</b><small>의원별 단순 평균</small></div><div><span>대표발의 의원</span><b>'+fmt(d.stats.filter(x=>x.bills>0).length)+'</b><small>저장 의안 기준</small></div><div><span>최다 대표발의</span><b>'+fmt(Math.max(0,...d.stats.map(x=>x.bills)))+'</b><small>건</small></div></div><div class="vl-grid">'+card('vl-scatter','의원별 활동 분포','가로축: 대표발의 건수 · 세로축: 본회의 표결 참여율 · 점 크기: 표결 참여 건수',true)+card('vl-radar','대표발의 상위 의원의 활동지표','표결 참여율·대표발의·찬성·반대·기권 비중을 0–100으로 정규화')+card('vl-3d','3D 의원 활동 탐색','대표발의·표결 참여율·표결 참여 건수를 3차원으로 탐색',true)+'</div><div class="vl-note">표결 참여율은 수집된 본회의 표결에서 찬성·반대·기권한 비율이며 회의 전체 출석률이 아닙니다. 대표발의 건수와 표결 참여율은 활동의 양적 지표로, 의정활동의 질이나 성과 순위가 아닙니다.</div>';
+  mountChart('vl-scatter',base({tooltip:{trigger:'item',formatter:p=>'<b>'+esc(p.data.name)+'</b><br>정당: '+esc(p.data.party)+'<br>대표발의: '+fmt(p.data.value[0])+'건<br>표결 참여율: '+pct(p.data.value[1],100)+'%<br>표결 참여: '+fmt(p.data.value[2])+'건'},grid:{left:58,right:28,top:30,bottom:52},xAxis:{name:'대표발의 건수',nameLocation:'middle',nameGap:32,type:'value',splitLine:{lineStyle:{color:'#252e3a'}}},yAxis:{name:'참여율 (%)',type:'value',min:0,max:100,splitLine:{lineStyle:{color:'#252e3a'}}},series:[{type:'scatter',symbolSize:v=>Math.max(8,Math.min(26,7+Math.sqrt(v[2]))),data:d.stats.map(x=>({name:x.name,party:x.party,value:[x.bills,Math.round(x.attendance*100),x.cast],itemStyle:{color:PARTY[x.party]||palette[3],opacity:.78}})),emphasis:{focus:'self',label:{show:true,formatter:p=>p.data.name,position:'top',color:'#fff'}}}]}));
+  const maxBills=Math.max(1,...top.map(x=>x.bills));
+  const metrics=['참여율','대표발의','찬성비중','반대비중','기권비중'];
+  const radarData=top.slice(0,6).map(x=>({name:x.name,value:[Math.round(x.attendance*100),Math.round(x.bills/maxBills*100),Math.round(x.yes/Math.max(1,x.cast)*100),Math.round(x.no/Math.max(1,x.cast)*100),Math.round(x.abstain/Math.max(1,x.cast)*100)]}));
+  mountChart('vl-radar',base({tooltip:{trigger:'item'},legend:{type:'scroll',bottom:0,textStyle:{color:'#aeb8c6'}},radar:{indicator:metrics.map(name=>({name,max:100})),radius:'65%',axisName:{color:'#c6d0dc'},splitArea:{areaStyle:{color:['rgba(255,255,255,.015)','rgba(255,255,255,.035)']}},splitLine:{lineStyle:{color:'#303b49'}},axisLine:{lineStyle:{color:'#303b49'}}},series:[{type:'radar',data:radarData,areaStyle:{opacity:.08},lineStyle:{width:2},symbolSize:4}]}));
+  ensureEchartsGL().then(()=>{if(active!=='activity'||!document.getElementById('vl-3d'))return;mountChart('vl-3d',base({tooltip:{formatter:p=>'<b>'+esc(p.data[3])+'</b><br>대표발의 '+fmt(p.data[0])+'건<br>참여율 '+p.data[1]+'%<br>표결 참여 '+fmt(p.data[2])+'건'},visualMap:{show:false,min:0,max:100,dimension:1,inRange:{color:['#4667a8','#39d6a0','#ffb454']}},grid3D:{boxWidth:150,boxDepth:90,viewControl:{projection:'perspective',autoRotate:false,rotateSensitivity:1,zoomSensitivity:1},light:{main:{intensity:1.1,shadow:true},ambient:{intensity:.35}}},xAxis3D:{name:'대표발의',type:'value',axisLabel:{color:'#aeb8c6'},nameTextStyle:{color:'#c6d0dc'}},yAxis3D:{name:'참여율 %',type:'value',min:0,max:100,axisLabel:{color:'#aeb8c6'},nameTextStyle:{color:'#c6d0dc'}},zAxis3D:{name:'표결 참여',type:'value',axisLabel:{color:'#aeb8c6'},nameTextStyle:{color:'#c6d0dc'}},series:[{type:'scatter3D',data:d.stats.map(x=>[x.bills,Math.round(x.attendance*100),x.cast,x.name]),symbolSize:8,shading:'color',itemStyle:{opacity:.85}}]}));}).catch(()=>{const n=document.getElementById('vl-3d');if(n)n.innerHTML='<div class="vl-note">3D 모듈을 불러오지 못했습니다. 2차원 차트는 계속 이용할 수 있습니다.</div>';});
+}
+function renderRegion(el,d) {
+  const regions={};d.members.forEach(m=>{const r=m.ORIG_NM||'지역 미상';regions[r]=(regions[r]||0)+1;});
+  const arr=Object.entries(regions).sort((a,b)=>b[1]-a[1]);
+  el.innerHTML='<div class="vl-grid">'+card('vl-region-tree','지역구별 의원 분포 Treemap','의원 인적사항의 선거구 표기를 기준으로 묶었습니다.',true)+card('vl-region-bars','지역별 의원 수','정당 색상과 무관한 단순 인원 집계')+'</div><div class="vl-note">행정구역 경계 지도는 공식 경계 GeoJSON을 별도로 확보한 뒤 추가하는 것이 정확합니다. 현재는 저장된 선거구 문자열을 활용한 트리맵·막대 그래프로 표시하며, 지역별 인구나 의석 정수와 혼동하지 않도록 했습니다.</div>';
+  mountChart('vl-region-tree',base({tooltip:{formatter:p=>esc(p.name)+'<br><b>'+fmt(p.value)+'명</b>'},series:[{type:'treemap',data:arr.map((x,i)=>({name:x[0],value:x[1],itemStyle:{color:palette[i%palette.length]}})),roam:true,breadcrumb:{show:true},label:{show:true,color:'#101820',fontWeight:700,formatter:'{b}\n{c}명'},upperLabel:{show:false},itemStyle:{borderColor:'#0b1017',borderWidth:2,gapWidth:2},levels:[{itemStyle:{borderWidth:2,gapWidth:2}}]}]}));
+  mountChart('vl-region-bars',base({grid:{left:135,right:30,top:15,bottom:20},xAxis:{type:'value',splitLine:{lineStyle:{color:'#252e3a'}}},yAxis:{type:'category',inverse:true,data:arr.slice(0,18).reverse().map(x=>x[0]),axisLabel:{width:125,overflow:'truncate'}},series:[{type:'bar',data:arr.slice(0,18).reverse().map((x,i)=>({value:x[1],itemStyle:{color:palette[i%palette.length],borderRadius:[0,5,5,0]}})),label:{show:true,position:'right',color:'#dce3ed'}}]}));
+}
+function renderDuration(el,d) {
+  const days=d.bills.filter(x=>/^\d{8}$/.test(x.date.replaceAll('-',''))&&/^\d{8}$/.test(x.processed.replaceAll('-',''))).map(x=>{
+    const parse=s=>Date.UTC(+s.slice(0,4),+s.slice(4,6)-1,+s.slice(6,8));
+    return Math.round((parse(x.processed.replaceAll('-',''))-parse(x.date.replaceAll('-','')))/86400000);
+  }).filter(x=>x>=0&&x<=3650);
+  const bins=[0,30,60,90,180,365,730,1095,1825,3650],labels=['0–30일','31–60일','61–90일','91–180일','181–365일','1–2년','2–3년','3–5년','5년 초과'],counts=labels.map(()=>0);
+  days.forEach(x=>{const i=bins.findIndex((b,j)=>j<bins.length-1&&x>=b&&x<bins[j+1]);if(i>=0)counts[i]++;});
+  const avg=days.length?Math.round(days.reduce((a,b)=>a+b,0)/days.length):0;
+  el.innerHTML='<div class="vl-kpis compact"><div><span>기간 계산 가능</span><b>'+fmt(days.length)+'</b><small>발의일·처리일 모두 존재</small></div><div><span>평균 처리기간</span><b>'+fmt(avg)+'</b><small>일</small></div><div><span>중앙값</span><b>'+fmt(days.slice().sort((a,b)=>a-b)[Math.floor(days.length/2)]||0)+'</b><small>일</small></div></div><div class="vl-grid">'+card('vl-duration','발의일부터 처리일까지','처리일이 기록된 의안만 계산 · 구간별 분포',true)+card('vl-duration-committee','위원회별 처리기간 중앙값','위원회별 표본 5건 이상 · 처리일 기준')+'</div><div class="vl-note">기간은 발의일과 처리일이 모두 확인되는 의안에 한해 두 날짜의 차이로 계산했습니다. 처리일이 없는 계류 의안은 제외되며, 위원회 단계별 체류기간이 아닙니다. 데이터의 날짜 형식이나 기록 누락에 따라 실제 전체 의안과 표본이 다를 수 있습니다.</div>';
+  mountChart('vl-duration',base({tooltip:{trigger:'axis'},xAxis:{type:'category',data:labels,axisLabel:{rotate:20}},yAxis:{type:'value',minInterval:1,splitLine:{lineStyle:{color:'#252e3a'}}},series:[{type:'bar',data:counts.map((x,i)=>({value:x,itemStyle:{color:palette[i%palette.length],borderRadius:[5,5,0,0]}})),label:{show:true,position:'top',color:'#dce3ed'}}]}));
+  const by={};d.bills.forEach(x=>{const a=x.date.replaceAll('-',''),b=x.processed.replaceAll('-','');if(!/^\d{8}$/.test(a)||!/^\d{8}$/.test(b))return;const parse=s=>Date.UTC(+s.slice(0,4),+s.slice(4,6)-1,+s.slice(6,8));const n=Math.round((parse(b)-parse(a))/86400000);if(n<0||n>3650)return;(by[x.committee]||(by[x.committee]=[])).push(n);});
+  const cm=Object.entries(by).filter(x=>x[1].length>=5).map(([name,a])=>{a.sort((x,y)=>x-y);return {name,n:a.length,median:a[Math.floor(a.length/2)]};}).sort((a,b)=>a.median-b.median).slice(0,16);
+  mountChart('vl-duration-committee',base({grid:{left:120,right:40,top:16,bottom:20},xAxis:{type:'value',name:'일',splitLine:{lineStyle:{color:'#252e3a'}}},yAxis:{type:'category',inverse:true,data:cm.map(x=>x.name),axisLabel:{width:110,overflow:'truncate'}},series:[{type:'bar',data:cm.map((x,i)=>({value:x.median,itemStyle:{color:palette[i%palette.length],borderRadius:[0,5,5,0]},n:x.n})),label:{show:true,position:'right',color:'#dce3ed',formatter:p=>fmt(p.value)+'일'},tooltip:{formatter:p=>esc(p.name)+'<br>중앙값 '+fmt(p.value)+'일<br>표본 '+fmt(p.data.n)+'건'}}]}));
+}
+async function ensureEchartsGL() {
+  if(window.echartsGL)return;
+  if(window.__assemblyEchartsGLPromise)return window.__assemblyEchartsGLPromise;
+  window.__assemblyEchartsGLPromise=new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/echarts-gl@2.0.9/dist/echarts-gl.min.js';s.async=true;s.onload=()=>{window.echartsGL=true;resolve();};s.onerror=()=>reject(new Error('3D 모듈을 불러오지 못했습니다.'));document.head.appendChild(s);});
+  return window.__assemblyEchartsGLPromise;
+}
+async function ensureEcharts() {
+  if(window.echarts)return;
+  if(window.__assemblyEchartsPromise)return window.__assemblyEchartsPromise;
+  window.__assemblyEchartsPromise=new Promise((resolve,reject)=>{
+    const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/echarts@5.6.0/dist/echarts.min.js';s.async=true;
+    s.onload=()=>window.echarts?resolve():reject(new Error('차트 엔진을 초기화하지 못했습니다.'));
+    s.onerror=()=>reject(new Error('차트 라이브러리를 불러오지 못했습니다. 네트워크 연결을 확인해 주세요.'));
+    document.head.appendChild(s);
+  });
+  return window.__assemblyEchartsPromise;
+}
+const RENDER={overview:renderOverview,flow:renderFlow,keywords:renderKeywords,network:renderNetwork,activity:renderActivity,region:renderRegion,duration:renderDuration};
+async function show(tab,host,d) {
+  active=tab;dispose();
+  document.querySelectorAll('[data-vtab]').forEach(b=>{const on=b.dataset.vtab===tab;b.classList.toggle('on',on);b.setAttribute('aria-selected',String(on));});
+  host.innerHTML='<div class="vl-loading"><span></span> 차트를 구성하고 있습니다…</div>';
+  try{await ensureEcharts();if(active!==tab)return;RENDER[tab](host,d);}
+  catch(e){host.innerHTML='<div class="vl-error"><b>시각화 화면을 열지 못했습니다.</b><p>'+esc(e.message||e)+'</p><button class="btn" id="vl-retry">다시 시도</button></div>';$('#vl-retry',host)?.addEventListener('click',()=>show(tab,host,d));}
+}
+export async function renderVisualLab(app) {
+  dispose();app.innerHTML=shell();
+  const host=$('#vl-stage',app);
+  try{
+    const d=await load();
+    app.querySelectorAll('[data-vtab]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.vtab,host,d)));
+    await show('overview',host,d);
+  }catch(e){host.innerHTML='<div class="vl-error"><b>분석자료를 불러오지 못했습니다.</b><p>'+esc(e.message||e)+'</p><button class="btn" id="vl-retry">다시 시도</button></div>';$('#vl-retry',host)?.addEventListener('click',()=>renderVisualLab(app));}
+}

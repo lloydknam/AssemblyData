@@ -655,3 +655,49 @@ a.kpi:hover{background:rgba(255,255,255,.035);border-color:var(--line)}
 .race-g2{margin-top:6px}
 .heat-key{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--sub);margin:4px 0 0}.heat-key i{display:block;width:120px;height:8px;border-radius:4px}
 footer .vcount .hits{display:inline-block;line-height:0}
+
+/* ===== Visual Intelligence Lab ===== */
+.vl-root{--vl-border:#27313e;--vl-panel:#111720;--vl-muted:#91a0b2}
+.vl-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin:4px 0 18px}
+.vl-eyebrow{font-size:10px;letter-spacing:.19em;color:#48d6a2;font-weight:800;margin-bottom:5px}
+.vl-live{font-size:10px;letter-spacing:.12em;color:#9eacbb;border:1px solid var(--vl-border);border-radius:20px;padding:7px 11px;white-space:nowrap}
+.vl-live i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#42d6a0;box-shadow:0 0 10px #42d6a0;margin-right:7px}
+.vl-tabs{display:flex;gap:6px;overflow-x:auto;padding:4px 0 12px;margin-bottom:12px;border-bottom:1px solid var(--vl-border);scrollbar-width:thin}
+.vl-tabs button{flex:none;border:1px solid transparent;background:transparent;color:#9eacbb;padding:9px 13px;border-radius:9px;font:600 13px/1.3 Pretendard,sans-serif;cursor:pointer}
+.vl-tabs button:hover{background:#1b2531;color:#eaf1f8}
+.vl-tabs button.on{background:rgba(57,214,160,.13);border-color:rgba(57,214,160,.3);color:#6be2b4}
+.vl-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border-block:1px solid var(--vl-border);margin:0 0 14px}
+.vl-kpis>div{padding:13px 16px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.vl-kpis>div+div{border-left:1px solid var(--vl-border)}
+.vl-kpis span{font-size:12px;color:var(--vl-muted)}
+.vl-kpis b{font-size:27px;line-height:1.2;color:#f1f5f9;font-weight:800;font-variant-numeric:tabular-nums}
+.vl-kpis small{font-size:11px;color:#718094}
+.vl-kpis.compact{grid-template-columns:repeat(3,minmax(0,1fr))}
+.vl-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:12px}
+.vl-card{background:linear-gradient(145deg,rgba(20,28,39,.96),rgba(13,18,26,.96));border:1px solid var(--vl-border);border-radius:15px;padding:14px;min-width:0;overflow:hidden}
+.vl-card.wide{grid-column:1/-1}
+.vl-cardhead{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.vl-cardhead h3{font-size:15px;line-height:1.35;margin:0;color:#edf3f8;font-weight:750}
+.vl-cardhead p{font-size:11.5px;color:var(--vl-muted);margin:4px 0 0;line-height:1.45}
+.vl-cardmark{font-size:9px;letter-spacing:.1em;color:#5d7186;white-space:nowrap;padding-top:3px}
+.vl-chart{height:310px;width:100%;margin-top:8px}
+.vl-card.wide .vl-chart{height:390px}
+.vl-insight,.vl-note{border-left:2px solid #39d6a0;background:rgba(57,214,160,.055);padding:11px 14px;margin:12px 0 16px;border-radius:0 9px 9px 0;color:#aeb9c7;font-size:12px;line-height:1.65}
+.vl-insight{display:flex;gap:12px}.vl-insight b{color:#66dfb2;white-space:nowrap}
+.vl-footnote{color:#758396;font-size:11px;line-height:1.6;margin:14px 0 4px}
+.vl-loading{min-height:220px;display:flex;align-items:center;justify-content:center;gap:10px;color:#9eacbb;font-size:13px}
+.vl-loading span{width:15px;height:15px;border:2px solid #344353;border-top-color:#39d6a0;border-radius:50%;animation:vlspin .8s linear infinite}
+@keyframes vlspin{to{transform:rotate(360deg)}}
+.vl-error{padding:24px;border:1px solid #543b40;background:#201519;border-radius:14px;color:#f3c7ce}
+.vl-error p{color:#c5a6ad;font-size:13px}
+@media(max-width:719px){
+ .vl-head{align-items:flex-start;margin:2px 0 10px}.vl-live{font-size:9px;padding:6px 8px}
+ .vl-tabs{gap:3px;margin:0 -10px 10px;padding:4px 10px 10px}
+ .vl-tabs button{padding:8px 10px;font-size:12px}
+ .vl-kpis>div{padding:9px 8px}.vl-kpis b{font-size:20px}.vl-kpis span{font-size:11px}.vl-kpis small{font-size:10px}
+ .vl-grid{grid-template-columns:1fr;gap:9px}.vl-card{padding:12px;border-radius:13px}.vl-card.wide{grid-column:auto}
+ .vl-cardhead h3{font-size:14px}.vl-cardmark{font-size:8px}
+ .vl-chart{height:280px}.vl-card.wide .vl-chart{height:340px}
+ .vl-insight{display:block}.vl-insight b{display:block;margin-bottom:3px}
+}
+@media(prefers-reduced-motion:reduce){.vl-loading span{animation:none}}
