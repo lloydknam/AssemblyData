@@ -232,6 +232,8 @@ footer .lab-note{display:block;color:#d0342c;font-size:11px}
 /* 프로필 아바타: 정당색 고리 + 이니셜 */
 .ava{position:relative;background:conic-gradient(from 210deg,var(--pc),color-mix(in srgb,var(--pc) 35%,#fff),var(--pc))!important;padding:3px;color:var(--pc)!important;box-shadow:0 3px 10px rgba(0,0,0,.35)}
 .ava>em{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;font-style:normal;background:radial-gradient(circle at 30% 25%,color-mix(in srgb,var(--pc) 30%,#151b24),#0b0f14 70%);color:#fff;font-weight:800}
+.ava>img{position:absolute;top:3px;left:3px;width:calc(100% - 6px);height:calc(100% - 6px);border-radius:50%;object-fit:cover;object-position:50% 20%}
+.ava.inl{display:inline-grid;vertical-align:middle;margin-right:6px}
 .ava>sup{position:absolute;right:-4px;bottom:-2px;background:var(--bg);border:1.5px solid var(--pc);color:var(--ink);border-radius:999px;font-size:10px;line-height:1;padding:2px 4px;font-weight:800}
 .dlb{font-size:12px;padding:5px 11px}
 .toolbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:flex-end;margin:-4px 0 8px}
