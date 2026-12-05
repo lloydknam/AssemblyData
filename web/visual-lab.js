@@ -140,8 +140,9 @@ function renderObsidianGraph(el,d) {
   const addNode=n=>{if(!allNodes.some(x=>x.id===n.id))allNodes.push(n);};
   const addMember=(person)=>{
     const code=person.code||'',name=person.name||code||'이름 미상';
-    const id=code?'m:'+code:'mn:'+name;
     const known=members.find(m=>m.code===code)||members.find(m=>m.name===name);
+    const resolvedCode=code||known?.code||'';
+    const id=resolvedCode?'m:'+resolvedCode:'mn:'+name;
     const party=person.party||known?.party||'정당 미상';
     const committee=known?.committee||'위원회 미상';
     addNode({id,name,kind:'의원',category:0,symbolSize:known?Math.max(9,Math.min(20,9+Math.sqrt(known.bills))):11,itemStyle:{color:PARTY[party]||palette[0]},party,committee,code:code||undefined});
@@ -151,7 +152,7 @@ function renderObsidianGraph(el,d) {
       addNode({id:'c:'+committee,name:committee,kind:'위원회',category:2,symbolSize:23,itemStyle:{color:'#42b8c5'}});
       if(!allLinks.some(l=>l.source===id&&l.target==='c:'+committee))allLinks.push({source:id,target:'c:'+committee,kind:'소속 위원회'});
     }
-    memberMap.set(id,{...person,code,name,party,committee});
+    memberMap.set(id,{...person,code:resolvedCode,name,party,committee});
     return id;
   };
   members.forEach(m=>addMember(m));
