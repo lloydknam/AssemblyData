@@ -1,0 +1,41 @@
+name: bill-ministry
+# 법안별 소관부처 매핑 (법안명 → 법령명 → 법제처 소관부처). 증분이라 첫 실행 뒤로는 몇 분이면 끝난다.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "13 22 * * *"   # 매일 07:13 KST (집계 뒤)
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: ministry
+  cancel-in-progress: false
+jobs:
+  ministry:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 소관부처 매핑 (키는 Secrets에서만 읽음)
+        env:
+          ASSEMBLY_KEY: ${{ secrets.ASSEMBLY_KEY }}
+          LAW_OC: ${{ secrets.LAW_OC }}
+        run: |
+          echo "::add-mask::$ASSEMBLY_KEY"
+          echo "::add-mask::$LAW_OC"
+          python3 collector/ministry.py
+      - name: 커밋
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/bill_ministry.json.gz
+          git diff --cached --quiet && exit 0
+          git commit -m "data: 법안별 소관부처 매핑 갱신 $(date -u +%F)"
+          for i in 1 2 3; do git pull --rebase origin main && git push && break; sleep 5; done
+      - name: 사이트 다시 배포 (봇 커밋은 배포를 자동으로 부르지 않음)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run deploy.yml -R ${{ github.repository }} --ref main

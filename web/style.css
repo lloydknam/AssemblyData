@@ -118,6 +118,12 @@ a.step{text-decoration:none;color:var(--sub);cursor:pointer;border-radius:10px;t
 a.step:hover{background:rgba(40,204,149,.06)}
 a.step.on b{color:var(--accent)}
 a.step.on::before{border-color:var(--accent);background:var(--accent)}
+.bfilt{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 4px}
+.bfilt label{display:block;margin:0 0 4px}.bfilt label small{color:var(--sub);font-size:11px;margin-left:4px}
+.bfilt .f{margin:0}
+.mrow{display:flex;gap:6px;align-items:center}.mrow .f{flex:1;min-width:0}.mrow .btn{flex:none}
+.mnote{font-size:12px;margin:4px 0 0}.mnote:empty{display:none}.mnote a{color:var(--accent)}
+@media (max-width:560px){.bfilt{grid-template-columns:1fr}}
 .bflow-note{font-size:12px;margin:8px 0 0;line-height:1.5}
 @media (max-width:560px){.steps.s5 .step .n{font-size:13.5px;letter-spacing:-.03em}.steps.s5 .step small{font-size:10px}}
 .step.done::before{background:var(--accent);border-color:var(--accent)}

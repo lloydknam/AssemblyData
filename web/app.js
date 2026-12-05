@@ -668,37 +668,77 @@ const BFLOW = [
 const bstage = s => BFLOW.find(x => x.k === s) || BFLOW[0];
 async function viewBills(qp) {
   const page = Math.max(1, +(qp.get('page') || 1));
-  const q = qp.get('q') || '', cm = qp.get('c') || '', st = bstage(qp.get('s'));
-  const keep = { ...(q && { q }), ...(cm && { c: cm }), ...(st.k !== 'all' && { s: st.k }) };
+  const q = qp.get('q') || '', cm = qp.get('c') || '', mn = qp.get('m') || '', st = bstage(qp.get('s'));
+  const keep = { ...(q && { q }), ...(cm && { c: cm }), ...(mn && { m: mn }), ...(st.k !== 'all' && { s: st.k }) };
   const hrefOf = o => { const p = new URLSearchParams({ ...keep, ...o }); [...p].forEach(([k, v]) => !v && p.delete(k)); return '#/bills' + (p.toString() ? '?' + p : ''); };
-  app.innerHTML = `<div class="fade-in">${crumb([{ l: '국회', n: '22대', h: '#/' }, { l: '법안', n: '찾기', h: q || cm || st.k !== 'all' ? '#/bills' : '' }, ...(st.k !== 'all' ? [{ l: '단계', n: st.label }] : []), ...(cm ? [{ l: '위원회', n: shortCmit(cm) }] : []), ...(q ? [{ l: '검색', n: q }] : [])])}
+  app.innerHTML = `<div class="fade-in">${crumb([{ l: '국회', n: '22대', h: '#/' }, { l: '법안', n: '찾기', h: q || cm || mn || st.k !== 'all' ? '#/bills' : '' }, ...(st.k !== 'all' ? [{ l: '단계', n: st.label }] : []), ...(cm ? [{ l: '위원회', n: shortCmit(cm) }] : []), ...(mn ? [{ l: '소관부처', n: mn }] : []), ...(q ? [{ l: '검색', n: q }] : [])])}
     <h2 class="page-h">법안 찾기</h2>
     <section class="card bflow"><h2 class="sec-h">법안 흐름<small>단계를 누르면 아래 목록이 그 단계의 법안으로 바뀝니다</small></h2><div class="steps s5" id="bflow">${skel(1)}</div><p class="sub bflow-note" id="bflown"></p></section>
     <form id="bf"><input class="f" id="bq" placeholder="법안 이름으로 찾기 (예: 연금, 기후, 저출생)" value="${esc(q)}" enterkeyhint="search"></form>
-    <div id="bc">${skel(1)}</div>
+    <div class="bfilt"><div id="bc">${skel(1)}</div><div id="bm">${skel(1)}</div></div>
     <div class="toolbar">${dlBtn('bills', '검색 결과 CSV (최대 500건)')}</div>
-    <section class="card" style="padding-top:6px"><h2 class="sec-h" style="margin-top:10px"><span id="bn">불러오는 중…</span><small>${esc(st.label)} · 최근 발의순 · 누르면 진행 단계·표결까지</small></h2><div id="blist">${skel(8)}</div><div class="pager" id="bpg"></div></section></div>`;
+    <section class="card" style="padding-top:6px"><h2 class="sec-h" style="margin-top:10px"><span id="bn">불러오는 중…</span><small id="bns">${esc(st.label)}${mn ? ' · ' + esc(mn) : ''} · 최근 발의순 · 누르면 진행 단계·표결까지</small></h2><div id="blist">${skel(8)}</div><div class="pager" id="bpg"></div></section></div>`;
   billFlow(st.k, hrefOf);
   document.getElementById('bf').onsubmit = e => { e.preventDefault(); location.hash = hrefOf({ q: document.getElementById('bq').value.trim(), page: '' }); };
   cmitStats().then(cs => {
-    fill('bc', `<label class="sub" for="csel" style="display:block;margin:10px 0 4px">상임위원회 (소관위)</label><select class="f" id="csel">
+    fill('bc', `<label class="sub" for="csel">상임위원회 (소관위)</label><select class="f" id="csel">
       <option value="">전체</option>${cs.filter(c => c.rsvt > 0).sort((a, b) => b.rcp - a.rcp).map(c => `<option value="${esc(c.name)}" ${cm === c.name ? 'selected' : ''}>${esc(c.short)} (${fmt(c.rcp)}건)</option>`).join('')}</select>`);
     document.getElementById('csel').onchange = e => { location.hash = hrefOf({ c: e.target.value, page: '' }); };
   }).catch(() => fill('bc', ''));
+  // 소관부처: 법안명 → 법령명 → 법제처 소관부처 (data/bill_ministry.json.gz, 매일 갱신)
+  const MP = loadGz('bill_ministry');
+  MP.then(D => {
+    const cnt = {};
+    D.rows.forEach(r => D.dicts.m[r[6]].split(',').map(s => s.trim()).filter(Boolean).forEach(s => cnt[s] = (cnt[s] || 0) + 1));
+    const names = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]);
+    fill('bm', `<label class="sub" for="msel">소관부처 <small>${names.length}곳 · 눌러서 목록 보기</small></label>
+      <div class="mrow"><input class="f" id="msel" list="mlist" placeholder="소관부처 찾기 (예: 기획재정부)" value="${esc(mn)}" autocomplete="off" enterkeyhint="search">${mn ? `<a class="btn" href="${hrefOf({ m: '', page: '' })}">해제</a>` : ''}</div>
+      <datalist id="mlist">${names.map(n => `<option value="${esc(n)}">${fmt(cnt[n])}건</option>`).join('')}</datalist>
+      <p class="sub mnote" id="mnote"></p>`);
+    const inp = document.getElementById('msel'), set = new Set(names);
+    const pickM = () => {
+      const v = inp.value.trim();
+      if (v === mn) return;
+      if (!v) { location.hash = hrefOf({ m: '', page: '' }); return; }
+      if (set.has(v)) { location.hash = hrefOf({ m: v, page: '' }); return; }
+      const near = names.filter(n => n.includes(v)).slice(0, 5);
+      fill('mnote', near.length ? `목록에서 골라 주세요: ${near.map(n => `<a href="${hrefOf({ m: n, page: '' })}">${esc(n)}</a>`).join(' · ')}` : '그런 소관부처가 없습니다. 목록에서 골라 주세요.');
+    };
+    inp.addEventListener('input', () => { if (set.has(inp.value.trim())) pickM(); });
+    inp.addEventListener('change', pickM);
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); pickM(); } });
+  }).catch(() => fill('bm', `<label class="sub">소관부처</label><p class="sub" style="margin:4px 0 0">소관부처 자료를 준비하고 있습니다. 매일 아침 갱신됩니다.</p>`));
   try {
-    const p = { AGE: 22, pSize: 20, pIndex: page };
-    if (q) p.BILL_NAME = q;
-    if (cm) p.CURR_COMMITTEE = cm;
-    const { total, rows } = await api(st.code, p);
-    DL.bills = async () => { const { rows: all } = await apiAll(st.code, { AGE: 22, ...(q && { BILL_NAME: q }), ...(cm && { CURR_COMMITTEE: cm }) }, 5);
-      downloadCSV('22대_법안' + (st.k !== 'all' ? '_' + st.label : '') + (cm ? '_' + cm : '') + (q ? '_' + q : ''), ['발의일', '의안명', '제안자', '발의주체', '소관위', '처리결과', '처리일', 'BILL_ID'], all.map(b => [nz(b.PROPOSE_DT), nz(b.BILL_NAME), nz(b.PROPOSER), nz(b.PROPOSER_KIND), nz(b.CURR_COMMITTEE), nz(b.PROC_RESULT_CD), nz(b.PROC_DT), nz(b.BILL_ID)])); };
+    let total, rows;
+    if (mn) {
+      // 저장된 매핑에서 거른다. 단계는 처리결과로 맞춘다 (계류=결과 없음, 처리 완료=결과 있음, 본회의 처리=가결·부결).
+      const D = await MP, C = D.dicts.c, R = D.dicts.r;
+      const mi = new Set(D.dicts.m.map((s, i) => s.split(',').map(x => x.trim()).includes(mn) ? i : -1).filter(i => i >= 0));
+      const PLEN = new Set(['원안가결', '수정가결', '부결']);
+      const okStage = r => st.k === 'pend' ? !R[r[5]] : st.k === 'done' ? !!R[r[5]] : st.k === 'plen' ? PLEN.has(R[r[5]]) : true;
+      const hits = D.rows.filter(r => mi.has(r[6]) && (!q || r[1].includes(q)) && (!cm || C[r[4]] === cm) && okStage(r));
+      const asBill = r => ({ BILL_ID: r[0], BILL_NAME: r[1], PROPOSE_DT: r[2], PROPOSER: r[3], CURR_COMMITTEE: C[r[4]], PROC_RESULT_CD: R[r[5]] });
+      total = hits.length;
+      rows = hits.slice((page - 1) * 20, page * 20).map(asBill);
+      DL.bills = () => downloadCSV('22대_법안_' + mn + (st.k !== 'all' ? '_' + st.label : '') + (cm ? '_' + cm : '') + (q ? '_' + q : ''), ['발의일', '의안명', '제안자', '소관위', '처리결과', '소관부처', 'BILL_ID'],
+        hits.slice(0, 5000).map(r => [r[2], r[1], r[3], C[r[4]], R[r[5]], D.dicts.m[r[6]], r[0]]));
+      fill('bns', `${esc(st.k === 'ref' ? '전체 단계' : st.label)} · ${esc(mn)} · 최근 발의순 · 소관부처 자료 ${esc(D.updated || '')}`);
+      if (st.k === 'ref') fill('bflown', '본회의 부의(상정 대기) 단계는 소관부처와 함께 거를 수 없어, 이 부처의 전체 법안을 보여 줍니다.');
+    } else {
+      const p = { AGE: 22, pSize: 20, pIndex: page };
+      if (q) p.BILL_NAME = q;
+      if (cm) p.CURR_COMMITTEE = cm;
+      ({ total, rows } = await api(st.code, p));
+      DL.bills = async () => { const { rows: all } = await apiAll(st.code, { AGE: 22, ...(q && { BILL_NAME: q }), ...(cm && { CURR_COMMITTEE: cm }) }, 5);
+        downloadCSV('22대_법안' + (st.k !== 'all' ? '_' + st.label : '') + (cm ? '_' + cm : '') + (q ? '_' + q : ''), ['발의일', '의안명', '제안자', '발의주체', '소관위', '처리결과', '처리일', 'BILL_ID'], all.map(b => [nz(b.PROPOSE_DT), nz(b.BILL_NAME), nz(b.PROPOSER), nz(b.PROPOSER_KIND), nz(b.CURR_COMMITTEE), nz(b.PROC_RESULT_CD), nz(b.PROC_DT), nz(b.BILL_ID)])); };
+    }
     fill('bn', `${fmt(total)}건`);
     fill('blist', rows.map(billItem).join('') || '<p class="sub">조건에 맞는 법안이 없습니다.</p>');
     const pages = Math.max(1, Math.ceil(total / 20));
     fill('bpg', `<button class="btn" id="pp" ${page <= 1 ? 'disabled' : ''}>‹ 이전</button><span class="sub num">${page} / ${fmt(pages)}</span><button class="btn" id="pn" ${page >= pages ? 'disabled' : ''}>다음 ›</button>`);
     document.getElementById('pp').onclick = () => { location.hash = hrefOf({ page: page - 1 }); };
     document.getElementById('pn').onclick = () => { location.hash = hrefOf({ page: page + 1 }); };
-  } catch (e) { fill('blist', fail('법안 자료를 불러오지 못했습니다.')); }
+  } catch (e) { fill('blist', fail(mn ? '소관부처 자료를 아직 불러올 수 없습니다. 매일 아침 갱신됩니다.' : '법안 자료를 불러오지 못했습니다.')); }
 }
 
 /* 법안 흐름: 단계별 목록 API의 전체 건수(list_total_count)를 그대로 씀 */
