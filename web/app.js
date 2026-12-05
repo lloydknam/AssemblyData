@@ -763,6 +763,24 @@ async function billStats() {
   if (!t) throw new Error('총계 없음');
   return { rcp: +t.RCP_CNT, proc: +t.PROC_CNT, rsvt: +t.RSVT_CNT };
 }
+function renderHomePulse(B) {
+  const host=document.getElementById('hpulse-chart'),detail=document.getElementById('hpulse-detail');
+  if(!host)return;
+  const parse=s=>{const v=String(s||'').replace(/[^0-9]/g,'');return /^\d{8}$/.test(v)?v.slice(0,4)+'-'+v.slice(4,6):/^\d{6}$/.test(v)?v.slice(0,4)+'-'+v.slice(4,6):'';};
+  const proposals={},processed={};
+  B.rows.forEach(r=>{const p=parse(r.dt),q=parse(r.pdt);if(p)proposals[p]=(proposals[p]||0)+1;if(q)processed[q]=(processed[q]||0)+1;});
+  const all=[...new Set([...Object.keys(proposals),...Object.keys(processed)])].sort();
+  let period=12,selected='';
+  const draw=()=>{
+    const months=all.slice(-period),max=Math.max(1,...months.flatMap(m=>[proposals[m]||0,processed[m]||0]));
+    host.innerHTML=months.length?'<div class="hp-chart" role="group" aria-label="월별 의안 발의 및 처리 건수">'+months.map(m=>{const p=proposals[m]||0,q=processed[m]||0;return '<button type="button" class="hp-col'+(selected===m?' on':'')+'" data-hp-month="'+m+'" aria-label="'+m+' 발의 '+p+'건, 처리 '+q+'건" title="'+m+' · 발의 '+fmt(p)+'건 · 처리 '+fmt(q)+'건"><span class="hp-bars"><i class="hp-prop" style="height:'+Math.max(2,p/max*100)+'%"></i><i class="hp-done" style="height:'+Math.max(2,q/max*100)+'%"></i></span><small>'+m.slice(2)+'</small></button>';}).join('')+'</div>':'<p class="sub">집계할 월별 자료가 없습니다.</p>';
+    if(selected){const p=proposals[selected]||0,q=processed[selected]||0;detail.innerHTML='<b>'+selected+'</b> · 발의 <strong>'+fmt(p)+'</strong>건 · 처리 <strong>'+fmt(q)+'</strong>건';}
+    else detail.textContent='막대를 선택하면 해당 월의 발의·처리 건수를 확인할 수 있습니다.';
+    DL.homepulse=()=>downloadCSV('국회_월별_발의_처리_추이',['월','발의','처리'],months.map(m=>[m,proposals[m]||0,processed[m]||0]));
+  };
+  document.querySelectorAll('[data-hp-period]').forEach(b=>b.onclick=()=>{period=+b.dataset.hpPeriod;selected='';document.querySelectorAll('[data-hp-period]').forEach(x=>x.classList.toggle('on',x===b));draw();});
+  host.onclick=e=>{const b=e.target.closest('[data-hp-month]');if(!b)return;selected=b.dataset.hpMonth;draw();};
+}
 async function viewHome() {
   const fill = guardFill();
   const d = todayKST();
@@ -775,6 +793,7 @@ async function viewHome() {
     <h2 class="page-h">오늘의 국회 <span class="live" title="열린국회정보에서 6시간마다 새로 받아 옵니다"><i></i>LIVE</span></h2>
     <p class="page-sub">${esc(d)} 기준 · 22대 국회 · 숫자와 줄을 누르면 자세히 볼 수 있습니다</p>
     <div class="kpis" id="kpis">${skel(1)}</div>
+    <section class="card hpulse" id="home-pulse" style="margin-top:14px"><div class="hp-head"><div><h2 class="sec-h">국회 활동 펄스 <small>월별 발의·처리 추이</small></h2><p class="sub">공개 의안 집계자료 기준 · 발의일과 처리일을 각각 월별 집계</p></div><div class="hp-period" role="group" aria-label="조회 기간"><button type="button" data-hp-period="6">6개월</button><button type="button" data-hp-period="12" class="on">1년</button><button type="button" data-hp-period="24">2년</button></div></div><div id="hpulse-chart"><div class="skel"></div></div><div id="hpulse-detail" class="hp-detail" aria-live="polite">막대를 선택하면 해당 월의 발의·처리 건수를 확인할 수 있습니다.</div><div class="legend"><span><i style="background:#39d6a0"></i>발의</span><span><i style="background:#55a8ff"></i>처리</span></div></section>
     ${rec.length ? `<div class="recent"><span>최근 본 것</span>${rec.map(r => `<a class="tag" href="${esc(r.h)}" style="text-decoration:none">${esc(r.n)}</a>`).join('')}</div>` : ''}
     <div class="grid2 lead2">
       <section class="card lead"><h2 class="sec-h">최근 본회의 표결<a class="more" href="#/votes">전체 표결 ›</a></h2><div id="hvotes">${skel(4)}</div></section>
@@ -832,7 +851,8 @@ async function viewHome() {
   billsLite().then(B => {
     fill('tupd', `갱신 ${esc(B.updated)}`);
     g2BillTrend('trend', B);
-  }).catch(() => fill('trend', '<p class="sub">의안 흐름 집계를 준비하고 있습니다. 매일 새벽 갱신됩니다.</p>'));
+    renderHomePulse(B);
+  }).catch(() => {fill('trend', '<p class="sub">의안 흐름 집계를 준비하고 있습니다. 매일 새벽 갱신됩니다.</p>');fill('hpulse-chart','<p class="sub">월별 집계를 불러오지 못했습니다.</p>');});
 
   Promise.all([api('TVBPMBILL11', { AGE: 22, pSize: 8, pIndex: 1 }).catch(() => ({ rows: [] })), api('ncocpgfiaoituanbr', { AGE: 22, pSize: 5, pIndex: 1 }).catch(() => ({ rows: [] }))]).then(([b, v]) => {
     const items = [...v.rows.map(x => `<a href="#/bill/${E(x.BILL_ID)}"><b>표결</b>${esc(x.BILL_NAME)} · ${esc(nz(x.PROC_RESULT_CD))}</a>`), ...b.rows.map(x => `<a href="#/bill/${E(x.BILL_ID)}"><b>발의</b>${esc(x.BILL_NAME)} · ${esc(nz(x.RST_PROPOSER) || nz(x.PROPOSER))}</a>`)].join('');
