@@ -24,6 +24,7 @@
 | 위원회 | `#/cmits`, `#/cmit/{이름}` | 처리율, 위원 반원도, 계류 법안 | BILLCNTCMIT, ndiwuqmpambgvnfsj |
 | 국회지도 | `#/prism/seat`, `#/prism/bill` | 트리맵 드릴다운: 정당 → 위원회 → 의원 / 위원회별 계류 | 저장본, BILLCNTCMIT |
 | AI | `#/ai` | 국회 자료·법제처 법령을 먼저 찾고 그 안에서만 답함 | TVBPMBILL11, /law |
+| 분석 | `#/analysis` | API 점검 품질 센터, 법안 처리 결과·처리 기간·위원회·월별 발의 분석 | `catalog/probe.txt`, `bills_lite.json.gz` |
 | 원자료 | `#/data`, `#/api/{코드}` | 276종 목록, 점검 상태 배지, 기본 인자 자동 채움 | 전체 |
 
 ## 수집·점검
