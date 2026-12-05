@@ -473,3 +473,6 @@ details.fold[open] summary::before{transform:rotate(45deg)}
   a{color:#000;text-decoration:none}.item .t.clamp{-webkit-line-clamp:unset;display:block}
   main{max-width:none;padding:0}
 }
+.pitem{display:flex;gap:14px;align-items:flex-start}
+.pitem .pbody{min-width:0;flex:1}
+.pava{flex:0 0 auto;display:block;border-radius:50%;text-decoration:none}

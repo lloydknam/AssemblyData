@@ -1201,12 +1201,18 @@ async function viewPolicy(qp) {
   fill('pn', `${fmt(hits.length)}건`);
   fill('pns', `${esc(k || '전체 자료')} · ${esc(cat || '전체 분야')} · 최신순`);
   fill('pnote', `출처: 열린국회정보 (정책자료집·의정보고서·정책세미나·입법조사처 자료) · 갱신 ${esc(D.updated || '')}. 분야는 제목 키워드로 나눈 근사치입니다.`);
+  const memberOf = r => (r.pub ? byName.get(pubName(r.pub)) : null) || null;
   const pubHtml = r => {
-    const mm = r.pub ? byName.get(pubName(r.pub)) : null;
-    return mm ? `<a class="pub" href="#/member/${E(mm.MONA_CD)}">${ava(mm, 18, true)}${esc(r.pub)}</a>` : esc(r.pub || '');
+    const mm = memberOf(r);
+    return mm ? `<a class="pub" href="#/member/${E(mm.MONA_CD)}">${esc(r.pub)}</a>` : esc(r.pub || '');
   };
   const link = r => r.url ? `<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.title)}</a>` : esc(r.title);
-  fill('plist', cur.map(r => `<div class="item"><div class="t">${link(r)}</div><div class="m"><span class="tag">${esc(r.kind)}</span><span>${pubHtml(r)}</span><span>${esc(r.date || '')}</span><span class="tag">${esc(r.cat)}</span></div></div>`).join('')
+  const item = r => {
+    const mm = memberOf(r);
+    const av = mm ? `<a class="pava" href="#/member/${E(mm.MONA_CD)}" aria-label="${esc(mm.HG_NM)} 의원 상세">${ava(mm, 56)}</a>` : '';
+    return `<div class="item pitem">${av}<div class="pbody"><div class="t">${link(r)}</div><div class="m"><span class="tag">${esc(r.kind)}</span><span>${pubHtml(r)}</span><span>${esc(r.date || '')}</span><span class="tag">${esc(r.cat)}</span></div></div></div>`;
+  };
+  fill('plist', cur.map(item).join('')
     || '<p class="sub">조건에 맞는 자료가 없습니다.</p>');
   fill('ppg', `<button class="btn" id="pp" ${page <= 1 ? 'disabled' : ''}>‹ 이전</button><span class="sub num">${page} / ${fmt(pages)}</span><button class="btn" id="pn2" ${page >= pages ? 'disabled' : ''}>다음 ›</button>`);
   document.getElementById('pp').onclick = () => { location.hash = hrefOf({ page: page - 1 }); };
