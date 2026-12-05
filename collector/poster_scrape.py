@@ -12,7 +12,7 @@ UA = "Mozilla/5.0 (compatible; AssemblyTerminalBot/1.0; +https://lloydknam.githu
 HOST = "https://ampos.nanet.go.kr"
 MAX = int(os.environ.get("POSTER_MAX", "400"))
 DELAY = 1.5
-BUDGET_SEC = 30 * 60   # 워크플로 제한(45분) 전에 끝내려고 이 시간이 지나면 멈춘다
+BUDGET_SEC = 45 * 60   # 워크플로 제한(45분) 전에 끝내려고 이 시간이 지나면 멈춘다
 SAVE_EVERY = 20
 OUT = os.path.join("data", "poster_map.json.gz")
 CTL = re.compile(r"control_no=(PAMP\d+)")
