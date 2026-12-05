@@ -1,13 +1,19 @@
-"""국회의원 정책자료실 목록을 받아 data/policy.json.gz 로 저장한다 (GitHub Actions에서 매일 실행).
+"""정책 자료 목록을 여러 출처에서 받아 data/policy.json.gz 로 저장한다 (GitHub Actions에서 매일 실행).
 
-- API: npggiwnfaihlruyso (국회의원 정책자료실)
-- 본문은 저장하지 않는다. 300자가 넘는 값은 잘라서 제목·날짜·의원·링크 같은 메타만 남긴다.
+출처 (모두 열린국회정보 Open API, 키는 Secrets에서만 읽음)
+- 의정보고서            nmfcjtvmajsbhhckf  (매일 갱신)
+- 정책세미나            nbqbmccpamsvwebkn  (연도별 HOST_DT 인자)
+- 정책자료집            npggiwnfaihlruyso  (국회도서관 자료, 2017년 전후까지)
+- 입법조사처 세미나     nyapimeoaczouxzhb
+- 입법조사처 보고서     nxlcxbbkapsrjayur
+
+- 본문은 저장하지 않는다. 제목·의원실·날짜·링크 같은 메타만 남긴다.
 - 제목 키워드로 분야(cat)를 붙인다. 근사치이며 정확한 분류가 아니다.
-- 응답 항목 이름이 바뀌었을 수 있어 항목 목록을 catalog/policy_schema.json 에도 남긴다.
+- 항목 구조는 catalog/policy_schema.json 에 남긴다.
 
 사용: ASSEMBLY_KEY=... python collector/policy.py
 """
-import json, os, sys, time
+import datetime, json, os, sys, time
 
 import aggregate as A
 
@@ -24,6 +30,8 @@ CATS = [
     ("교육·문화·체육", ["교육", "학교", "대학", "학생", "문화", "체육", "관광", "방송", "언론", "콘텐츠", "예술", "영화", "스포츠", "도서", "학술", "역사", "국사"]),
     ("행정·법제·정치", ["법률", "법안", "특별법", "기본법", "관리법", "보호법", "촉진법", "특례법", "조례", "헌법", "행정", "지방", "자치", "선거", "국회", "정부", "공직", "사법", "검찰", "경찰", "법원", "국정감사", "예산", "재정", "결산", "정치", "규제", "공무원", "감사", "개혁", "소방", "재난", "안전"]),
 ]
+
+
 def category(title):
     t = (title or "").lower()
     for name, words in CATS:
@@ -31,8 +39,19 @@ def category(title):
             return name
     return "기타"
 
-CODE = "npggiwnfaihlruyso"
+
 CLIP = 300
+NOW_YEAR = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9))).year
+
+# kind, 출처 코드, 제목·의원실·날짜·링크 항목 이름
+SOURCES = [
+    ("의정보고서", "nmfcjtvmajsbhhckf", {"title": "TITLE", "pub": "PUBLISHER", "date": "PUBLISH_DT", "url": "DETAIL_VIEW_URL"}),
+    ("정책세미나", "nbqbmccpamsvwebkn", {"title": "TITLE", "pub": "HOST_INS_NAME", "date": "HOST_DT", "url": "DETAIL_VIEW_URL", "years": True}),
+    ("정책자료집", "npggiwnfaihlruyso", {"title": "TITLE", "pub": "PUBLISHER", "date": "PUBLISH_DT", "url": "DETAIL_VIEW_URL"}),
+    ("입법조사처 세미나", "nyapimeoaczouxzhb", {"title": "BOOKNM", "pub": None, "date": "INSERTDT", "url": "VIEWERURL"}),
+    ("입법조사처 보고서", "nxlcxbbkapsrjayur", {"title": "BOOKNM", "pub": None, "date": "INSERTDT", "url": "VIEWERURL"}),
+]
+KINDS = [k for k, _, _ in SOURCES]
 
 
 def clip(v):
@@ -40,27 +59,53 @@ def clip(v):
     return s if len(s) <= CLIP else s[:CLIP] + "…"
 
 
+def date_of(v):
+    s = A.nz(v)
+    return s[:10] if len(s) >= 10 else s[:4]
+
+
+def fetch(code, years):
+    """출처 하나의 전체 목록. years=True 이면 연도별로 나눠 받는다(HOST_DT 필수)."""
+    if not years:
+        rows = A.all_rows(code)
+        return len(rows), rows
+    rows = []
+    for y in range(2000, NOW_YEAR + 1):
+        rows.extend(A.all_rows(code, HOST_DT=str(y)))
+        time.sleep(0.2)
+    return len(rows), rows
+
+
 def main():
     if not A.KEY:
         sys.exit("ASSEMBLY_KEY가 없습니다.")
     os.makedirs(A.OUT, exist_ok=True)
-    t0 = time.time()
-    rows = A.all_rows(CODE)
-    fields = []
-    for r in rows:
-        for k in r:
-            if k not in fields:
-                fields.append(k)
-    print(f"국회의원 정책자료 {len(rows)}건, 항목 {len(fields)}개 ({time.time() - t0:.0f}초)")
-    print("항목: " + ", ".join(fields))
-    out = [dict({k: clip(r.get(k)) for k in fields}, cat=category(r.get("TITLE"))) for r in rows]
+    out, schema, counts = [], {}, {}
+    for kind, code, m in SOURCES:
+        t0 = time.time()
+        total, rows = fetch(code, m.get("years", False))
+        counts[kind] = total
+        fields = []
+        for r in rows:
+            for k in r:
+                if k not in fields:
+                    fields.append(k)
+        schema[kind] = {"code": code, "total": total, "fields": fields,
+                        "sample": [{k: A.nz(r.get(k))[:60] for k in fields} for r in rows[:2]]}
+        print(f"{kind} ({code}): {total}건, 항목 {fields} ({time.time() - t0:.0f}초)")
+        for r in rows:
+            title = clip(r.get(m["title"]))
+            if not title:
+                continue
+            pub = clip(r.get(m["pub"])) if m["pub"] else "국회입법조사처"
+            url = A.nz(r.get(m["url"]))
+            out.append({"kind": kind, "title": title, "pub": pub, "date": date_of(r.get(m["date"])),
+                        "url": url if url.startswith("https://") else "", "cat": category(title)})
     A.save("policy.json.gz", {
-        "fields": fields + ["cat"], "total": len(out), "rows": out, "cats": [c for c, _ in CATS] + ["기타"],
+        "kinds": KINDS, "cats": [c for c, _ in CATS] + ["기타"],
+        "total": len(out), "counts": counts, "rows": out,
         "updated": time.strftime("%Y-%m-%d %H:%M", time.gmtime(time.time() + 9 * 3600)) + " KST",
     })
-    # 항목 구조만 남기는 설명 파일 (값은 앞 80자만, 3건)
-    schema = {"fields": fields, "total": len(rows),
-              "sample": [{k: A.nz(r.get(k))[:80] for k in fields} for r in rows[:3]]}
     os.makedirs("catalog", exist_ok=True)
     with open(os.path.join("catalog", "policy_schema.json"), "w", encoding="utf-8") as f:
         json.dump(schema, f, ensure_ascii=False, indent=1)

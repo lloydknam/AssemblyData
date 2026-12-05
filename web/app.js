@@ -1168,13 +1168,14 @@ async function viewConf(id) {
 const POLICY_PER = 30;
 const pubName = p => { const m = nz(p).match(/^[\[［\s]*(.+?)\s*(?:의원실|의원)/); return m ? m[1].trim() : ''; };
 async function viewPolicy(qp) {
-  const q = qp.get('q') || '', cat = qp.get('cat') || '', page = Math.max(1, +(qp.get('page') || 1));
-  const keep = { ...(q && { q }), ...(cat && { cat }) };
-  const hrefOf = o => { const p = new URLSearchParams({ ...keep, ...o }); [...p].forEach(([k, v]) => !v && p.delete(k)); return '#/policy' + (p.toString() ? '?' + p : ''); };
-  app.innerHTML = `<div class="fade-in">${crumb([{ l: '국회', n: '22대', h: '#/' }, { l: '정책', n: '국회의원 정책자료', h: cat || q ? '#/policy' : '' }, ...(cat ? [{ l: '분야', n: cat }] : []), ...(q ? [{ l: '검색', n: q }] : [])])}
-    <h2 class="page-h">국회의원 정책자료</h2>
-    <p class="sub">의원실이 낸 정책 연구·토론 자료를 분야별로 모았습니다. 분야는 제목 키워드로 나눈 것이라 정확하지 않을 수 있습니다.</p>
-    <form id="pf"><input class="f" id="pq" placeholder="제목·의원실로 찾기 (예: 중소기업, 김용민)" value="${esc(q)}" enterkeyhint="search"></form>
+  const q = qp.get('q') || '', cat = qp.get('cat') || '', k = qp.get('k') || '', page = Math.max(1, +(qp.get('page') || 1));
+  const keep = { ...(q && { q }), ...(cat && { cat }), ...(k && { k }) };
+  const hrefOf = o => { const p = new URLSearchParams({ ...keep, ...o }); [...p].forEach(([x, v]) => !v && p.delete(x)); return '#/policy' + (p.toString() ? '?' + p : ''); };
+  app.innerHTML = `<div class="fade-in">${crumb([{ l: '국회', n: '22대', h: '#/' }, { l: '정책', n: '국회의원 정책자료', h: cat || q || k ? '#/policy' : '' }, ...(k ? [{ l: '자료', n: k }] : []), ...(cat ? [{ l: '분야', n: cat }] : []), ...(q ? [{ l: '검색', n: q }] : [])])}
+    <h2 class="page-h">국회 정책자료</h2>
+    <p class="sub">정책자료집·의정보고서·정책세미나·입법조사처 자료를 최신순으로 모았습니다. 분야는 제목 키워드로 나눈 것이라 정확하지 않을 수 있습니다.</p>
+    <form id="pf"><input class="f" id="pq" placeholder="제목·의원실·기관으로 찾기 (예: 중소기업, 김용민)" value="${esc(q)}" enterkeyhint="search"></form>
+    <div class="chips" id="pkind">${skel(1)}</div>
     <div class="chips" id="pcat">${skel(1)}</div>
     <div class="toolbar">${dlBtn('policy', '검색 결과 CSV')}</div>
     <section class="card" style="padding-top:6px"><h2 class="sec-h" style="margin-top:10px"><span id="pn">불러오는 중…</span><small id="pns"></small></h2><div id="plist">${skel(8)}</div><div class="pager" id="ppg"></div></section>
@@ -1182,32 +1183,36 @@ async function viewPolicy(qp) {
   document.getElementById('pf').onsubmit = e => { e.preventDefault(); location.hash = hrefOf({ q: document.getElementById('pq').value.trim(), page: '' }); };
   let D, ms;
   try { [D, ms] = await Promise.all([loadGz('policy'), members()]); }
-  catch (e) { fill('plist', fail('정책자료를 불러오지 못했습니다.')); fill('pcat', ''); return; }
+  catch (e) { fill('plist', fail('정책자료를 불러오지 못했습니다.')); fill('pkind', ''); fill('pcat', ''); return; }
   const byName = new Map(ms.map(m => [m.HG_NM, m]));
-  const count = {};
-  D.rows.forEach(r => count[r.cat] = (count[r.cat] || 0) + 1);
-  fill('pcat', `<a href="${hrefOf({ cat: '', page: '' })}" class="${cat ? '' : 'on'}">전체<small>${fmt(D.total)}</small></a>` +
-    (D.cats || []).filter(c => count[c]).map(c => `<a href="${hrefOf({ cat: c, page: '' })}" class="${cat === c ? 'on' : ''}">${esc(c)}<small>${fmt(count[c])}</small></a>`).join(''));
+  const kcount = {}, inKind = [];
+  D.rows.forEach(r => { kcount[r.kind] = (kcount[r.kind] || 0) + 1; if (!k || r.kind === k) inKind.push(r); });
+  const ccount = {};
+  inKind.forEach(r => ccount[r.cat] = (ccount[r.cat] || 0) + 1);
+  fill('pkind', `<a href="${hrefOf({ k: '', page: '' })}" class="${k ? '' : 'on'}">전체<small>${fmt(D.rows.length)}</small></a>` +
+    (D.kinds || []).filter(x => kcount[x]).map(x => `<a href="${hrefOf({ k: x, page: '' })}" class="${k === x ? 'on' : ''}">${esc(x)}<small>${fmt(kcount[x])}</small></a>`).join(''));
+  fill('pcat', `<a href="${hrefOf({ cat: '', page: '' })}" class="${cat ? '' : 'on'}">전체 분야<small>${fmt(inKind.length)}</small></a>` +
+    (D.cats || []).filter(c => ccount[c]).map(c => `<a href="${hrefOf({ cat: c, page: '' })}" class="${cat === c ? 'on' : ''}">${esc(c)}<small>${fmt(ccount[c])}</small></a>`).join(''));
   const ql = q.toLowerCase();
-  const hits = D.rows.filter(r => (!cat || r.cat === cat) && (!q || (r.TITLE + ' ' + r.PUBLISHER).toLowerCase().includes(ql)))
-    .sort((a, b) => (b.PUBLISH_DT || '').localeCompare(a.PUBLISH_DT || '') || (b.UPDATE_DT || '').localeCompare(a.UPDATE_DT || ''));
+  const hits = inKind.filter(r => (!cat || r.cat === cat) && (!q || (r.title + ' ' + r.pub).toLowerCase().includes(ql)))
+    .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
   const pages = Math.max(1, Math.ceil(hits.length / POLICY_PER));
   const cur = hits.slice((page - 1) * POLICY_PER, page * POLICY_PER);
   fill('pn', `${fmt(hits.length)}건`);
-  fill('pns', `${esc(cat || '전체 분야')} · 발간 연도 최신순`);
-  fill('pnote', `출처: 열린국회정보 국회의원 정책자료실(국회도서관 제공) · 갱신 ${esc(D.updated || '')}. 이 목록은 주로 2000~2017년 자료이며, 2026년 정책참고자료실의 최근 자료는 아직 포함되어 있지 않습니다.`);
+  fill('pns', `${esc(k || '전체 자료')} · ${esc(cat || '전체 분야')} · 최신순`);
+  fill('pnote', `출처: 열린국회정보 (정책자료집·의정보고서·정책세미나·입법조사처 자료) · 갱신 ${esc(D.updated || '')}. 분야는 제목 키워드로 나눈 근사치입니다.`);
   const pubHtml = r => {
-    const mm = byName.get(pubName(r.PUBLISHER));
-    return mm ? `<a class="pub" href="#/member/${E(mm.MONA_CD)}">${ava(mm, 18, true)}${esc(r.PUBLISHER)}</a>` : esc(r.PUBLISHER);
+    const mm = r.pub ? byName.get(pubName(r.pub)) : null;
+    return mm ? `<a class="pub" href="#/member/${E(mm.MONA_CD)}">${ava(mm, 18, true)}${esc(r.pub)}</a>` : esc(r.pub || '');
   };
-  const link = r => /^https:\/\//.test(nz(r.DETAIL_VIEW_URL)) ? `<a href="${esc(r.DETAIL_VIEW_URL)}" target="_blank" rel="noopener">${esc(r.TITLE)}</a>` : esc(r.TITLE);
-  fill('plist', cur.map(r => `<div class="item"><div class="t">${link(r)}</div><div class="m"><span>${pubHtml(r)}</span><span>${esc(r.PUBLISH_DT)}</span><span class="tag">${esc(r.cat)}</span></div></div>`).join('')
+  const link = r => r.url ? `<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.title)}</a>` : esc(r.title);
+  fill('plist', cur.map(r => `<div class="item"><div class="t">${link(r)}</div><div class="m"><span class="tag">${esc(r.kind)}</span><span>${pubHtml(r)}</span><span>${esc(r.date || '')}</span><span class="tag">${esc(r.cat)}</span></div></div>`).join('')
     || '<p class="sub">조건에 맞는 자료가 없습니다.</p>');
   fill('ppg', `<button class="btn" id="pp" ${page <= 1 ? 'disabled' : ''}>‹ 이전</button><span class="sub num">${page} / ${fmt(pages)}</span><button class="btn" id="pn2" ${page >= pages ? 'disabled' : ''}>다음 ›</button>`);
   document.getElementById('pp').onclick = () => { location.hash = hrefOf({ page: page - 1 }); };
   document.getElementById('pn2').onclick = () => { location.hash = hrefOf({ page: page + 1 }); };
-  DL.policy = () => downloadCSV('국회의원_정책자료' + (cat ? '_' + cat : '') + (q ? '_' + q : ''), ['분야', '제목', '의원실', '발간연도', '링크'],
-    hits.map(r => [r.cat, r.TITLE, r.PUBLISHER, r.PUBLISH_DT, r.DETAIL_VIEW_URL]));
+  DL.policy = () => downloadCSV('국회_정책자료' + (k ? '_' + k : '') + (cat ? '_' + cat : '') + (q ? '_' + q : ''), ['자료 종류', '분야', '제목', '의원실·기관', '날짜', '링크'],
+    hits.map(r => [r.kind, r.cat, r.title, r.pub, r.date, r.url]));
 }
 async function viewCmits() {
   const fill = guardFill();
