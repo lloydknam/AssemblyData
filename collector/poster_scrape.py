@@ -12,6 +12,8 @@ UA = "Mozilla/5.0 (compatible; AssemblyTerminalBot/1.0; +https://lloydknam.githu
 HOST = "https://ampos.nanet.go.kr"
 MAX = int(os.environ.get("POSTER_MAX", "400"))
 DELAY = 1.5
+BUDGET_SEC = 30 * 60   # 워크플로 제한(45분) 전에 끝내려고 이 시간이 지나면 멈춘다
+SAVE_EVERY = 20
 OUT = os.path.join("data", "poster_map.json.gz")
 CTL = re.compile(r"control_no=(PAMP\d+)")
 IMG = re.compile(r"""<img[^>]+src=["']([^"']+)["']""", re.I)
@@ -44,7 +46,16 @@ def load_map():
     return {}
 
 
+def save(m):
+    doc = {"map": m, "checked": time.strftime("%Y-%m-%d %H:%M", time.gmtime(time.time() + 9 * 3600)) + " KST",
+           "total": len(m), "with_cover": sum(1 for v in m.values() if v)}
+    with gzip.open(OUT, "wt", encoding="utf-8") as f:
+        json.dump(doc, f, ensure_ascii=False)
+    return doc
+
+
 def main():
+    t0 = time.time()
     rp = urllib.robotparser.RobotFileParser()
     try:
         _, txt = get(HOST + "/robots.txt")
@@ -71,6 +82,9 @@ def main():
     print(f"이번 실행 대상 {len(todo)}건 (이미 적은 {len(m)}건)")
     done = found = errors = streak = 0
     for k, u in todo:
+        if time.time() - t0 > BUDGET_SEC:
+            print("시간 예산을 넘어 여기서 멈춥니다. 나머지는 다음 날.")
+            break
         time.sleep(DELAY)
         try:
             _, html = get(u)
@@ -88,10 +102,9 @@ def main():
         m[k] = cov
         done += 1
         found += bool(cov)
-    doc = {"map": m, "checked": time.strftime("%Y-%m-%d %H:%M", time.gmtime(time.time() + 9 * 3600)) + " KST",
-           "total": len(m), "with_cover": sum(1 for v in m.values() if v)}
-    with gzip.open(OUT, "wt", encoding="utf-8") as f:
-        json.dump(doc, f, ensure_ascii=False)
+        if done % SAVE_EVERY == 0:
+            save(m)
+    doc = save(m)
     print(f"이번에 연 {done}건, 표지 찾음 {found}건, 오류 {errors}건 · 누계 {doc['total']}건 중 표지 {doc['with_cover']}건")
 
 
