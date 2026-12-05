@@ -36,3 +36,45 @@ jobs:
           if (!app.includes("civic: 'civic'") || !app.includes("if (a === 'civic')")) throw new Error("Civic route registration missing");
           console.log("Validated " + codes.size + " API codes and civic route.");
           NODE
+      - name: Install browser test runtime
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Smoke test deployed civic intelligence UI
+        run: |
+          node --input-type=module <<'NODE'
+          import { chromium } from 'playwright';
+          const url = 'https://lloydknam.github.io/AssemblyData/#/civic';
+          const browser = await chromium.launch({ headless: true });
+          const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+          const errors = [];
+          page.on('pageerror', e => errors.push(e.message));
+          let ready = false;
+          for (let i = 0; i < 18; i++) {
+            try {
+              await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 20000 });
+              await page.waitForSelector('[data-civ="speech"]', { timeout: 5000 });
+              ready = true;
+              break;
+            } catch (e) {
+              if (i === 17) throw e;
+              await new Promise(r => setTimeout(r, 10000));
+            }
+          }
+          if (!ready) throw new Error('Deployed civic page did not become ready');
+          const labels = ['회의·발언 검색','법안 원문 비교','법안·재정 연결','감사 후속조치','국정과제 추적','표결 성향 분석','국민청원 모니터','데이터 품질'];
+          const buttons = page.locator('[data-civ]');
+          if (await buttons.count() !== 8) throw new Error('Expected 8 civic tabs, got ' + await buttons.count());
+          for (let i = 0; i < 8; i++) {
+            await buttons.nth(i).click();
+            await page.waitForSelector('#civ-stage .civ-box', { timeout: 5000 });
+            const title = await page.locator('#civ-stage h3').first().textContent();
+            console.log('PASS tab ' + (i + 1) + ': ' + labels[i] + ' -> ' + (title || '').trim());
+          }
+          await page.locator('[data-civ="quality"]').click();
+          await page.locator('#q-go').click();
+          await page.waitForFunction(() => document.querySelectorAll('#q-out .civ-item').length >= 6, { timeout: 60000 });
+          console.log('PASS quality diagnostics rendered API and static-file results');
+          if (errors.length) throw new Error('Browser JavaScript errors: ' + errors.join(' | '));
+          await browser.close();
+          NODE
