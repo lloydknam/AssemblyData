@@ -34,5 +34,5 @@ jobs:
           if (bad.length) throw new Error("API allowlist/catalog mismatch: " + bad.join(", "));
           const app = fs.readFileSync("web/app.js", "utf8");
           if (!app.includes("civic: 'civic'") || !app.includes("if (a === 'civic')")) throw new Error("Civic route registration missing");
-          console.log(\`Validated \${codes.size} API codes and civic route.\`);
+          console.log("Validated " + codes.size + " API codes and civic route.");
           NODE
