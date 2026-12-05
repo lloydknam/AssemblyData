@@ -1913,6 +1913,7 @@ function route() {
     if (a === 'prism') return viewPrism(parts);
     if (a === 'ai') return viewAi();
     if (a === 'analysis') return import('./analysis.js').then(({ renderAnalysis }) => renderAnalysis(app));
+    if (a === 'insights') return import('./deep-insights.js').then(({ renderDeepInsights }) => renderDeepInsights(app));
     if (a === 'data' || a === 'all') return viewData();
     if (a === 'api') return viewApi(b);
     // 예전 주소
