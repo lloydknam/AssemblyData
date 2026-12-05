@@ -1,0 +1,46 @@
+name: member-photos
+# 의원 사진 썸네일 (국회 원본 → web/assets/members/<MONA_CD>.webp). 바뀐 사람만 다시 받으므로 보통 1분 안에 끝난다.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "37 21 * * 1"   # 매주 화요일 06:37 KST (월요일 명단 수집 뒤)
+  push:
+    branches: [main]
+    paths: ["collector/photos.py", ".github/workflows/photos.yml"]
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: photos
+  cancel-in-progress: false
+jobs:
+  photos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 사진 썸네일 (키는 Secrets에서만 읽음)
+        env:
+          ASSEMBLY_KEY: ${{ secrets.ASSEMBLY_KEY }}
+        run: |
+          echo "::add-mask::$ASSEMBLY_KEY"
+          pip install pillow
+          python3 collector/photos.py
+      - name: 커밋
+        id: commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A web/assets/members
+          if git diff --cached --quiet; then echo "changed=0" >> "$GITHUB_OUTPUT"; exit 0; fi
+          git commit -m "data: 의원 사진 갱신 $(date -u +%F)"
+          for i in 1 2 3; do git pull --rebase origin main && git push && break; sleep 5; done
+          echo "changed=1" >> "$GITHUB_OUTPUT"
+      - name: 사이트 다시 배포 (봇 커밋은 배포를 자동으로 부르지 않음)
+        if: steps.commit.outputs.changed == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run deploy.yml -R ${{ github.repository }} --ref main

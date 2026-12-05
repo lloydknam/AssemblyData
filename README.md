@@ -30,6 +30,8 @@
 - `collect.yml` commit 모드: 기준 자료(의원 인적사항)를 `data/`에 저장 (매주 월요일)
 - `collect.yml` probe 모드: 276종을 1페이지씩 불러 `catalog/probe.txt`에 OK/FAIL을 기록. 필수 인자는 `catalog/probe_params.json` (값이 `@코드.필드`면 다른 목록 API의 첫 행에서 가져옴)
 
+- `photos.yml`: 의원 사진 — 열린국회정보 사진 주소(ALLNAMEMBER) → 240×300 webp 썸네일(`web/assets/members/`), 매주 화요일. 바뀐 사람만 다시 받음
+
 ## 키 관리
 - API 키는 코드·커밋된 JSON에 넣지 않습니다. Secrets: `ASSEMBLY_KEY`, `LAW_OC`, `CLOUDFLARE_API_TOKEN`
 - Worker는 허용된 API 코드만 중계하고, 캐시(엣지 → KV 6시간)를 먼저 본 뒤 원본 호출만 분당 횟수를 셉니다.

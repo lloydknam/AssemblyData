@@ -593,12 +593,12 @@ async function cmitStats() {
 /* ================= 2. 의원 ================= */
 const SIDO = ['서울', '경기', '인천', '강원', '대전', '세종', '충북', '충남', '광주', '전북', '전남', '대구', '경북', '부산', '울산', '경남', '제주', '비례대표'];
 const sidoOf = o => { const t = nz(o).split(/\s/)[0]; if (t === '비례대표') return t; for (const s of SIDO) if (t.startsWith(s)) return s; if (t.startsWith('전남광주') || t.startsWith('광주전남')) return '전남'; return t.slice(0, 2); };
-// 의원 사진: assets/members/<MONA_CD>.jpg 가 있으면 그 사진을, 없으면 정당색 원 + 이름 첫 글자를 보인다.
+// 의원 사진: assets/members/<MONA_CD>.webp (collector/photos.py가 국회 원본을 줄여 만듦)가 있으면 그 사진을, 없으면 정당색 원 + 이름 첫 글자를 보인다.
 // inl: 글자 앞에 붙이는 작은 아바타(줄 안에서 이름과 나란히)
 function ava(m, size = 64, inl = false) {
   const tag = size >= 48 ? `<sup>${esc(nz(m.REELE_GBN_NM))}</sup>` : '';
   const cd = nz(m.MONA_CD);
-  const img = cd ? `<img src="assets/members/${E(cd)}.jpg" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : '';
+  const img = cd ? `<img src="assets/members/${E(cd)}.webp" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : '';
   return `<span class="ava${inl ? ' inl' : ''}" style="--pc:${pc(m.POLY_NM)};width:${size}px;height:${size}px;font-size:${Math.round(size * .42)}px" aria-hidden="true"><em>${esc(nz(m.HG_NM).slice(0, 1))}</em>${img}${tag}</span>`;
 }
 // 의원 약력(MEM_TITLE): "■ 학력", "■ 주요경력"처럼 머리글로 나뉜 글. 사무실 주소 등 연락처에 가까운 블록은 뺀다.
