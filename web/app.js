@@ -16,7 +16,7 @@ const addDays = (d, k) => { const t = new Date(d + 'T00:00:00Z'); t.setUTCDate(t
 const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
 // 최근 날짜는 '오늘·어제·3일 전'으로, 오래된 날짜는 그대로
 const rel = d => { if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return d; const n = Math.round((Date.parse(todayKST()) - Date.parse(d)) / 864e5); return n === 0 ? '오늘' : n === 1 ? '어제' : n > 1 && n < 7 ? `${n}일 전` : d; };
-const skel = (n = 3) => Array.from({ length: n }, () => '<div class="skel"></div>').join('');
+const skel = (n = 3) => '<div role="status" class="skw"><span class="sr">불러오는 중</span>' + Array.from({ length: n }, () => '<div class="skel" aria-hidden="true"></div>').join('') + '</div>';
 const fail = (msg, retry = true) => `<div class="box" role="alert"><span>${esc(msg)}</span>${retry ? '<button class="btn" type="button" data-retry>다시 시도</button>' : ''}</div>`;
 document.addEventListener('click', e => { if (e.target.closest('[data-retry]')) { CACHE.forEach((v, k) => v.then(null, () => CACHE.delete(k))); route(); } });
 const pick = (row, ...ends) => { for (const e of ends) for (const k in row) if (k.endsWith(e) && nz(row[k])) return nz(row[k]); return ''; };

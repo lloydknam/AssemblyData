@@ -453,3 +453,22 @@ details.fold[open] summary::before{transform:rotate(45deg)}
   .tag[data-g],.g{min-height:28px}
   .crumb a{min-height:44px}
 }
+/* 화면낭독기 전용 글자 */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* 고정 머리글 아래로 앵커가 가려지지 않게 */
+[id]{scroll-margin-top:calc(var(--hdr-h) + 12px)}
+/* 긴 목록은 화면 밖이면 그리기 미룸 */
+#vlist .item,#blist .item,#mlist .item{content-visibility:auto;contain-intrinsic-size:auto 72px}
+/* 시스템이 더 높은 대비를 원할 때 */
+@media (prefers-contrast:more){:root{--sub:#b4bac6;--note-ink:#c3c8d2;--line:#4a5568}.card{border-color:#5a6880}}
+/* 윈도우 고대비 모드 */
+@media (forced-colors:active){.tag,.btn,.chips a,.chips button,.kpi,.card{border:1px solid CanvasText}.bar i,.stack i{forced-color-adjust:none}nav#tabs a.here{color:Highlight;-webkit-text-fill-color:Highlight;background:none}}
+/* 인쇄: 메뉴·검색·움직임 빼고 흰 종이에 */
+@media print{
+  body{background:#fff;color:#000}body::before,body::after{display:none}
+  header.ghead,nav#tabs,#btabs,.sheet,.ticker,.toolbar,.pager,.seg,.chips button,.entry,.entry-h,.recent,footer img.vc,.skip,.net,.tkp{display:none!important}
+  .card,.kpi,.box{background:#fff;border:1px solid #bbb;break-inside:avoid}
+  .page-h,.card h2,.sec-h,.item .t,.kpi b,.dl dd{color:#000}.sub,.m,.notice,.kpi span{color:#333}
+  a{color:#000;text-decoration:none}.item .t.clamp{-webkit-line-clamp:unset;display:block}
+  main{max-width:none;padding:0}
+}
