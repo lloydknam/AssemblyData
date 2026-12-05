@@ -1164,6 +1164,51 @@ async function viewConf(id) {
 }
 
 /* ================= 6. 위원회 ================= */
+/* ================= 정책: 국회의원 정책자료 (분야별) ================= */
+const POLICY_PER = 30;
+const pubName = p => { const m = nz(p).match(/^[\[［\s]*(.+?)\s*(?:의원실|의원)/); return m ? m[1].trim() : ''; };
+async function viewPolicy(qp) {
+  const q = qp.get('q') || '', cat = qp.get('cat') || '', page = Math.max(1, +(qp.get('page') || 1));
+  const keep = { ...(q && { q }), ...(cat && { cat }) };
+  const hrefOf = o => { const p = new URLSearchParams({ ...keep, ...o }); [...p].forEach(([k, v]) => !v && p.delete(k)); return '#/policy' + (p.toString() ? '?' + p : ''); };
+  app.innerHTML = `<div class="fade-in">${crumb([{ l: '국회', n: '22대', h: '#/' }, { l: '정책', n: '국회의원 정책자료', h: cat || q ? '#/policy' : '' }, ...(cat ? [{ l: '분야', n: cat }] : []), ...(q ? [{ l: '검색', n: q }] : [])])}
+    <h2 class="page-h">국회의원 정책자료</h2>
+    <p class="sub">의원실이 낸 정책 연구·토론 자료를 분야별로 모았습니다. 분야는 제목 키워드로 나눈 것이라 정확하지 않을 수 있습니다.</p>
+    <form id="pf"><input class="f" id="pq" placeholder="제목·의원실로 찾기 (예: 중소기업, 김용민)" value="${esc(q)}" enterkeyhint="search"></form>
+    <div class="chips" id="pcat">${skel(1)}</div>
+    <div class="toolbar">${dlBtn('policy', '검색 결과 CSV')}</div>
+    <section class="card" style="padding-top:6px"><h2 class="sec-h" style="margin-top:10px"><span id="pn">불러오는 중…</span><small id="pns"></small></h2><div id="plist">${skel(8)}</div><div class="pager" id="ppg"></div></section>
+    <p class="notice" id="pnote"></p></div>`;
+  document.getElementById('pf').onsubmit = e => { e.preventDefault(); location.hash = hrefOf({ q: document.getElementById('pq').value.trim(), page: '' }); };
+  let D, ms;
+  try { [D, ms] = await Promise.all([loadGz('policy'), members()]); }
+  catch (e) { fill('plist', fail('정책자료를 불러오지 못했습니다.')); fill('pcat', ''); return; }
+  const byName = new Map(ms.map(m => [m.HG_NM, m]));
+  const count = {};
+  D.rows.forEach(r => count[r.cat] = (count[r.cat] || 0) + 1);
+  fill('pcat', `<a href="${hrefOf({ cat: '', page: '' })}" class="${cat ? '' : 'on'}">전체<small>${fmt(D.total)}</small></a>` +
+    (D.cats || []).filter(c => count[c]).map(c => `<a href="${hrefOf({ cat: c, page: '' })}" class="${cat === c ? 'on' : ''}">${esc(c)}<small>${fmt(count[c])}</small></a>`).join(''));
+  const ql = q.toLowerCase();
+  const hits = D.rows.filter(r => (!cat || r.cat === cat) && (!q || (r.TITLE + ' ' + r.PUBLISHER).toLowerCase().includes(ql)))
+    .sort((a, b) => (b.PUBLISH_DT || '').localeCompare(a.PUBLISH_DT || '') || (b.UPDATE_DT || '').localeCompare(a.UPDATE_DT || ''));
+  const pages = Math.max(1, Math.ceil(hits.length / POLICY_PER));
+  const cur = hits.slice((page - 1) * POLICY_PER, page * POLICY_PER);
+  fill('pn', `${fmt(hits.length)}건`);
+  fill('pns', `${esc(cat || '전체 분야')} · 발간 연도 최신순`);
+  fill('pnote', `출처: 열린국회정보 국회의원 정책자료실(국회도서관 제공) · 갱신 ${esc(D.updated || '')}. 이 목록은 주로 2000~2017년 자료이며, 2026년 정책참고자료실의 최근 자료는 아직 포함되어 있지 않습니다.`);
+  const pubHtml = r => {
+    const mm = byName.get(pubName(r.PUBLISHER));
+    return mm ? `<a class="pub" href="#/member/${E(mm.MONA_CD)}">${ava(mm, 18, true)}${esc(r.PUBLISHER)}</a>` : esc(r.PUBLISHER);
+  };
+  const link = r => /^https:\/\//.test(nz(r.DETAIL_VIEW_URL)) ? `<a href="${esc(r.DETAIL_VIEW_URL)}" target="_blank" rel="noopener">${esc(r.TITLE)}</a>` : esc(r.TITLE);
+  fill('plist', cur.map(r => `<div class="item"><div class="t">${link(r)}</div><div class="m"><span>${pubHtml(r)}</span><span>${esc(r.PUBLISH_DT)}</span><span class="tag">${esc(r.cat)}</span></div></div>`).join('')
+    || '<p class="sub">조건에 맞는 자료가 없습니다.</p>');
+  fill('ppg', `<button class="btn" id="pp" ${page <= 1 ? 'disabled' : ''}>‹ 이전</button><span class="sub num">${page} / ${fmt(pages)}</span><button class="btn" id="pn2" ${page >= pages ? 'disabled' : ''}>다음 ›</button>`);
+  document.getElementById('pp').onclick = () => { location.hash = hrefOf({ page: page - 1 }); };
+  document.getElementById('pn2').onclick = () => { location.hash = hrefOf({ page: page + 1 }); };
+  DL.policy = () => downloadCSV('국회의원_정책자료' + (cat ? '_' + cat : '') + (q ? '_' + q : ''), ['분야', '제목', '의원실', '발간연도', '링크'],
+    hits.map(r => [r.cat, r.TITLE, r.PUBLISHER, r.PUBLISH_DT, r.DETAIL_VIEW_URL]));
+}
 async function viewCmits() {
   const fill = guardFill();
   app.innerHTML = `<div class="fade-in">${crumb([{ l: '국회', n: '22대', h: '#/' }, { l: '위원회', n: '전체' }])}
@@ -1497,6 +1542,7 @@ function route() {
     if (a === 'meetings') return viewMeetings(parts, qp);
     if (a === 'conf') return viewConf(b);
     if (a === 'cmits') return viewCmits();
+    if (a === 'policy') return viewPolicy(qp);
     if (a === 'cmit') return viewCmit(b);
     if (a === 'prism') return viewPrism(parts);
     if (a === 'ai') return viewAi();

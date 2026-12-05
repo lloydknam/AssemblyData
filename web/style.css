@@ -118,6 +118,7 @@ a.step{text-decoration:none;color:var(--sub);cursor:pointer;border-radius:10px;t
 a.step:hover{background:rgba(40,204,149,.06)}
 a.step.on b{color:var(--accent)}
 a.step.on::before{border-color:var(--accent);background:var(--accent)}
+a.pub{color:var(--sub);text-decoration:none;display:inline-flex;align-items:center}a.pub:hover{color:var(--accent)}
 .bfilt{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 4px}
 .bfilt label{display:block;margin:0 0 4px}.bfilt label small{color:var(--sub);font-size:11px;margin-left:4px}
 .bfilt .f{margin:0}
