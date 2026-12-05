@@ -300,7 +300,7 @@ function scatter(id, pts, opt = {}) {
 function barRace(id, frames, opt = {}) {
   const el = document.getElementById(id);
   if (!el || !frames.length) return;
-  const N = opt.top || 10, rowH = 30;
+  const N = opt.top || 10, rowH = matchMedia('(pointer: coarse)').matches ? 38 : 30;
   el.innerHTML = `<div class="race-head"><button class="btn go" type="button" data-a="play">${ICON.play}재생</button><input type="range" min="0" max="${frames.length - 1}" value="${frames.length - 1}" class="race-rng" aria-label="기간 선택"><b class="race-lbl num" aria-live="polite"></b></div>
     <div class="race" style="height:${N * rowH}px"></div>`;
   const box = el.querySelector('.race'), rng = el.querySelector('.race-rng'), lbl = el.querySelector('.race-lbl'), btn = el.querySelector('[data-a]');
@@ -628,7 +628,7 @@ async function viewMembers(sub = 'list', qp) {
   ms.forEach(m => by[m.POLY_NM] = (by[m.POLY_NM] || 0) + 1);
   let party = qp.get('p') || '', q = qp.get('q') || '';
   fill('mbody', `<input class="f" id="mq" placeholder="이름·지역구·위원회로 찾기" value="${esc(q)}">
-    <div class="chips" id="pch"><button data-p="" class="${party ? '' : 'on'}">전체<small>${ms.length}</small></button>${Object.keys(by).sort((a, b) => by[b] - by[a])
+    <div class="chips scrollx" id="pch"><button data-p="" class="${party ? '' : 'on'}">전체<small>${ms.length}</small></button>${Object.keys(by).sort((a, b) => by[b] - by[a])
       .map(p => `<button data-p="${esc(p)}" class="${party === p ? 'on' : ''}"><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${pc(p)};margin-right:5px"></i>${esc(p)}<small>${by[p]}</small></button>`).join('')}</div>
     <div class="toolbar">${dlBtn('members', '의원 목록 CSV')}</div>
     <div class="card" id="mlist" style="padding-top:6px;padding-bottom:6px"></div>`);
@@ -845,10 +845,11 @@ async function viewBills(qp) {
     <h2 class="page-h">법안 찾기</h2>
     <section class="card bflow"><h2 class="sec-h">법안 흐름<small>단계를 누르면 아래 목록이 그 단계의 법안으로 바뀝니다</small></h2><div class="steps s5" id="bflow">${skel(1)}</div><p class="sub bflow-note" id="bflown"></p></section>
     <form id="bf"><input class="f" id="bq" placeholder="법안 이름으로 찾기 (예: 연금, 기후, 저출생)" value="${esc(q)}" enterkeyhint="search"></form>
-    <div class="bfilt"><div id="bc">${skel(1)}</div><div id="bm">${skel(1)}</div></div>
+    <details class="bfold" id="bfold"${cm || mn ? ' open' : ''}><summary>상임위·소관부처로 좁히기${cm || mn ? ' <span class="tag g">적용 중</span>' : ''}</summary><div class="bfilt"><div id="bc">${skel(1)}</div><div id="bm">${skel(1)}</div></div></details>
     <div class="toolbar">${dlBtn('bills', '검색 결과 CSV (최대 500건)')}</div>
     <section class="card" style="padding-top:6px"><h2 class="sec-h" style="margin-top:10px"><span id="bn">불러오는 중…</span><small id="bns">${esc(st.label)}${mn ? ' · ' + esc(mn) : ''} · 최근 발의순 · 누르면 진행 단계·표결까지</small></h2><div id="blist">${skel(8)}</div><div class="pager" id="bpg"></div></section>
     <section class="card"><h2 class="sec-h">22대 법안은 어떻게 되었나 <small>지금까지 들어온 의안 전체</small></h2><div id="bfate">${skel(3)}</div></section></div>`;
+  { const f = document.getElementById('bfold'); if (f && matchMedia('(min-width: 720px)').matches) f.open = true; }
   billFlow(st.k, hrefOf);
   billsLite().then(B => {
     const t = {}; B.rows.forEach(r => { const k = r.res || '계류'; t[k] = (t[k] || 0) + 1; });
@@ -1030,7 +1031,7 @@ async function viewVotes(qp) {
     <section class="card"><p class="how"><b>읽는 법</b> 가로는 날짜, 세로는 찬성 비율입니다. 아래로 갈수록 반대·기권이 많았던 표결입니다.</p><div id="vsc">${skel(5)}</div><div class="legend" id="vleg"></div></section>
     <div class="grid2"><section class="card"><h2 class="sec-h">표결 달력 <small>지난 1년</small></h2><p class="how">칸이 진할수록 그날 표결이 많았고, 주황 테두리는 ${g('이견')}이 있던 날입니다. 누르면 그날 표결만 봅니다.</p><div id="vcal">${skel(3)}</div></section>
       <section class="card"><h2 class="sec-h">정당 결속도 <small>달마다</small></h2><p class="how">그달 표결에서 의원들이 ${g('당 다수 의견')}과 같은 선택을 한 비율입니다.</p><div id="vcoh">${skel(3)}</div></section></div>
-    <div class="chips" id="vf">${[['', '전체'], ['split', '이견 (반대·기권 30표 이상)'], ['fail', '부결·폐기']].map(([k, n]) => `<a href="#/votes${k ? '?f=' + k : ''}" class="${f === k ? 'on' : ''}">${n}</a>`).join('')}</div>
+    <div class="chips scrollx" id="vf">${[['', '전체'], ['split', '이견 (반대·기권 30표 이상)'], ['fail', '부결·폐기']].map(([k, n]) => `<a href="#/votes${k ? '?f=' + k : ''}" class="${f === k ? 'on' : ''}">${n}</a>`).join('')}</div>
     <div class="toolbar">${dlBtn('votes', '표결 목록 CSV')}</div>
     <section class="card" style="padding-top:6px"><h2 class="sec-h" style="margin-top:10px"><span id="vn">불러오는 중…</span></h2><div id="vlist">${skel(8)}</div><div class="pager" id="vpg"></div></section></div>`;
   const pager = (total, per) => { const pages = Math.max(1, Math.ceil(total / per)); const h = k => `#/votes?${new URLSearchParams({ ...(f && { f }), page: k })}`;
@@ -1089,7 +1090,7 @@ async function viewMeetings(parts, qp) {
   const tab = (k, n, h) => `<a href="${h}" class="${mode === k ? 'on' : ''}">${n}</a>`;
   app.innerHTML = `<div class="fade-in">${crumb([{ l: '국회', n: '22대', h: '#/' }, { l: '회의', n: mode === 'k' ? (KINDS.find(k => k[0] === parts[2])?.[1] || '종류별') : mode === 'v' ? '영상' : '날짜별' }])}
     <h2 class="page-h">회의·회의록</h2>
-    <div class="chips">${tab('d', '날짜별 회의록', '#/meetings')}${KINDS.map(([c, n]) => `<a href="#/meetings/k/${c}" class="${parts[2] === c ? 'on' : ''}">${n}</a>`).join('')}${tab('v', '영상 목록', '#/meetings/v')}</div>
+    <div class="chips scrollx">${tab('d', '날짜별 회의록', '#/meetings')}${KINDS.map(([c, n]) => `<a href="#/meetings/k/${c}" class="${parts[2] === c ? 'on' : ''}">${n}</a>`).join('')}${tab('v', '영상 목록', '#/meetings/v')}</div>
     <div id="mtg">${skel(6)}</div></div>`;
   if (mode === 'k') return meetingsKind(parts[2], Math.max(1, +(qp.get('page') || 1)));
   if (mode === 'v') return meetingsVideo(Math.max(1, +(qp.get('page') || 1)));
@@ -1175,8 +1176,8 @@ async function viewPolicy(qp) {
     <h2 class="page-h">국회 정책자료</h2>
     <p class="sub">정책자료집·의정보고서·정책세미나·입법조사처 자료를 최신순으로 모았습니다. 분야는 제목 키워드로 나눈 것이라 정확하지 않을 수 있습니다.</p>
     <form id="pf"><input class="f" id="pq" placeholder="제목·의원실·기관으로 찾기 (예: 중소기업, 김용민)" value="${esc(q)}" enterkeyhint="search"></form>
-    <div class="chips" id="pkind">${skel(1)}</div>
-    <div class="chips" id="pcat">${skel(1)}</div>
+    <div class="chips scrollx" id="pkind">${skel(1)}</div>
+    <div class="chips scrollx" id="pcat">${skel(1)}</div>
     <div class="toolbar">${dlBtn('policy', '검색 결과 CSV')}</div>
     <section class="card" style="padding-top:6px"><h2 class="sec-h" style="margin-top:10px"><span id="pn">불러오는 중…</span><small id="pns"></small></h2><div id="plist">${skel(8)}</div><div class="pager" id="ppg"></div></section>
     <p class="notice" id="pnote"></p></div>`;
@@ -1304,7 +1305,7 @@ const tint = (hex, k) => { const n = parseInt(hex.slice(1), 16); const r = n >> 
 async function viewPrism(parts) {
   const mode = parts[1] === 'bill' ? 'bill' : parts[1] === 'vote' ? 'vote' : 'seat';
   const path = parts.slice(2).map(decodeURIComponent);
-  const seg = `<div class="seg"><button class="${mode === 'seat' ? 'on' : ''}" onclick="location.hash='#/prism/seat'">의석: 정당 › 위원회 › 의원</button><button class="${mode === 'bill' ? 'on' : ''}" onclick="location.hash='#/prism/bill'">법안: 위원회별 계류</button><button class="${mode === 'vote' ? 'on' : ''}" onclick="location.hash='#/prism/vote'">투표 지도</button></div>`;
+  const seg = `<div class="seg"><button class="${mode === 'seat' ? 'on' : ''}" onclick="location.hash='#/prism/seat'" title="정당 › 위원회 › 의원 순서로 들어갑니다">의석</button><button class="${mode === 'bill' ? 'on' : ''}" onclick="location.hash='#/prism/bill'" title="위원회별 계류 법안">계류 법안</button><button class="${mode === 'vote' ? 'on' : ''}" onclick="location.hash='#/prism/vote'">투표 지도</button></div>`;
   app.innerHTML = `<div class="fade-in"><div id="pc"></div>${seg}<div class="stage" id="stage"></div><p class="notice" id="pn"></p></div>`;
   const stage = document.getElementById('stage');
   if (mode === 'vote') {
@@ -1443,7 +1444,7 @@ async function viewData(q = '') {
     <h2 class="page-h">자료 내려받기</h2>
     <section class="card"><h2>한 번에 내려받기 <small>엑셀에서 바로 열리는 CSV</small></h2>
       <div class="chips">${dlBtn('d-mem', '국회의원 299명')}${dlBtn('d-bill', '22대 의안 전체')}${dlBtn('d-vote', '본회의 표결 전체')}${dlBtn('d-mstat', '의원별 표결 통계')}${dlBtn('d-cmit', '위원회별 처리 통계')}</div>
-      <p class="sub">원본 JSON: <a href="data/nwvrqwxyaytdsfvhu.json.gz" style="color:var(--accent)">의원(gzip)</a> · <a href="data/bills_lite.json.gz" style="color:var(--accent)">의안(gzip)</a> · <a href="data/votes.json.gz" style="color:var(--accent)">표결 행렬(gzip)</a></p></section>
+      <p class="sub" style="margin-bottom:4px">원본 JSON (gzip)</p><div class="chips"><a href="data/nwvrqwxyaytdsfvhu.json.gz">의원</a><a href="data/bills_lite.json.gz">의안</a><a href="data/votes.json.gz">표결 행렬</a></div></section>
     <h2 class="page-h" style="font-size:20px">원자료 API 276종 <small class="sub">개발자용</small></h2><p class="page-sub">열린국회정보 Open API 전체 목록입니다. 일반 이용자는 위 메뉴의 화면을 쓰시면 됩니다.</p>
     <input class="f" id="dq" placeholder="API 이름·메뉴로 찾기" value="${esc(q)}"><div id="dl" style="margin-top:12px"></div></div>`;
   const draw = () => {
@@ -1596,6 +1597,8 @@ addEventListener('keydown', e => {
   if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || '')) { e.preventDefault(); gq.focus(); }
 });
 // 머리글 높이를 변수로 (검색 결과·알림 위치)
+// 좁은 휴대폰에서는 검색창 안내를 짧게 (16px 글자로 잘리지 않게)
+if (matchMedia('(max-width: 480px)').matches) gq.placeholder = '의원·법안 검색';
 const setHdr = () => document.documentElement.style.setProperty('--hdr-h', (document.getElementById('ghead')?.offsetHeight || 0) + 'px');
 addEventListener('resize', setHdr); setHdr();
 if (!('DecompressionStream' in window)) document.body.insertAdjacentHTML('afterbegin', '<div class="net" role="status">이 브라우저는 일부 통계 자료를 열 수 없습니다. 최신 크롬·사파리·엣지에서 열어 주세요.</div>');

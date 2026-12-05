@@ -478,3 +478,38 @@ details.fold[open] summary::before{transform:rotate(45deg)}
 .pava{flex:0 0 auto;display:block;border-radius:50%;text-decoration:none}
 .pposter{flex:0 0 auto;width:60px;height:84px;border-radius:6px;overflow:hidden;background:var(--card2);display:block;box-shadow:0 2px 8px rgba(0,0,0,.3);align-self:flex-start}
 .pposter img{width:100%;height:100%;object-fit:cover;display:block}
+
+/* ================= 모바일 점검 (Impeccable adapt, 2026-12-05 오후) ================= */
+/* 거르기 칩은 한 줄로 밀어서 넘기게: 첫 화면에 목록이 보이도록 */
+@media (max-width:719px){
+  .chips.scrollx{flex-wrap:nowrap;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;margin-left:-10px;margin-right:-10px;padding:0 10px 2px;
+    mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
+  .chips.scrollx::-webkit-scrollbar{display:none}
+  .chips.scrollx>*{flex:none;scroll-snap-align:start}
+  /* iOS는 16px 미만 입력칸을 누르면 화면을 확대한다 */
+  input.f,select.f,textarea.f,.ef-row .f,.hsearch input{font-size:16px!important}
+  /* 작은 글자 하한 12px */
+  .crumb .cl,.tag,.chips small,.legend,.live,.ava>sup,.step,.step small,footer .lab-note,.how,.race-row .rn{font-size:max(12px,1em)}
+  .crumb .cl{font-size:12px}.tag{font-size:12px}.chips small{font-size:12px}
+  /* 국회지도 보기 버튼: 세 칸 고르게 */
+  .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;width:100%}
+  .seg button{white-space:nowrap}
+  /* 법안 거르기 접기 */
+  .bfold{margin:8px 0}
+  .bfold summary{min-height:44px;display:flex;align-items:center;gap:8px;padding:0 14px;border:1px solid var(--line2);border-radius:999px;cursor:pointer;font-weight:600;list-style:none}
+  .bfold summary::-webkit-details-marker{display:none}
+  .bfold summary::after{content:"";margin-left:auto;width:8px;height:8px;border-right:2px solid var(--sub);border-bottom:2px solid var(--sub);transform:rotate(45deg) translateY(-2px);transition:transform .15s}
+  .bfold[open] summary::after{transform:rotate(-135deg)}
+  .bfold[open] summary{margin-bottom:8px}
+}
+@media (min-width:720px){.bfold>summary{display:none}}
+/* 막대 경주: 손가락 화면 */
+@media (pointer:coarse){
+  .race-row{height:34px}.race-row .rb{height:22px}
+  .race-rng{height:32px}
+  .tile.mini{min-width:0}
+}
+@media (max-width:719px){
+  #btabs a,#btabs button{font-size:12px}
+  .bflow .step small,.bflow .step b,.bflow small{font-size:12px}
+}
