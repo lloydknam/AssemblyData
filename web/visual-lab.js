@@ -60,7 +60,16 @@ function mountChart(id, option) {
 function base(extra={}) {
   return Object.assign({backgroundColor:'transparent',animationDuration:850,textStyle:{fontFamily:'Pretendard, sans-serif',color:'#aeb8c6'},tooltip:{trigger:'axis',backgroundColor:'#121923',borderColor:'#344152',textStyle:{color:'#f4f7fb'},confine:true},grid:{left:48,right:24,top:38,bottom:48,containLabel:false},toolbox:{show:true,right:8,feature:{saveAsImage:{title:'이미지 저장'},restore:{title:'초기화'}}}},extra);
 }
-function monthKey(date) { const v=String(date||'').replaceAll('-',''); return /^\\d{6}/.test(v)?v.slice(0,4)+'-'+v.slice(4,6):''; }\nfunction monthCounts(rows) {\n  const o={};rows.forEach(x=>{const k=monthKey(x.date);if(k)o[k]=(o[k]||0)+1;});\n  return Object.entries(o).sort((a,b)=>a[0].localeCompare(b[0]));\n}\nfunction renderOverview(el,d) {
+function monthKey(date) {
+  const v=String(date||'').replaceAll('-','');
+  return /^\d{6}/.test(v)?v.slice(0,4)+'-'+v.slice(4,6):'';
+}
+function monthCounts(rows) {
+  const o={};
+  rows.forEach(x=>{const k=monthKey(x.date);if(k)o[k]=(o[k]||0)+1;});
+  return Object.entries(o).sort((a,b)=>a[0].localeCompare(b[0]));
+}
+function renderOverview(el,d) {
   const months=monthCounts(d.bills), top=Object.entries(d.bills.reduce((o,x)=>{o[x.committee]=(o[x.committee]||0)+1;return o;},{})).sort((a,b)=>b[1]-a[1]).slice(0,10);
   el.innerHTML=kpis(d)+'<div class="vl-grid">'+card('vl-month','월별 법안 발의 흐름','월별 발의 건수 · 확대·축소 및 데이터 포인트 확인')+card('vl-committee','법안이 모이는 위원회','현재 수집된 의안의 소관위원회 기준')+card('vl-sankey','법안 흐름: 발의 주체 → 위원회 → 처리결과','공개 집계 필드로 연결한 흐름이며 실제 심사 단계 전체를 뜻하지 않습니다.',true)+'</div><div class="vl-insight"><b>읽는 법</b><span>차트의 항목·범례를 클릭하면 표시를 켜고 끌 수 있습니다. 막대·선 위에 마우스를 올리면 세부 수치를 확인할 수 있습니다. 차트 우측 상단에서 PNG 저장도 가능합니다.</span></div>';
   mountChart('vl-month',base({tooltip:{trigger:'axis'},xAxis:{type:'category',data:months.map(x=>x[0]),axisLabel:{rotate:35}},yAxis:{type:'value',splitLine:{lineStyle:{color:'#252e3a'}}},series:[{name:'발의 건수',type:'line',smooth:true,data:months.map(x=>x[1]),symbolSize:7,lineStyle:{width:3,color:palette[0]},itemStyle:{color:palette[0]},areaStyle:{opacity:.12,color:palette[0]}}]}));
