@@ -1,33 +1,140 @@
 {
- "fields": [
-  "TITLE",
-  "PUBLISHER",
-  "DETAIL_VIEW_URL",
-  "UPDATE_DT",
-  "PUBLISH_DT"
- ],
- "total": 5976,
- "sample": [
-  {
-   "TITLE": "공공의료·지역의료 확충을 위한 정책방안 : 성남시의료원 혁신과 재도약 방안을 중심으로",
-   "PUBLISHER": "이수진 의원실",
-   "DETAIL_VIEW_URL": "https://ampos.nanet.go.kr:7443/materialPolicyDetail.do?control_no=MONO1202500001",
-   "UPDATE_DT": "20250403091132",
-   "PUBLISH_DT": "2024"
-  },
-  {
-   "TITLE": "돌봄노동의 실태와 개선방안",
-   "PUBLISHER": "이수진 의원실",
-   "DETAIL_VIEW_URL": "https://ampos.nanet.go.kr:7443/materialPolicyDetail.do?control_no=MONO1202500001",
-   "UPDATE_DT": "20250403090813",
-   "PUBLISH_DT": "2024"
-  },
-  {
-   "TITLE": "한반도 평화와 강군 건설을 위한 정책 제언",
-   "PUBLISHER": "안규백 의원실",
-   "DETAIL_VIEW_URL": "https://ampos.nanet.go.kr:7443/materialPolicyDetail.do?control_no=MONO1202500000",
-   "UPDATE_DT": "20250320100319",
-   "PUBLISH_DT": "2025"
-  }
- ]
+ "의정보고서": {
+  "code": "nmfcjtvmajsbhhckf",
+  "total": 33810,
+  "fields": [
+   "TITLE",
+   "PUBLISHER",
+   "DETAIL_VIEW_URL",
+   "UPDATE_DT",
+   "PUBLISH_DT"
+  ],
+  "sample": [
+   {
+    "TITLE": "북극항로와 자원안보에 미치는 영향 : 2025 국회세미나",
+    "PUBLISHER": "이언주 의원실",
+    "DETAIL_VIEW_URL": "https://ampos.nanet.go.kr:7443/materialSeminarDetail.do?cont",
+    "UPDATE_DT": "20261204174511",
+    "PUBLISH_DT": "2025.09.15(14:00)"
+   },
+   {
+    "TITLE": "(제1회) 대한민국 로컬 임팩트 전략 포럼 = Korea local impact forum 2026 : 5극",
+    "PUBLISHER": "최혁진 의원실",
+    "DETAIL_VIEW_URL": "https://ampos.nanet.go.kr:7443/materialSeminarDetail.do?cont",
+    "UPDATE_DT": "20261204174451",
+    "PUBLISH_DT": "2026.02.24(14:00 ~ 14:00)"
+   }
+  ]
+ },
+ "정책세미나": {
+  "code": "nbqbmccpamsvwebkn",
+  "total": 23388,
+  "fields": [
+   "TITLE",
+   "SEMINAR_DIV_CODE",
+   "HOST_DT",
+   "HOST_PLACE_NAME",
+   "HOST_INS_NAME",
+   "ATTENDANCE_NAME1",
+   "ATTENDANCE_NAME2",
+   "DETAIL_VIEW_URL"
+  ],
+  "sample": [
+   {
+    "TITLE": "디지털콘텐츠산업육성법(안) 제정 공청회",
+    "SEMINAR_DIV_CODE": "10",
+    "HOST_DT": "2000.12.09(10:00)",
+    "HOST_PLACE_NAME": "의원회관 소회의실",
+    "HOST_INS_NAME": "정동영 의원실(민주당, )",
+    "ATTENDANCE_NAME1": "이상정(경희대, 교수)",
+    "ATTENDANCE_NAME2": "설승현(소비자보호원, 국장),김은기(국회 법제실, 법제연구관),김근태(한국콘텐츠사업연합회, 회장),오지철(문",
+    "DETAIL_VIEW_URL": "https://ampos.nanet.go.kr:7443/materialSeminarDetail.do?cont"
+   },
+   {
+    "TITLE": "도서정가제 입법안의 올바른 방향 모색",
+    "SEMINAR_DIV_CODE": "10",
+    "HOST_DT": "2000.12.01(00:00)",
+    "HOST_PLACE_NAME": "기타",
+    "HOST_INS_NAME": "정범구 의원실(민주당, )",
+    "ATTENDANCE_NAME1": "정종진(대한출판문화협회, 사무국장),이창연(한국서점조합연합회, 회장),윤청광(한국출판연구소, 이사장),이선주",
+    "ATTENDANCE_NAME2": "",
+    "DETAIL_VIEW_URL": "https://ampos.nanet.go.kr:7443/materialSeminarDetail.do?cont"
+   }
+  ]
+ },
+ "정책자료집": {
+  "code": "npggiwnfaihlruyso",
+  "total": 5976,
+  "fields": [
+   "TITLE",
+   "PUBLISHER",
+   "DETAIL_VIEW_URL",
+   "UPDATE_DT",
+   "PUBLISH_DT"
+  ],
+  "sample": [
+   {
+    "TITLE": "공공의료·지역의료 확충을 위한 정책방안 : 성남시의료원 혁신과 재도약 방안을 중심으로",
+    "PUBLISHER": "이수진 의원실",
+    "DETAIL_VIEW_URL": "https://ampos.nanet.go.kr:7443/materialPolicyDetail.do?contr",
+    "UPDATE_DT": "20250403091132",
+    "PUBLISH_DT": "2024"
+   },
+   {
+    "TITLE": "돌봄노동의 실태와 개선방안",
+    "PUBLISHER": "이수진 의원실",
+    "DETAIL_VIEW_URL": "https://ampos.nanet.go.kr:7443/materialPolicyDetail.do?contr",
+    "UPDATE_DT": "20250403090813",
+    "PUBLISH_DT": "2024"
+   }
+  ]
+ },
+ "입법조사처 세미나": {
+  "code": "nyapimeoaczouxzhb",
+  "total": 931,
+  "fields": [
+   "PDFFILEURL",
+   "VIEWERURL",
+   "BOOKNM",
+   "INSERTDT"
+  ],
+  "sample": [
+   {
+    "PDFFILEURL": "http://www.nars.go.kr/fileDownload2.do?doc_id=1Pu3qvOA_HT&fi",
+    "VIEWERURL": "http://drm.nars.go.kr:7003/sd/imageviewer?DocId=1Pu3qvOA_HT&",
+    "BOOKNM": "[세미나] 도서·산간 및 비수도권·비도시 지역 주민의 건강과 의료, 또 다시 외면할 것인가 자료집",
+    "INSERTDT": "2026-05-08"
+   },
+   {
+    "PDFFILEURL": "http://www.nars.go.kr/fileDownload2.do?doc_id=1PtyCYXK9yU&fi",
+    "VIEWERURL": "http://drm.nars.go.kr:7003/sd/imageviewer?DocId=1PtyCYXK9yU&",
+    "BOOKNM": "[세미나] 중동전쟁과 한반도 안보의 미래 -질서 전환기 전략적 선택- 자료집",
+    "INSERTDT": "2026-05-06"
+   }
+  ]
+ },
+ "입법조사처 보고서": {
+  "code": "nxlcxbbkapsrjayur",
+  "total": 2566,
+  "fields": [
+   "PDFFILEURL",
+   "VIEWERURL",
+   "BOOKNM",
+   "INSERTDT"
+  ],
+  "sample": [
+   {
+    "PDFFILEURL": "http://www.nars.go.kr/fileDownload2.do?doc_id=1Q8mwTikmo3&fi",
+    "VIEWERURL": "http://drm.nars.go.kr:7003/sd/imageviewer?DocId=1Q8mwTikmo3&",
+    "BOOKNM": "국민주권 실현을 위한 국회 청원심사, 어떻게 개선할 것인가?",
+    "INSERTDT": "2026-12-03"
+   },
+   {
+    "PDFFILEURL": "http://www.nars.go.kr/fileDownload2.do?doc_id=1Q8e6RcTv2i&fi",
+    "VIEWERURL": "http://drm.nars.go.kr:7003/sd/imageviewer?DocId=1Q8e6RcTv2i&",
+    "BOOKNM": "기후위기 시대, 국가유산보호 정책은 어떻게 달라져야 하나  EU·영국·일본 사례로 본 정책 변화 방향",
+    "INSERTDT": "2026-12-01"
+   }
+  ]
+ }
 }
