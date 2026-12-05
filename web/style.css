@@ -12,6 +12,8 @@ a{color:inherit}
 header.ghead{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;max-width:952px;margin:0 auto;padding:8px 16px 2px}
 .ghead .brand{flex:none;display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit}
 .ghead .brand img{width:45px;height:45px;border-radius:50%;object-fit:cover;border:2px solid var(--line2)}
+.ghead .brand .lg{flex:none;display:flex;flex-direction:column;align-items:center;gap:3px}
+.ghead .brand img.vc{width:auto;height:17px;border:0;border-radius:0;object-fit:contain}
 .ghead h1{margin:0;font-size:27px;font-weight:800;letter-spacing:-.04em;line-height:1.1;white-space:nowrap}
 .ghead h1 em{font-style:normal;color:var(--accent)}
 .hsearch{position:relative;flex:0 1 340px;width:340px;max-width:100%;min-width:0;margin-top:4px}
@@ -161,7 +163,7 @@ footer .lab-note{display:block;color:#d0342c;font-size:11px}
 /* 모바일 */
 @media (max-width:640px){
   header.ghead{flex-wrap:nowrap;gap:8px;padding:6px 8px 0}
-  .ghead .brand{gap:6px}.ghead .brand img{width:32px;height:32px}.ghead h1{font-size:18px}
+  .ghead .brand{gap:6px}.ghead .brand img{width:32px;height:32px}.ghead .brand img.vc{height:12px}.ghead h1{font-size:18px}
   .hsearch{flex:1 1 0;width:auto;margin-top:0}
   .hsearch input{height:30px;font-size:13px;padding:0 26px 0 28px}
   .hsearch::before{left:9px;width:9px;height:9px;margin-top:-6px}.hsearch::after{left:16px;top:calc(50% + 2px);width:4px}
