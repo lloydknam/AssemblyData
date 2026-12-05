@@ -67,7 +67,7 @@ function mountChart(id, option) {
   return c;
 }
 function base(extra={}) {
-  return Object.assign({backgroundColor:'transparent',animationDuration:850,textStyle:{fontFamily:'Pretendard, sans-serif',color:'#aeb8c6'},tooltip:{trigger:'axis',backgroundColor:'#121923',borderColor:'#344152',textStyle:{color:'#f4f7fb'},confine:true},grid:{left:48,right:24,top:38,bottom:48,containLabel:false},toolbox:{show:true,right:8,feature:{dataView:{show:true,readOnly:true,title:'원자료 보기',lang:['원자료','닫기','새로고침']},magicType:{show:true,type:['line','bar','stack'],title:{line:'선 그래프',bar:'막대 그래프',stack:'누적'}},dataZoom:{show:true,title:{zoom:'영역 확대',back:'확대 해제'}},saveAsImage:{title:'이미지 저장'},restore:{title:'초기화'}}}},extra);
+  return Object.assign({backgroundColor:'transparent',animationDuration:850,textStyle:{fontFamily:'Pretendard, sans-serif',color:'#aeb8c6'},tooltip:{trigger:'axis',backgroundColor:'#121923',borderColor:'#344152',textStyle:{color:'#f4f7fb'},confine:true},grid:{left:48,right:24,top:38,bottom:48,containLabel:false},dataZoom:[{type:'inside',filterMode:'none'}],toolbox:{show:true,right:8,feature:{dataView:{show:true,readOnly:true,title:'원자료 보기',lang:['원자료','닫기','새로고침']},magicType:{show:true,type:['line','bar','stack'],title:{line:'선 그래프',bar:'막대 그래프',stack:'누적'}},dataZoom:{show:true,title:{zoom:'영역 확대',back:'확대 해제'}},saveAsImage:{title:'이미지 저장'},restore:{title:'초기화'}}}},extra);
 }
 function monthKey(date) {
   const v=String(date||'').replaceAll('-','');
