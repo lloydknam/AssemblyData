@@ -26,9 +26,8 @@ def ctl(url):
 
 
 def pick(html, page_url, key):
-    """상세 페이지의 표지 이미지 주소. 관련 자료 목록 앞부분에서만 고르고, 자료 번호가 든 것을 먼저 쓴다."""
-    head = html.split(RELATED, 1)[0]
-    srcs = [urljoin(page_url, s) for s in IMG.findall(head)]
+    """상세 페이지의 표지 이미지 주소. 자료 번호가 든 표지를 먼저 쓰고, 없으면 페이지에서 처음 나온 표지를 쓴다."""
+    srcs = [urljoin(page_url, s) for s in IMG.findall(html)]
     cov = [s for s in srcs if "/repo-link/apos/COVER/" in s]
     own = [s for s in cov if key in s]
     return (own or cov or [""])[0]
@@ -94,9 +93,8 @@ def main():
             streak = 0
             if debug < 2:
                 debug += 1
-                head = html.split(RELATED, 1)[0]
-                print(f"[점검] {k} 길이 {len(html)} · COVER 글자 {html.count('/repo-link/apos/COVER/')} · 관련 목록 위치 {html.find(RELATED)} · 머리 부분 img {len(IMG.findall(head))}개")
-                for src in IMG.findall(head)[:8]:
+                print(f"[점검] {k} 길이 {len(html)} · img {len(IMG.findall(html))}개 · COVER 글자 {html.count('/repo-link/apos/COVER/')}")
+                for src in [x for x in IMG.findall(html) if 'COVER' in x or 'congress' in x][:6]:
                     print("   img:", src[:140])
                 print("   고른 표지:", cov[:140])
         except Exception as e:
