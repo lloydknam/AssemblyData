@@ -23,3 +23,16 @@ jobs:
           node --check web/civic-intelligence.js
           node --check web/advanced-lab.js
           node --check web/app.js
+          node --input-type=module <<'NODE'
+          import fs from "node:fs";
+          const src = fs.readFileSync("web/civic-intelligence.js", "utf8");
+          const allow = JSON.parse(fs.readFileSync("worker/allow.json", "utf8"));
+          const catalog = JSON.parse(fs.readFileSync("catalog/apis.json", "utf8"));
+          const codes = new Set([...src.matchAll(/\[\s*['"]([A-Z][A-Z0-9_]+)['"]\s*,/g)].map(m => m[1]));
+          for (const m of src.matchAll(/api\(['"]([^'"]+)['"]/g)) codes.add(m[1]);
+          const bad = [...codes].filter(code => !allow.includes(code) || !catalog.apis.some(api => api.code === code));
+          if (bad.length) throw new Error("API allowlist/catalog mismatch: " + bad.join(", "));
+          const app = fs.readFileSync("web/app.js", "utf8");
+          if (!app.includes("civic: 'civic'") || !app.includes("if (a === 'civic')")) throw new Error("Civic route registration missing");
+          console.log(\`Validated \${codes.size} API codes and civic route.\`);
+          NODE
