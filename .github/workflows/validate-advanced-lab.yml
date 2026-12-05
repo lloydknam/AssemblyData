@@ -59,7 +59,7 @@ jobs:
             if (await page.locator('#hpulse-chart .hp-col').count()) { pulseReady = true; break; }
             if (i === 3) await page.reload({ waitUntil: 'domcontentloaded' });
           }
-          if (!pulseReady) throw new Error('Home pulse did not render: ' + await page.locator('#hpulse-chart').innerText() + ' | trend: ' + await page.locator('#tupd').innerText());
+          if (!pulseReady) throw new Error('Home pulse did not render: ' + await page.locator('#hpulse-chart').innerText() + ' | html: ' + (await page.locator('#hpulse-chart').innerHTML()).slice(0,500) + ' | trend: ' + await page.locator('#tupd').innerText() + ' | JS: ' + errors.join(' | '));
           await page.locator('[data-hp-period="6"]').click();
           if (await page.locator('#hpulse-chart .hp-col').count() > 6) throw new Error('Home pulse period filter failed');
           await page.locator('[data-hp-month]').first().click();
