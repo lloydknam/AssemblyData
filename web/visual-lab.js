@@ -190,8 +190,8 @@ function renderObsidianGraph(el,d) {
       for(let i=0;i<ids.length;i++)for(let j=i+1;j<ids.length;j++){
         const a=ids[i],b=ids[j];
         const existing=allLinks.find(l=>l.kind==='공동발의 협력'&&((l.source===a&&l.target===b)||(l.source===b&&l.target===a)));
-        if(existing)existing.value=(Number(existing.value)||1)+1;
-        else allLinks.push({source:a,target:b,kind:'공동발의 협력',value:1,lineStyle:{width:1.2}});
+        if(existing){existing.value=(Number(existing.value)||1)+1;existing.lineStyle={...(existing.lineStyle||{}),width:Math.min(1.2+existing.value*.65,4),color:'#d5a85d',opacity:.78};}
+        else allLinks.push({source:a,target:b,kind:'공동발의 협력',value:1,lineStyle:{width:1.85,color:'#d5a85d',opacity:.78}});
       }
       detail.innerHTML='<div><b>'+esc(node.name)+'</b><span>'+fmt(roster.length)+'명 확인 · 대표발의 '+fmt(roster.filter(x=>x.role==='대표발의').length)+'명 · 공동발의 '+fmt(roster.filter(x=>x.role!=='대표발의').length)+'명</span></div><span>함께 발의한 의원을 그래프에 추가했습니다. 다른 법안도 확장하면 반복 공동발의 횟수가 연결 강도에 반영됩니다.</span><a class="ob-open" href="https://likms.assembly.go.kr/bill/billDetail.do?billId='+encodeURIComponent(node.billId)+'" target="_blank" rel="noopener">의안정보시스템 원문 ↗</a>';
       draw();
