@@ -137,12 +137,37 @@ function renderActivity(el,d) {
   mountChart('vl-radar',base({tooltip:{trigger:'item'},legend:{type:'scroll',bottom:0,textStyle:{color:'#aeb8c6'}},radar:{indicator:metrics.map(name=>({name,max:100})),radius:'65%',axisName:{color:'#c6d0dc'},splitArea:{areaStyle:{color:['rgba(255,255,255,.015)','rgba(255,255,255,.035)']}},splitLine:{lineStyle:{color:'#303b49'}},axisLine:{lineStyle:{color:'#303b49'}}},series:[{type:'radar',data:radarData,areaStyle:{opacity:.08},lineStyle:{width:2},symbolSize:4}]}));
   ensureEchartsGL().then(()=>{if(active!=='activity'||!document.getElementById('vl-3d'))return;mountChart('vl-3d',base({tooltip:{formatter:p=>'<b>'+esc(p.data[3])+'</b><br>대표발의 '+fmt(p.data[0])+'건<br>참여율 '+p.data[1]+'%<br>표결 참여 '+fmt(p.data[2])+'건'},visualMap:{show:false,min:0,max:100,dimension:1,inRange:{color:['#4667a8','#39d6a0','#ffb454']}},grid3D:{boxWidth:150,boxDepth:90,viewControl:{projection:'perspective',autoRotate:false,rotateSensitivity:1,zoomSensitivity:1},light:{main:{intensity:1.1,shadow:true},ambient:{intensity:.35}}},xAxis3D:{name:'대표발의',type:'value',axisLabel:{color:'#aeb8c6'},nameTextStyle:{color:'#c6d0dc'}},yAxis3D:{name:'참여율 %',type:'value',min:0,max:100,axisLabel:{color:'#aeb8c6'},nameTextStyle:{color:'#c6d0dc'}},zAxis3D:{name:'표결 참여',type:'value',axisLabel:{color:'#aeb8c6'},nameTextStyle:{color:'#c6d0dc'}},series:[{type:'scatter3D',data:d.stats.map(x=>[x.bills,Math.round(x.attendance*100),x.cast,x.name]),symbolSize:8,shading:'color',itemStyle:{opacity:.85}}]}));}).catch(()=>{const n=document.getElementById('vl-3d');if(n)n.innerHTML='<div class="vl-note">3D 모듈을 불러오지 못했습니다. 2차원 차트는 계속 이용할 수 있습니다.</div>';});
 }
+function regionKey(value) {
+  return String(value||'').replace(/\\s+/g,'').replace(/특별시|광역시|특별자치시|특별자치도|도/g,'').replace(/[시군구]/g,'');
+}
 function renderRegion(el,d) {
   const regions={};d.members.forEach(m=>{const r=m.ORIG_NM||'지역 미상';regions[r]=(regions[r]||0)+1;});
   const arr=Object.entries(regions).sort((a,b)=>b[1]-a[1]);
-  el.innerHTML='<div class="vl-grid">'+card('vl-region-tree','지역구별 의원 분포 Treemap','의원 인적사항의 선거구 표기를 기준으로 묶었습니다.',true)+card('vl-region-bars','지역별 의원 수','정당 색상과 무관한 단순 인원 집계')+'</div><div class="vl-note">행정구역 경계 지도는 공식 경계 GeoJSON을 별도로 확보한 뒤 추가하는 것이 정확합니다. 현재는 저장된 선거구 문자열을 활용한 트리맵·막대 그래프로 표시하며, 지역별 인구나 의석 정수와 혼동하지 않도록 했습니다.</div>';
-  mountChart('vl-region-tree',base({tooltip:{formatter:p=>esc(p.name)+'<br><b>'+fmt(p.value)+'명</b>'},series:[{type:'treemap',data:arr.map((x,i)=>({name:x[0],value:x[1],itemStyle:{color:palette[i%palette.length]}})),roam:true,breadcrumb:{show:true},label:{show:true,color:'#101820',fontWeight:700,formatter:'{b}\n{c}명'},upperLabel:{show:false},itemStyle:{borderColor:'#0b1017',borderWidth:2,gapWidth:2},levels:[{itemStyle:{borderWidth:2,gapWidth:2}}]}]}));
+  const byKey={};d.members.forEach(m=>{const k=regionKey(m.ORIG_NM);(byKey[k]||(byKey[k]=[])).push(m);});
+  el.innerHTML='<div class="vl-grid">'+card('vl-region-map','제22대 국회의원 지역구 지도','254개 선거구 경계 · 현역 의원 정당별 색상',true)+card('vl-region-bars','지역별 의원 수','의원 인적사항의 선거구 표기 기준')+card('vl-region-tree','지역구별 의원 분포 Treemap','지역구 표기별 의원 수')+'</div><div class="vl-note">지도 경계: 오마이뉴스 「2024년 제22대 총선 254개 지역구 GeoJSON」(MIT 라이선스). 의원 정보는 국회 공개자료의 지역구 표기를 정규화해 연결했습니다. 경계는 2024년 총선 기준이며, 지역구 통합·분할 등 이후 변경을 자동 반영하지 않습니다. 비례대표와 지역구 명칭이 일치하지 않는 경우는 미연결로 표시될 수 있습니다.</div>';
+  const loadMap=async()=>{
+    try{
+      const response=await fetch('data/2024_22_Elec_simplify.json',{cache:'force-cache'});
+      if(!response.ok)throw new Error('선거구 경계 자료를 불러오지 못했습니다.');
+      const geo=await response.json();
+      if(!document.getElementById('vl-region-map'))return;
+      window.echarts.registerMap('assembly-districts-22',geo);
+      const mapData=(geo.features||[]).map(f=>{
+        const p=f.properties||{},list=byKey[regionKey(p.SIDO_SGG)]||[],m=list[0]||{};
+        return {name:p.SIDO_SGG||p.SGG,value:list.length,party:m.POLY_NM||'',memberName:m.HG_NM||'',id:m.MONA_CD?'m:'+m.MONA_CD:'',count:list.length,itemStyle:{areaColor:PARTY[m.POLY_NM]||'#394454'}};
+      });
+      mountChart('vl-region-map',base({tooltip:{trigger:'item',formatter:p=>{
+        const x=p.data||{};
+        return '<b>'+esc(p.name)+'</b><br>현역 의원 '+fmt(x.count||0)+'명'+(x.party?'<br>정당: '+esc(x.party):'')+(x.memberName?'<br>의원: '+esc(x.memberName):'');
+      }},series:[{type:'map',map:'assembly-districts-22',nameProperty:'SIDO_SGG',roam:true,selectedMode:'single',zoom:1.05,layoutCenter:['50%','52%'],layoutSize:'94%',label:{show:false},itemStyle:{areaColor:'#303b49',borderColor:'#8b98a9',borderWidth:.65},emphasis:{label:{show:true,color:'#fff',fontSize:11},itemStyle:{areaColor:'#28cc95',borderColor:'#fff',borderWidth:1.2}},select:{label:{show:true,color:'#fff'},itemStyle:{areaColor:'#28cc95'}},data:mapData}]}));
+    }catch(e){
+      const node=document.getElementById('vl-region-map');
+      if(node)node.innerHTML='<div class="vl-note">지역구 지도 표시 실패: '+esc(e.message||e)+'</div>';
+    }
+  };
+  loadMap();
   mountChart('vl-region-bars',base({grid:{left:135,right:30,top:15,bottom:20},xAxis:{type:'value',splitLine:{lineStyle:{color:'#252e3a'}}},yAxis:{type:'category',inverse:true,data:arr.slice(0,18).reverse().map(x=>x[0]),axisLabel:{width:125,overflow:'truncate'}},series:[{type:'bar',data:arr.slice(0,18).reverse().map((x,i)=>({value:x[1],itemStyle:{color:palette[i%palette.length],borderRadius:[0,5,5,0]}})),label:{show:true,position:'right',color:'#dce3ed'}}]}));
+  mountChart('vl-region-tree',base({tooltip:{formatter:p=>esc(p.name)+'<br><b>'+fmt(p.value)+'명</b>'},series:[{type:'treemap',data:arr.map((x,i)=>({name:x[0],value:x[1],itemStyle:{color:palette[i%palette.length]}})),roam:true,breadcrumb:{show:true},label:{show:true,color:'#101820',fontWeight:700,formatter:'{b}\\n{c}명'},upperLabel:{show:false},itemStyle:{borderColor:'#0b1017',borderWidth:2,gapWidth:2},levels:[{itemStyle:{borderWidth:2,gapWidth:2}}]}]}));
 }
 function renderDuration(el,d) {
   const days=d.bills.filter(x=>/^\d{8}$/.test(x.date.replaceAll('-',''))&&/^\d{8}$/.test(x.processed.replaceAll('-',''))).map(x=>{
