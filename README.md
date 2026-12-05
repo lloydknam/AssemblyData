@@ -25,6 +25,7 @@
 | 국회지도 | `#/prism/seat`, `#/prism/bill` | 트리맵 드릴다운: 정당 → 위원회 → 의원 / 위원회별 계류 | 저장본, BILLCNTCMIT |
 | AI | `#/ai` | 국회 자료·법제처 법령을 먼저 찾고 그 안에서만 답함 | TVBPMBILL11, /law |
 | 분석 | `#/analysis` | API 점검 품질 센터, 법안 처리 결과·처리 기간·위원회·월별 발의 분석 | `catalog/probe.txt`, `bills_lite.json.gz` |
+| 심층분석 | `#/insights` | 의원별 본회의 표결 참여·대표발의 지표, 발의주체-위원회-처리결과 흐름, 관심 의제 로컬 추적, 인쇄/PDF 보고서 | `bills_lite.json.gz`, `votes.json.gz`, 의원 인적사항 저장본 |
 | 원자료 | `#/data`, `#/api/{코드}` | 276종 목록, 점검 상태 배지, 기본 인자 자동 채움 | 전체 |
 
 ## 수집·점검
