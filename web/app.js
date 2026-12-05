@@ -1182,7 +1182,8 @@ async function viewPolicy(qp) {
     <p class="notice" id="pnote"></p></div>`;
   document.getElementById('pf').onsubmit = e => { e.preventDefault(); location.hash = hrefOf({ q: document.getElementById('pq').value.trim(), page: '' }); };
   let D, ms;
-  try { [D, ms] = await Promise.all([loadGz('policy'), members()]); }
+  let PM = {};
+  try { [D, ms, PM] = await Promise.all([loadGz('policy'), members(), loadGz('poster_map').then(x => x.map || {}, () => ({}))]); }
   catch (e) { fill('plist', fail('정책자료를 불러오지 못했습니다.')); fill('pkind', ''); fill('pcat', ''); return; }
   const byName = new Map(ms.map(m => [m.HG_NM, m]));
   const kcount = {}, inKind = [];
@@ -1208,10 +1209,15 @@ async function viewPolicy(qp) {
   };
   const link = r => r.url ? `<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.title)}</a>` : esc(r.title);
   // 포스터: 상세 페이지의 표지 주소를 control_no로 짐작해 브라우저가 직접 불러온다(저장·수집 없음). 없으면 칸을 지운다.
+  // 표지 주소는 data/poster_map.json.gz(상세 페이지에서 읽어 둔 것)를 우선 쓴다. 아직 읽지 않은 자료만 자료 번호로 짐작한 주소를 쓴다.
   const posterOf = r => {
-    const m = /control_no=PAMP(\d{10,})/.exec(r.url || '');
+    const m = /control_no=(PAMP\d{10,})/.exec(r.url || '');
     if (!m || !r.url.startsWith('https://ampos.nanet.go.kr')) return '';
-    const d = m[1];
+    if (Object.prototype.hasOwnProperty.call(PM, m[1])) {
+      const v = PM[m[1]] || '';
+      return v.startsWith('https://ampos.nanet.go.kr') ? v : '';
+    }
+    const d = m[1].slice(4);
     return `https://ampos.nanet.go.kr:7443/repo-link/apos/COVER/DLIB/PAMP/${d.slice(0, 4)}/${d.slice(4, 8)}/PAMP${d}/PAMP${d}.jpg`;
   };
   const item = r => {
