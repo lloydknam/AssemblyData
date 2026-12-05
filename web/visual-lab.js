@@ -167,11 +167,18 @@ function renderObsidianGraph(el,d) {
     if(proposerCache.has(billId))return proposerCache.get(billId);
     const p=(async()=>{
       const url='https://assembly-terminal.loydnam.workers.dev/raw/BILLINFOPPSR?age=22&BILL_ID='+encodeURIComponent(billId)+'&pSize=100&pIndex=1';
-      const response=await fetch(url,{cache:'no-store'});
-      if(!response.ok)throw new Error('공동발의자 조회 실패 ('+response.status+')');
-      const json=await response.json(),block=json.BILLINFOPPSR;
-      if(!block)throw new Error(json.RESULT?.MESSAGE||json.error||'공동발의자 자료가 없습니다.');
-      return block[1]?.row||[];
+      const readPage=async page=>{
+        const pageUrl='https://assembly-terminal.loydnam.workers.dev/raw/BILLINFOPPSR?age=22&BILL_ID='+encodeURIComponent(billId)+'&pSize=100&pIndex='+page;
+        const response=await fetch(pageUrl,{cache:'no-store'});
+        if(!response.ok)throw new Error('공동발의자 조회 실패 ('+response.status+')');
+        const json=await response.json(),block=json.BILLINFOPPSR;
+        if(!block)throw new Error(json.RESULT?.MESSAGE||json.error||'공동발의자 자료가 없습니다.');
+        const total=Number(block[0]?.head?.find(h=>'list_total_count'in h)?.list_total_count||0);
+        return {total,rows:block[1]?.row||[]};
+      };
+      const first=await readPage(1),pages=Math.min(5,Math.ceil(first.total/100));
+      const rest=await Promise.all(Array.from({length:Math.max(0,pages-1)},(_,i)=>readPage(i+2)));
+      return first.rows.concat(...rest.map(x=>x.rows));
     })();
     proposerCache.set(billId,p);
     p.catch(()=>proposerCache.delete(billId));
@@ -199,6 +206,14 @@ function renderObsidianGraph(el,d) {
       detail.innerHTML='<b>'+esc(node.name)+'</b><span>'+esc(error.message||'공동발의자 자료를 불러오지 못했습니다.')+'</span>';
     }
   };
+  const expandMemberBills=code=>{
+    const own=d.bills.filter(b=>b.proposer===code&&b.title);
+    own.forEach(b=>{
+      const bid='b:'+code+':'+b.id;
+      addNode({id:bid,name:b.title,kind:'대표발의 법안',category:3,symbolSize:10,itemStyle:{color:'#d5a85d'},billId:b.id,proposer:members.find(m=>m.code===code)?.name||code,result:b.result,committee:b.committee,date:b.date});
+      if(!allLinks.some(l=>l.source==='m:'+code&&l.target===bid))allLinks.push({source:'m:'+code,target:bid,kind:'대표발의'});
+    });
+  };
   const makeOption=(focus='',local=false)=>{
     let nodes=allNodes,links=allLinks;
     if(local&&focus){
@@ -223,7 +238,10 @@ function renderObsidianGraph(el,d) {
       if(n.kind==='의원'&&mode.value==='global'&&n.code)root.value=n.code;
     });
   };
-  const draw=()=>makeOption(root.value?'m:'+root.value:'',mode.value==='local');
+  const draw=()=>{
+    if(mode.value==='local'&&root.value)expandMemberBills(root.value);
+    makeOption(root.value?'m:'+root.value:'',mode.value==='local');
+  };
   mode.addEventListener('change',draw);root.addEventListener('change',draw);depth.addEventListener('change',draw);
   search.addEventListener('input',draw);
   $('#ob-reset').addEventListener('click',()=>{mode.value='global';root.value='';depth.value='2';search.value='';detail.innerHTML='<b>노드를 선택해 보세요.</b><span>법안 노드를 선택하면 국회 공개 API에서 공동발의자 전체를 불러옵니다.</span>';draw();});
