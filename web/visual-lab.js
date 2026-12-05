@@ -8,7 +8,7 @@ const PARTY = {'더불어민주당':'#3b82f6','국민의힘':'#ef4444','조국�
 let charts = [], active = 'overview', loaded = null, resizeObserver = null;
 const $ = (s, root=document) => root.querySelector(s);
 function shell() {
-  return '<div class="fade-in vl-root"><div class="crumb"><span class="lv">시각분석</span><ol><li><span class="cur"><span class="cn">국회 데이터 비주얼랩</span></span></li></ol></div><div class="vl-head"><div><div class="vl-eyebrow">ASSEMBLY DATA / VISUAL INTELLIGENCE</div><h2 class="page-h">국회 비주얼랩</h2><p class="page-sub">공개된 국회 데이터를 흐름·관계·시간·지역의 관점에서 탐색합니다.</p></div><div class="vl-live"><i></i> DATA-DRIVEN</div></div><div class="vl-filterbar" aria-label="공통 분석 필터"><label>기간 <select id="vlf-period"><option value="all">전체 기간</option><option value="3">최근 3개월</option><option value="6" selected>최근 6개월</option><option value="12">최근 1년</option><option value="24">최근 2년</option></select></label><label>위원회 <select id="vlf-committee"><option value="">전체 위원회</option></select></label><label>정당 <select id="vlf-party"><option value="">전체 정당</option></select></label><button type="button" class="btn" id="vlf-reset">필터 초기화</button><span id="vlf-count" aria-live="polite"></span></div><div class="vl-tabs" role="tablist" aria-label="시각분석 메뉴"><button class="on" data-vtab="overview">종합</button><button data-vtab="flow">법안 흐름</button><button data-vtab="keywords">정책 키워드</button><button data-vtab="network">관계망</button><button data-vtab="activity">의정활동</button><button data-vtab="region">지역 분포</button><button data-vtab="duration">처리기간</button></div><div id="vl-stage"><div class="vl-loading"><span></span> 국회 데이터를 분석하고 있습니다…</div></div><p class="vl-footnote">자료: 국회사무처 열린국회정보 Open API · 사이트에 저장된 22대 국회 집계자료 · 지표는 수집 범위 내 단순 집계이며 의정활동의 질적 평가나 인과관계를 뜻하지 않습니다.</p></div>';
+  return '<div class="fade-in vl-root"><div class="crumb"><span class="lv">시각분석</span><ol><li><span class="cur"><span class="cn">국회 데이터 비주얼랩</span></span></li></ol></div><div class="vl-head"><div><div class="vl-eyebrow">ASSEMBLY DATA / VISUAL INTELLIGENCE</div><h2 class="page-h">국회 비주얼랩</h2><p class="page-sub">공개된 국회 데이터를 흐름·관계·시간·지역의 관점에서 탐색합니다.</p></div><div class="vl-live"><i></i> DATA-DRIVEN</div></div><div class="vl-filterbar" aria-label="공통 분석 필터"><label>기간 <select id="vlf-period"><option value="all">전체 기간</option><option value="3">최근 3개월</option><option value="6" selected>최근 6개월</option><option value="12">최근 1년</option><option value="24">최근 2년</option></select></label><label>위원회 <select id="vlf-committee"><option value="">전체 위원회</option></select></label><label>정당 <select id="vlf-party"><option value="">전체 정당</option></select></label><button type="button" class="btn" id="vlf-reset">필터 초기화</button><span id="vlf-count" aria-live="polite"></span></div><div class="vl-tabs" role="tablist" aria-label="시각분석 메뉴"><button class="on" data-vtab="overview">종합</button><button data-vtab="flow">법안 흐름</button><button data-vtab="keywords">정책 키워드</button><button data-vtab="network">관계망</button><button data-vtab="obsidian">옵시디언 그래프</button><button data-vtab="activity">의정활동</button><button data-vtab="region">지역 분포</button><button data-vtab="duration">처리기간</button></div><div id="vl-stage"><div class="vl-loading"><span></span> 국회 데이터를 분석하고 있습니다…</div></div><p class="vl-footnote">자료: 국회사무처 열린국회정보 Open API · 사이트에 저장된 22대 국회 집계자료 · 지표는 수집 범위 내 단순 집계이며 의정활동의 질적 평가나 인과관계를 뜻하지 않습니다.</p></div>';
 }
 async function gz(name) {
   const r = await fetch('data/' + name + '.json.gz', {cache:'no-cache'});
@@ -126,6 +126,61 @@ function renderNetwork(el,d) {
   const parties={};people.forEach(m=>{const p=m.POLY_NM||'정당 미상';parties[p]=(parties[p]||0)+1;});
   mountChart('vl-network-party',base({grid:{left:105,right:25,top:16,bottom:18},xAxis:{type:'value',splitLine:{lineStyle:{color:'#252e3a'}}},yAxis:{type:'category',inverse:true,data:Object.keys(parties).sort((a,b)=>parties[a]-parties[b])},series:[{type:'bar',data:Object.entries(parties).sort((a,b)=>a[1]-b[1]).map(x=>({value:x[1],itemStyle:{color:PARTY[x[0]]||palette[3],borderRadius:[0,5,5,0]}})),label:{show:true,position:'right',color:'#dce3ed'}}]}));
 }
+function renderObsidianGraph(el,d) {
+  const counts={};
+  d.bills.forEach(b=>{if(b.proposer)counts[b.proposer]=(counts[b.proposer]||0)+1;});
+  const people=d.members.filter(m=>m.MONA_CD).slice().sort((a,b)=>(counts[b.MONA_CD]||0)-(counts[a.MONA_CD]||0)).slice(0,90);
+  const members=people.map(m=>({code:m.MONA_CD,name:m.HG_NM||m.MONA_CD,party:m.POLY_NM||'정당 미상',committee:(m.committees||[]).find(x=>!/특별|국정조사/.test(x))||(m.committees||[])[0]||'위원회 미상',bills:counts[m.MONA_CD]||0}));
+  const billByMember=new Map();
+  d.bills.filter(b=>b.proposer&&b.title).forEach(b=>{if(!billByMember.has(b.proposer))billByMember.set(b.proposer,[]);billByMember.get(b.proposer).push(b);});
+  const roots=members.map(m=>'<option value="'+esc(m.code)+'">'+esc(m.name)+' · '+esc(m.party)+'</option>').join('');
+  el.innerHTML='<section class="vl-card wide ob-graph-card"><div class="vl-cardhead"><div><h3>국회 관계 그래프</h3><p>옵시디언 Graph View 방식으로 의원·정당·위원회·대표발의 법안을 연결합니다.</p></div><span class="vl-cardmark">EXPLORER</span></div><div class="ob-controls"><label>탐색 방식 <select id="ob-mode"><option value="global">전체 그래프</option><option value="local">선택 의원 중심</option></select></label><label>중심 의원 <select id="ob-root"><option value="">의원 선택</option>'+roots+'</select></label><label>연결 범위 <select id="ob-depth"><option value="1">1단계</option><option value="2" selected>2단계</option></select></label><input id="ob-search" type="search" placeholder="의원·정당·위원회·법안 검색" aria-label="관계 그래프 검색"><button class="btn" id="ob-reset" type="button">초기화</button></div><div class="ob-legend"><span><i class="ob-dot member"></i>의원</span><span><i class="ob-dot party"></i>정당</span><span><i class="ob-dot committee"></i>위원회</span><span><i class="ob-dot bill"></i>대표발의 법안</span><span id="ob-count"></span></div><div id="vl-obsidian" class="vl-chart ob-canvas" role="img" aria-label="의원, 정당, 위원회, 법안의 관계 그래프"></div><div id="ob-detail" class="ob-detail" aria-live="polite"><b>노드를 선택해 보세요.</b><span>연결된 대상과 공개자료 기준 정보를 여기에 표시합니다.</span></div><div class="vl-note">관계는 공개된 의원 소속·대표발의자 필드를 바탕으로 구성했습니다. 공동발의자 전체, 정책적 협력, 인과관계를 뜻하지 않습니다. 화면 복잡도를 고려해 대표발의 건수 상위 의원 최대 90명과 의원별 대표발의 법안 최대 2건을 표시합니다.</div></section>';
+  const chartEl=$('#vl-obsidian'), detail=$('#ob-detail'), mode=$('#ob-mode'), root=$('#ob-root'), depth=$('#ob-depth'), search=$('#ob-search');
+  const allNodes=[],allLinks=[],memberMap=new Map();
+  const addNode=n=>{if(!allNodes.some(x=>x.id===n.id))allNodes.push(n);};
+  members.forEach(m=>{
+    const p='p:'+m.party,c='c:'+m.committee,mid='m:'+m.code;
+    addNode({id:p,name:m.party,kind:'정당',category:1,symbolSize:30,itemStyle:{color:PARTY[m.party]||'#8b8df8'}});
+    addNode({id:c,name:m.committee,kind:'위원회',category:2,symbolSize:23,itemStyle:{color:'#42b8c5'}});
+    addNode({id:mid,name:m.name,kind:'의원',category:0,symbolSize:Math.max(9,Math.min(20,9+Math.sqrt(m.bills))),itemStyle:{color:PARTY[m.party]||palette[0]},party:m.party,committee:m.committee,code:m.code,bills:m.bills});
+    allLinks.push({source:mid,target:p,kind:'소속 정당'},{source:mid,target:c,kind:'소속 위원회'});
+    memberMap.set(mid,m);
+    (billByMember.get(m.code)||[]).slice(0,2).forEach((b,i)=>{
+      const bid='b:'+m.code+':'+i;
+      addNode({id:bid,name:b.title,kind:'대표발의 법안',category:3,symbolSize:10,itemStyle:{color:'#d5a85d'},billId:b.id,proposer:m.name,result:b.result,committee:b.committee,date:b.date});
+      allLinks.push({source:mid,target:bid,kind:'대표발의'});
+    });
+  });
+  const makeOption=(focus='',local=false)=>{
+    let nodes=allNodes,links=allLinks;
+    if(local&&focus){
+      const one=new Set([focus]),two=new Set([focus]);
+      allLinks.forEach(l=>{if(l.source===focus)one.add(l.target);if(l.target===focus)one.add(l.source);});
+      one.forEach(id=>{allLinks.forEach(l=>{if(l.source===id)two.add(l.target);if(l.target===id)two.add(l.source);});});
+      const allowed=depth.value==='1'?one:two;
+      nodes=allNodes.filter(n=>allowed.has(n.id));links=allLinks.filter(l=>allowed.has(l.source)&&allowed.has(l.target));
+    }
+    const q=search.value.trim().toLocaleLowerCase();
+    if(q){const found=nodes.filter(n=>n.name.toLocaleLowerCase().includes(q));const ids=new Set(found.map(n=>n.id));found.forEach(n=>{allLinks.forEach(l=>{if(l.source===n.id)ids.add(l.target);if(l.target===n.id)ids.add(l.source);});});nodes=nodes.filter(n=>ids.has(n.id));links=links.filter(l=>ids.has(l.source)&&ids.has(l.target));}
+    $('#ob-count').textContent='노드 '+fmt(nodes.length)+'개 · 연결 '+fmt(links.length)+'개';
+    const chart=window.echarts.getInstanceByDom(chartEl)||window.echarts.init(chartEl);
+    chart.setOption(base({tooltip:{formatter:p=>p.dataType==='node'?'<b>'+esc(p.data.name)+'</b><br>'+esc(p.data.kind)+(p.data.party?'<br>'+esc(p.data.party):'')+(p.data.committee?'<br>'+esc(p.data.committee):''):'관계: '+esc(p.data.kind||'연결')},animationDuration:650,series:[{type:'graph',layout:'force',roam:true,draggable:true,scaleLimit:{min:.25,max:4},data:nodes,links,categories:[{name:'의원'},{name:'정당'},{name:'위원회'},{name:'대표발의 법안'}],force:{repulsion:260,gravity:.06,edgeLength:[45,130],layoutAnimation:true},edgeSymbol:['none','none'],lineStyle:{color:'source',opacity:.35,curveness:.12},label:{show:true,position:'right',color:'#dce3ed',fontSize:11,formatter:p=>p.data.kind==='대표발의 법안'?(p.data.name.length>20?p.data.name.slice(0,20)+'…':p.data.name):p.data.name},emphasis:{focus:'adjacency',lineStyle:{width:2,opacity:.85},label:{show:true,fontSize:13}}}]}),true);
+    chart.off('click');
+    chart.on('click',p=>{
+      if(p.dataType!=='node')return;
+      const n=p.data;
+      detail.innerHTML='<b>'+esc(n.name)+'</b><span>'+esc(n.kind||'')+(n.party?' · '+esc(n.party):'')+(n.committee?' · '+esc(n.committee):'')+(n.bills!=null?' · 대표발의 '+fmt(n.bills)+'건':'')+(n.billId?' · 의안번호 '+esc(n.billId):'')+(n.date?' · 발의 '+esc(n.date):'')+'</span>';
+      if(n.kind==='의원'&&mode.value==='local'){root.value=n.code;draw();}
+      if(n.kind==='의원'&&mode.value==='global'){root.value=n.code;}
+    });
+  };
+  const draw=()=>makeOption(root.value?'m:'+root.value:'',mode.value==='local');
+  mode.addEventListener('change',draw);root.addEventListener('change',draw);depth.addEventListener('change',draw);
+  search.addEventListener('input',draw);
+  $('#ob-reset').addEventListener('click',()=>{mode.value='global';root.value='';depth.value='2';search.value='';detail.innerHTML='<b>노드를 선택해 보세요.</b><span>연결된 대상과 공개자료 기준 정보를 여기에 표시합니다.</span>';draw();});
+  if(members.length)root.value=members[0].code;
+  draw();
+}
 function renderActivity(el,d) {
   const top=d.stats.slice().sort((a,b)=>b.bills-a.bills).slice(0,18);
   const avg=d.stats.reduce((a,x)=>a+x.attendance,0)/Math.max(1,d.stats.length);
@@ -203,7 +258,7 @@ async function ensureEcharts() {
   });
   return window.__assemblyEchartsPromise;
 }
-const RENDER={overview:renderOverview,flow:renderFlow,keywords:renderKeywords,network:renderNetwork,activity:renderActivity,region:renderRegion,duration:renderDuration};
+const RENDER={overview:renderOverview,flow:renderFlow,keywords:renderKeywords,network:renderNetwork,obsidian:renderObsidianGraph,activity:renderActivity,region:renderRegion,duration:renderDuration};
 async function show(tab,host,d) {
   active=tab;dispose();
   document.querySelectorAll('[data-vtab]').forEach(b=>{const on=b.dataset.vtab===tab;b.classList.toggle('on',on);b.setAttribute('aria-selected',String(on));});
