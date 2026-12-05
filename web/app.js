@@ -767,20 +767,19 @@ async function viewMember(mona) {
   const c0 = m.CMIT_LIST[0];
   // 약력은 한 카드에 접어 둔다 (의정 활동을 먼저 보이도록). 첫 묶음만 펼친다.
   const secs = memSections(m.MEM_TITLE);
-  const cv = secs.length ? `<section class="card"><h2 class="sec-h">약력</h2>${secs.map((s, i) => `<details class="fold"${i === 0 ? ' open' : ''}><summary>${esc(s.h)} <small class="sub">${s.items.length}</small></summary><ul class="cv">${s.items.map(x => `<li>${esc(x)}</li>`).join('')}</ul></details>`).join('')}</section>` : '';
+  const cv = secs.length ? `<div class="cvin">${secs.map((s, i) => `<details class="fold"${i === 0 ? ' open' : ''}><summary>${esc(s.h)} <small class="sub">${s.items.length}</small></summary><ul class="cv">${s.items.map(x => `<li>${esc(x)}</li>`).join('')}</ul></details>`).join('')}</div>` : '';
   app.innerHTML = `<div class="fade-in">${crumb([{ l: '국회', n: '22대', h: '#/' }, { l: '정당', n: m.POLY_NM, h: `#/members?p=${E(m.POLY_NM)}` }, ...(c0 ? [{ l: '위원회', n: shortCmit(c0), h: `#/cmit/${E(c0)}` }] : []), { l: '의원', n: m.HG_NM }])}
     <section class="card"><div class="prof">${ava(m)}<div><h2 class="page-h" style="margin:0">${esc(m.HG_NM)} <small class="sub">${esc(m.HJ_NM)}</small></h2>
       <div class="m sub"><span style="color:${pc(m.POLY_NM)};font-weight:700">${esc(m.POLY_NM)}</span> · ${esc(m.ORIG_NM)} · ${esc(m.REELE_GBN_NM)}</div></div></div>
       <div class="chips">${m.CMIT_LIST.map(c => `<a href="#/cmit/${E(c)}">${esc(c)}</a>`).join('')}</div>
-      <dl class="dl"><dt>당선 대수</dt><dd>${esc(m.UNITS)}</dd><dt>선거구 구분</dt><dd>${esc(m.ELECT_GBN_NM)}</dd><dt>영문 이름</dt><dd>${esc(nz(m.ENG_NM))}</dd><dt>지역구</dt><dd>${esc(m.ORIG_NM)}</dd><dt>성별·출생</dt><dd>${esc(m.SEX_GBN_NM)} · ${esc(m.BTH_DATE)}${nz(m.BTH_GBN_NM) ? ' (' + esc(m.BTH_GBN_NM) + ')' : ''}</dd>${nz(m.JOB_RES_NM) ? `<dt>직책</dt><dd>${esc(m.JOB_RES_NM)}</dd>` : ''}</dl></section>
+      <dl class="dl"><dt>당선 대수</dt><dd>${esc(m.UNITS)}</dd><dt>선거구 구분</dt><dd>${esc(m.ELECT_GBN_NM)}</dd><dt>영문 이름</dt><dd>${esc(nz(m.ENG_NM))}</dd><dt>지역구</dt><dd>${esc(m.ORIG_NM)}</dd><dt>성별·출생</dt><dd>${esc(m.SEX_GBN_NM)} · ${esc(m.BTH_DATE)}${nz(m.BTH_GBN_NM) ? ' (' + esc(m.BTH_GBN_NM) + ')' : ''}</dd>${nz(m.JOB_RES_NM) ? `<dt>직책</dt><dd>${esc(m.JOB_RES_NM)}</dd>` : ''}</dl>${cv}</section>
     <div class="kpis" id="mk">${skel(1)}</div>
     <section class="card" style="margin-top:14px"><h2 class="sec-h">본회의 표결 성향 <small>22대 전체 표결 기준</small></h2><div id="mstrip">${skel(3)}</div></section>
-    <div class="grid2" id="msimw"></div>
+    <section class="card" id="mpol"><h2 class="sec-h">정책 활동 <small>22대 의정보고서·정책세미나·정책자료집</small><a class="more" href="#/policy?q=${E(m.HG_NM)}">정책 메뉴에서 보기 ›</a></h2><div id="mpolb">${skel(4)}</div></section>
     <div class="grid2" style="margin-top:14px">
       <section class="card"><h2 class="sec-h">최근 본회의 표결 <small>최근 10건</small></h2><div id="mvote">${skel(5)}</div></section>
-      <section class="card"><h2 class="sec-h">대표발의 법안 <small id="mbn"></small></h2><div id="mtrend"></div><div id="mbill">${skel(5)}</div></section>
+      <section class="card"><h2 class="sec-h">대표발의 법안 <small id="mbn"></small></h2><div id="mtrend"></div><div id="mbcm"></div><div id="mbill">${skel(5)}</div></section>
     </div>
-    ${cv}
     <section class="card"><h2>같은 위원회 의원 <small>${esc(c0 || '')}</small></h2><div class="chips">${c0 ? ms.filter(x => x !== m && x.CMIT_LIST.includes(c0)).sort((a, b) => pord(a.POLY_NM) - pord(b.POLY_NM))
       .map(x => `<a href="#/member/${E(x.MONA_CD)}" style="border-color:${pc(x.POLY_NM)}">${ava(x, 18, true)}${esc(x.HG_NM)}</a>`).join('') : ''}</div></section>
     <p class="notice">출처: 열린국회정보 국회의원 인적사항·발의법률안·본회의 표결정보</p></div>`;
@@ -808,17 +807,6 @@ async function viewMember(mona) {
       + rankStrip(peers.map(t => t.attend), st.attend, { label: '출석률', gl: '출석률', color: pc(m.POLY_NM) })
       + rankStrip(peers.map(t => t.loyal), st.loyal, { label: '당 다수 의견과 같은 선택', gl: '당 다수 의견', color: pc(m.POLY_NM) })
       + `<p class="notice">점 하나가 의원 한 명입니다. 세로선은 중앙값. '당 다수 의견'은 같은 정당 의원들이 가장 많이 고른 선택으로, 공식 당론과 다를 수 있습니다. 표결 ${fmt(V.all.length)}건 가운데 의원별 기록 ${fmt(V.bills.length)}건 반영 · 갱신 ${esc(V.updated)}</p>`);
-    // 투표가 가장 비슷한·다른 의원 (둘 다 찬성·반대·기권한 표결만 비교)
-    const sim = [];
-    for (const o of V.mem) {
-      if (o.c === mona || !ms.some(x => x.MONA_CD === o.c)) continue;
-      let both = 0, same = 0;
-      for (const b of V.bills) { const a = b.v[me.i], c = b.v[o.i]; if ('YNA'.includes(a) && a !== ' ' && 'YNA'.includes(c) && c !== ' ') { both++; if (a === c) same++; } }
-      if (both >= 30) sim.push({ o, r: same / both, both });
-    }
-    sim.sort((a, b) => b.r - a.r);
-    const li = x => `<a class="brow" href="#/member/${E(x.o.c)}"><span class="l">${esc(x.o.n)} <small style="color:${pc(x.o.p)}">${esc(x.o.p.replace('더불어민주당', '민주').replace('국민의힘', '국힘'))}</small></span><div class="bar"><i data-w="${(x.r * 100).toFixed(1)}" style="background:${pc(x.o.p)}"></i></div><b>${(x.r * 100).toFixed(0)}%</b></a>`;
-    fill('msimw', `<section class="card"><h2>투표가 가장 비슷한 의원</h2>${sim.slice(0, 6).map(li).join('')}</section><section class="card"><h2>투표가 가장 다른 의원</h2>${sim.slice(-6).reverse().map(li).join('')}<p class="sub">둘 다 참여한 표결에서 같은 선택을 한 비율</p></section>`);
     DL.mvotes = () => downloadCSV(`${m.HG_NM}_본회의_표결`, ['처리일', '의안명', '결과', '이 의원의 선택', '당 다수 의견'],
       V.bills.filter(b => b.v[me.i] && b.v[me.i] !== ' ').map(b => [b.dt, b.nm, b.res, V.stat && { Y: '찬성', N: '반대', A: '기권', '-': '불참' }[b.v[me.i]], { Y: '찬성', N: '반대', A: '기권' }[b.line[me.p]] || '']));
     const pm = {}; V.bills.forEach(b => { const c = b.v[me.i]; if (!c || c === ' ') return; const k = ym(b.dt); const a = pm[k] = pm[k] || [0, 0]; a[1]++; if (c !== '-') a[0]++; });
@@ -826,11 +814,16 @@ async function viewMember(mona) {
     document.getElementById('mstrip').insertAdjacentHTML('beforeend', `<h3 class="h3">달마다 본회의 표결 참여율</h3><div id="mpart"></div><div class="toolbar">${dlBtn('mvotes', '이 의원의 전체 표결 CSV')}</div>`);
     lineChart('mpart', pl, [{ name: '참여율(%)', color: pc(m.POLY_NM), values: pl.map(k => Math.round(pm[k][0] / pm[k][1] * 100)) }], { h: 140, max: 100, label: '달마다 표결 참여율', fmtX: (l, full) => full ? `${l.slice(0, 4)}년 ${+l.slice(5)}월` : `${l.slice(2, 4)}.${l.slice(5)}` });
   }).catch(() => fill('mstrip', '<p class="sub">표결 집계를 준비하고 있습니다. 매일 새벽 갱신됩니다.</p>'));
+  memberPolicy(m, fill);
   billsLite().then(B => {
     const labels = months('2024-05', ym(todayKST()));
     const mm = {}; B.rows.forEach(r => { if (r.mona === mona) mm[ym(r.dt)] = (mm[ym(r.dt)] || 0) + 1; });
     const vals = labels.map(l => mm[l] || 0);
     if (vals.some(Boolean)) lineChart('mtrend', labels, [{ name: '달마다 대표발의', color: pc(m.POLY_NM), values: vals }], { h: 150, fmtX: (l, full) => full ? `${l.slice(0, 4)}년 ${+l.slice(5)}월` : `${l.slice(2, 4)}.${l.slice(5)}` });
+    // 대표발의 법안이 어느 위원회로 갔나 (관심 분야) + 위원회별 가결 비율
+    const cm = {}; B.rows.forEach(r => { if (r.mona === mona && r.cm) { const c = cm[r.cm] = cm[r.cm] || [0, 0]; c[0]++; if (/가결|대안반영|수정안반영/.test(r.res || '')) c[1]++; } });
+    const top = Object.entries(cm).sort((a, b) => b[1][0] - a[1][0]).slice(0, 5), mx = top[0]?.[1][0] || 1;
+    if (top.length) fill('mbcm', `<h3 class="h3">어느 위원회로 갔나 <small class="sub">대표발의 법안 소관 위원회 · 진한 부분은 반영·가결</small></h3>${top.map(([c, [n, ok]]) => `<a class="brow" href="#/cmit/${E(c)}"><span class="l">${esc(shortCmit(c))}</span><div class="bar"><i data-w="${pct(n, mx)}" style="background:color-mix(in srgb,${pc(m.POLY_NM)} 35%,transparent)"></i><i class="ok" data-w="${pct(ok, mx)}" style="background:${pc(m.POLY_NM)}"></i></div><b>${fmt(n)}</b></a>`).join('')}`);
   }).catch(() => { });
 
   const [b] = await Promise.all([billP, voteP]);
@@ -1186,6 +1179,40 @@ async function viewConf(id) {
 /* ================= 정책: 국회의원 정책자료 (분야별) ================= */
 const POLICY_PER = 30;
 const pubName = p => { const m = nz(p).match(/^[\[［\s]*(.+?)\s*(?:의원실|의원)/); return m ? m[1].trim() : ''; };
+function posterUrl(r, PM = {}) {
+  const m = /control_no=(PAMP\d{10,})/.exec(r.url || '');
+  if (!m || !r.url.startsWith('https://ampos.nanet.go.kr')) return '';
+  if (Object.prototype.hasOwnProperty.call(PM, m[1])) {
+    const v = PM[m[1]] || '';
+    return v.startsWith('https://ampos.nanet.go.kr') ? v : '';
+  }
+  const d = m[1].slice(4);
+  return `https://ampos.nanet.go.kr:7443/repo-link/apos/COVER/DLIB/PAMP/${d.slice(0, 4)}/${d.slice(4, 8)}/PAMP${d}/PAMP${d}.jpg`;
+}
+// 의원 화면: 22대(2024-05-30~)에 의원실 이름으로 낸 정책자료. 동명이인을 피하려고 22대 기간만 센다.
+function memberPolicy(m, fill) {
+  Promise.all([loadGz('policy'), loadGz('poster_map').then(x => x.map || {}, () => ({}))]).then(([D, PM]) => {
+    const mine = D.rows.filter(r => r.pub && pubName(r.pub) === m.HG_NM && (r.date || '').replace(/\./g, '-') >= '2024-05-30')
+      .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+    if (!mine.length) { fill('mpolb', `<p class="sub">22대 들어 ${esc(m.HG_NM)} 의원실 이름으로 올라온 정책자료가 아직 없습니다.</p>`); return; }
+    const kc = {}, cc = {};
+    mine.forEach(r => { kc[r.kind] = (kc[r.kind] || 0) + 1; if (r.cat && r.cat !== '기타') cc[r.cat] = (cc[r.cat] || 0) + 1; });
+    const kinds = ['의정보고서', '정책세미나', '정책자료집'].filter(k => kc[k]);
+    const cats = Object.entries(cc).sort((a, b) => b[1] - a[1]).slice(0, 5), cmax = cats[0]?.[1] || 1;
+    // 같은 제목이 의정보고서·정책세미나로 두 번 올라오는 경우가 많아 제목으로 묶는다
+    const seenT = new Map();
+    mine.forEach(r => { const k = r.title.replace(/\s+/g, ''); const o = seenT.get(k); if (o) { if (!o.kinds.includes(r.kind)) o.kinds.push(r.kind); if (!posterUrl(o, PM) && posterUrl(r, PM)) Object.assign(o, { url: r.url }); } else seenT.set(k, { ...r, kinds: [r.kind] }); });
+    const uniq = [...seenT.values()];
+    const item = r => {
+      const pz = posterUrl(r, PM);
+      return `<a class="ppost" href="${esc(r.url)}" target="_blank" rel="noopener">${pz ? `<span class="pp-img"><img src="${esc(pz)}" alt="" loading="lazy" decoding="async" onerror="this.parentNode.classList.add('none');this.remove()"></span>` : '<span class="pp-img none"></span>'}
+        <span class="pp-t">${esc(r.title)}</span><span class="pp-m">${r.kinds.map(k => `<span class="tag">${esc(k.replace('정책', ''))}</span>`).join('')}${esc(r.date || '')}</span></a>`;
+    };
+    fill('mpolb', `<div class="kpis"><div class="kpi"><b>${fmt(mine.length)}</b><span>22대 정책자료</span></div>${kinds.map(k => `<a class="kpi" href="#/policy?q=${E(m.HG_NM)}&k=${E(k)}"><b>${fmt(kc[k])}</b><span>${esc(k)}</span></a>`).join('')}</div>
+      ${cats.length ? `<h3 class="h3">관심 분야 <small class="sub">자료 제목으로 나눈 분야</small></h3>${cats.map(([c, n]) => `<a class="brow" href="#/policy?q=${E(m.HG_NM)}&cat=${E(c)}"><span class="l">${esc(c)}</span><div class="bar"><i data-w="${pct(n, cmax)}" style="background:${pc(m.POLY_NM)}"></i></div><b>${fmt(n)}</b></a>`).join('')}` : ''}
+      <h3 class="h3">최근 자료</h3><div class="ppgrid">${uniq.slice(0, 6).map(item).join('')}</div>`);
+  }).catch(() => fill('mpolb', '<p class="sub">정책자료를 불러오지 못했습니다.</p>'));
+}
 async function viewPolicy(qp) {
   const q = qp.get('q') || '', cat = qp.get('cat') || '', k = qp.get('k') || '', page = Math.max(1, +(qp.get('page') || 1));
   const keep = { ...(q && { q }), ...(cat && { cat }), ...(k && { k }) };
@@ -1229,16 +1256,7 @@ async function viewPolicy(qp) {
   const link = r => r.url ? `<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.title)}</a>` : esc(r.title);
   // 포스터: 상세 페이지의 표지 주소를 control_no로 짐작해 브라우저가 직접 불러온다(저장·수집 없음). 없으면 칸을 지운다.
   // 표지 주소는 data/poster_map.json.gz(상세 페이지에서 읽어 둔 것)를 우선 쓴다. 아직 읽지 않은 자료만 자료 번호로 짐작한 주소를 쓴다.
-  const posterOf = r => {
-    const m = /control_no=(PAMP\d{10,})/.exec(r.url || '');
-    if (!m || !r.url.startsWith('https://ampos.nanet.go.kr')) return '';
-    if (Object.prototype.hasOwnProperty.call(PM, m[1])) {
-      const v = PM[m[1]] || '';
-      return v.startsWith('https://ampos.nanet.go.kr') ? v : '';
-    }
-    const d = m[1].slice(4);
-    return `https://ampos.nanet.go.kr:7443/repo-link/apos/COVER/DLIB/PAMP/${d.slice(0, 4)}/${d.slice(4, 8)}/PAMP${d}/PAMP${d}.jpg`;
-  };
+  const posterOf = r => posterUrl(r, PM);
   const item = r => {
     const mm = memberOf(r);
     const av = mm ? `<a class="pava" href="#/member/${E(mm.MONA_CD)}" aria-label="${esc(mm.HG_NM)} 의원 상세">${ava(mm, 56)}</a>` : '';
