@@ -2,6 +2,11 @@ name: poster-scrape
 # 정책자료 상세 페이지의 표지(포스터) 주소를 최신 자료부터 하루 400건씩 적는다. 이미지는 저장하지 않음.
 on:
   workflow_dispatch:
+    inputs:
+      max:
+        description: "이번에 열 최대 건수 (비우면 400)"
+        required: false
+        default: "400"
   schedule:
     - cron: "5 22 * * *"   # 매일 07:05 KST (정책 수집 뒤)
 permissions:
@@ -21,7 +26,7 @@ jobs:
           python-version: "3.12"
       - name: 표지 주소 찾기
         env:
-          POSTER_MAX: "400"
+          POSTER_MAX: ${{ inputs.max || '400' }}
         run: python3 collector/poster_scrape.py
       - name: 커밋
         run: |

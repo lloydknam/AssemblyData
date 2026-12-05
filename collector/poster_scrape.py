@@ -41,8 +41,10 @@ def get(url):
 
 
 def load_map():
+    """표지를 찾은 자료만 남긴다. 빈 값은 다음에 다시 연다."""
     if os.path.exists(OUT):
-        return json.load(gzip.open(OUT)).get("map", {})
+        m = json.load(gzip.open(OUT)).get("map", {})
+        return {k: v for k, v in m.items() if v}
     return {}
 
 
@@ -80,7 +82,7 @@ def main():
         if len(todo) >= MAX:
             break
     print(f"이번 실행 대상 {len(todo)}건 (이미 적은 {len(m)}건)")
-    done = found = errors = streak = 0
+    done = found = errors = streak = debug = 0
     for k, u in todo:
         if time.time() - t0 > BUDGET_SEC:
             print("시간 예산을 넘어 여기서 멈춥니다. 나머지는 다음 날.")
@@ -90,6 +92,13 @@ def main():
             _, html = get(u)
             cov = pick(html, u, k)
             streak = 0
+            if debug < 2:
+                debug += 1
+                head = html.split(RELATED, 1)[0]
+                print(f"[점검] {k} 길이 {len(html)} · COVER 글자 {html.count('/repo-link/apos/COVER/')} · 관련 목록 위치 {html.find(RELATED)} · 머리 부분 img {len(IMG.findall(head))}개")
+                for src in IMG.findall(head)[:8]:
+                    print("   img:", src[:140])
+                print("   고른 표지:", cov[:140])
         except Exception as e:
             errors += 1
             streak += 1
