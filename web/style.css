@@ -701,3 +701,16 @@ footer .vcount .hits{display:inline-block;line-height:0}
  .vl-insight{display:block}.vl-insight b{display:block;margin-bottom:3px}
 }
 @media(prefers-reduced-motion:reduce){.vl-loading span{animation:none}}
+
+/* ---------- 비주얼랩: 공통 필터·확대·내보내기 ---------- */
+.vl-filterbar{display:flex;align-items:end;gap:9px;flex-wrap:wrap;padding:13px 15px;margin:0 0 14px;background:linear-gradient(135deg,rgba(40,204,149,.09),rgba(85,168,255,.06));border:1px solid var(--line);border-radius:16px}
+.vl-filterbar label{display:grid;gap:4px;color:var(--sub);font-size:12px;font-weight:700}
+.vl-filterbar select{min-width:130px;max-width:220px;background:var(--card);color:var(--ink);border:1px solid var(--line2);border-radius:9px;padding:8px 10px;font:inherit;font-size:13px}
+.vl-filterbar #vlf-count{margin-left:auto;color:var(--accent);font-size:12px;font-weight:700}
+.vl-cardtools{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.vl-tool{border:1px solid var(--line2);background:transparent;color:var(--sub);border-radius:7px;padding:4px 8px;font:inherit;font-size:11px;cursor:pointer}
+.vl-tool:hover{border-color:var(--accent);color:var(--accent)}
+.vl-expanded{position:fixed!important;z-index:1000;inset:12px!important;overflow:auto;background:var(--bg);padding:20px;border:1px solid var(--line2);border-radius:18px;box-shadow:0 24px 90px #000b}
+.vl-expanded .vl-chart{min-height:calc(100dvh - 170px)!important;height:calc(100dvh - 170px)!important}
+.vl-expanded .vl-chart>div{height:100%!important}
+@media(max-width:640px){.vl-filterbar{align-items:stretch}.vl-filterbar label{flex:1 1 42%}.vl-filterbar select{width:100%;max-width:none}.vl-filterbar #vlf-count{width:100%;margin:0}.vl-cardtools{gap:4px}.vl-cardmark{display:none}.vl-expanded{inset:5px!important;padding:10px}.vl-expanded .vl-chart{min-height:calc(100dvh - 140px)!important;height:calc(100dvh - 140px)!important}}
