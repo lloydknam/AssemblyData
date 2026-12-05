@@ -441,6 +441,18 @@ function ava(m, size = 64, inl = false) {
   const img = cd ? `<img src="assets/members/${E(cd)}.jpg" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : '';
   return `<span class="ava${inl ? ' inl' : ''}" style="--pc:${pc(m.POLY_NM)};width:${size}px;height:${size}px;font-size:${Math.round(size * .42)}px" aria-hidden="true"><em>${esc(nz(m.HG_NM).slice(0, 1))}</em>${img}${tag}</span>`;
 }
+// 의원 약력(MEM_TITLE): "■ 학력", "■ 주요경력"처럼 머리글로 나뉜 글. 사무실 주소 등 연락처에 가까운 블록은 뺀다.
+function memSections(t) {
+  const out = []; let cur = null;
+  for (const raw of nz(t).split(/\r?\n/)) {
+    const line = raw.trim();
+    if (!line) continue;
+    const h = line.match(/^■\s*([^:：]+?)\s*[:：]?\s*$/);
+    if (h) { cur = { h: h[1].replace(/\s+/g, ' '), items: [] }; out.push(cur); }
+    else { if (!cur) { cur = { h: '약력', items: [] }; out.push(cur); } cur.items.push(line); }
+  }
+  return out.filter(s => s.items.length && !/사무실|연락|주소|전화|이메일/.test(s.h));
+}
 async function viewMembers(sub = 'list', qp) {
   const ms = await members();
   const tab = (k, n) => `<button data-t="${k}" class="${sub === k ? 'on' : ''}">${n}</button>`;
@@ -571,11 +583,13 @@ async function viewMember(mona) {
   const m = ms.find(x => x.MONA_CD === mona);
   if (!m) return notFound();
   const c0 = m.CMIT_LIST[0];
+  const cv = memSections(m.MEM_TITLE).map(s => `<section class="card" style="margin-top:14px"><h2 class="sec-h">${esc(s.h)}</h2><ul class="cv">${s.items.map(x => `<li>${esc(x)}</li>`).join('')}</ul></section>`).join('');
   app.innerHTML = `<div class="fade-in">${crumb([{ l: '국회', n: '22대', h: '#/' }, { l: '정당', n: m.POLY_NM, h: `#/members?p=${E(m.POLY_NM)}` }, ...(c0 ? [{ l: '위원회', n: shortCmit(c0), h: `#/cmit/${E(c0)}` }] : []), { l: '의원', n: m.HG_NM }])}
     <section class="card"><div class="prof">${ava(m)}<div><h2 class="page-h" style="margin:0">${esc(m.HG_NM)} <small class="sub">${esc(m.HJ_NM)}</small></h2>
       <div class="m sub"><span style="color:${pc(m.POLY_NM)};font-weight:700">${esc(m.POLY_NM)}</span> · ${esc(m.ORIG_NM)} · ${esc(m.REELE_GBN_NM)}</div></div></div>
       <div class="chips">${m.CMIT_LIST.map(c => `<a href="#/cmit/${E(c)}">${esc(c)}</a>`).join('')}</div>
       <dl class="dl"><dt>당선 대수</dt><dd>${esc(m.UNITS)}</dd><dt>선거구 구분</dt><dd>${esc(m.ELECT_GBN_NM)}</dd><dt>성별·출생</dt><dd>${esc(m.SEX_GBN_NM)} · ${esc(m.BTH_DATE)}</dd>${nz(m.JOB_RES_NM) ? `<dt>직책</dt><dd>${esc(m.JOB_RES_NM)}</dd>` : ''}</dl></section>
+    ${cv}
     <div class="kpis" id="mk">${skel(1)}</div>
     <section class="card" style="margin-top:14px"><h2 class="sec-h">본회의 표결 성향 <small>22대 전체 표결 기준</small></h2><div id="mstrip">${skel(3)}</div></section>
     <div class="grid2" id="msimw"></div>
