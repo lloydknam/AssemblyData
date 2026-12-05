@@ -1912,6 +1912,7 @@ function route() {
     if (a === 'cmit') return viewCmit(b);
     if (a === 'prism') return viewPrism(parts);
     if (a === 'ai') return viewAi();
+    if (a === 'analysis') return import('./analysis.js').then(({ renderAnalysis }) => renderAnalysis(app));
     if (a === 'data' || a === 'all') return viewData();
     if (a === 'api') return viewApi(b);
     // 예전 주소
