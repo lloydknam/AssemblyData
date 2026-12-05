@@ -1,0 +1,70 @@
+{
+ "checked": "2026-12-05 12:38 KST",
+ "robots_status": 200,
+ "robots_head": [],
+ "allowed_by_robots": true,
+ "pages": [
+  {
+   "path": ":7443/materialSeminarDetail.do?control_no=PAMP1000009598",
+   "status": 200,
+   "img_src": [
+    "/resources/img/main/logo-01.png",
+    "/resources/img/main/logo-02.svg",
+    "/resources/img/main/logo-01.png",
+    "https://ampos.nanet.go.kr:7443/repo-link/apos/COVER/DLIB/PAMP/1000/0095/PAMP1000009598/PAMP1000009598.jpg",
+    "/apos2020/congressImg/CONGRESS_PHOTO_G1802239_202411171401.jpg",
+    "https://ampos.nanet.go.kr:7443/repo-link/apos/COVER/2026/APOS_COVER1788436373684.jpg",
+    "https://ampos.nanet.go.kr:7443/repo-link/apos/COVER/2026/APOS_COVER1782718185135.png",
+    "https://ampos.nanet.go.kr:7443/repo-link/apos/COVER/2026/APOS_COVER1776385636565.png",
+    "https://ampos.nanet.go.kr:7443/repo-link/apos/COVER/2026/APOS_COVER1785827444654.png",
+    "https://ampos.nanet.go.kr:7443/repo-link/apos/COVER/2026/APOS_COVER1773207252431.png",
+    "https://ampos.nanet.go.kr:7443/repo-link/apos/COVER/2026/APOS_COVER1768187867142.png",
+    "https://ampos.nanet.go.kr:7443/repo-link/apos/COVER/2025/APOS_COVER1764908895773.png",
+    "https://ampos.nanet.go.kr:7443/repo-link/apos/COVER/2025/APOS_COVER1761637966232.jpg",
+    "https://ampos.nanet.go.kr:7443/repo-link/apos/COVER/2026/APOS_COVER1782711325167.png",
+    "https://ampos.nanet.go.kr:7443/repo-link/apos/COVER/2025/APOS_COVER1762409564199.png"
+   ],
+   "og_image": []
+  },
+  {
+   "path": ":7443/materialSeminarDetail.do?control_no=PAMP1000006088",
+   "status": 200,
+   "img_src": [
+    "/resources/img/main/logo-01.png",
+    "/resources/img/main/logo-02.svg",
+    "/resources/img/main/logo-01.png",
+    "https://ampos.nanet.go.kr:7443/repo-link/apos/COVER/DLIB/PAMP/1000/0060/PAMP1000006088/PAMP1000006088.jpg",
+    "/apos2020/congressImg/CONGRESS_PHOTO_G1802243.jpg",
+    "https://ampos.nanet.go.kr:7443/repo-link/apos/COVER/DLIB/PAMP/1000/0402/PAMP1000040206/PAMP1000040206.jpg",
+    "https://ampos.nanet.go.kr:7443/repo-link/apos/COVER/DLIB/PAMP/1000/0330/PAMP1000033044/PAMP1000033044.jpg",
+    "https://ampos.nanet.go.kr:7443/repo-link/apos/COVER/DLIB/PAMP/1000/0399/PAMP1000039914/PAMP1000039914.jpg",
+    "https://ampos.nanet.go.kr:7443/repo-link/apos/COVER/DLIB/PAMP/1000/0399/PAMP1000039913/PAMP1000039913.jpg",
+    "https://ampos.nanet.go.kr:7443/repo-link/apos/COVER/DLIB/PAMP/1000/0320/PAMP1000032097/PAMP1000032097.jpg",
+    "https://ampos.nanet.go.kr:7443/repo-link/apos/COVER/DLIB/PAMP/1000/0402/PAMP1000040205/PAMP1000040205.jpg",
+    "https://ampos.nanet.go.kr:7443/repo-link/apos/COVER/DLIB/PAMP/1000/0316/PAMP1000031678/PAMP1000031678.jpg",
+    "https://ampos.nanet.go.kr:7443/repo-link/apos/COVER/DLIB/PAMP/1000/0337/PAMP1000033756/PAMP1000033756.jpg",
+    "https://ampos.nanet.go.kr:7443/repo-link/apos/COVER/DLIB/PAMP/1000/0305/PAMP1000030550/PAMP1000030550.jpg",
+    "https://ampos.nanet.go.kr:7443/repo-link/apos/COVER/DLIB/PAMP/1000/0307/PAMP1000030735/PAMP1000030735.jpg"
+   ],
+   "og_image": []
+  },
+  {
+   "path": ":7443/materialSeminarDetail.do?control_no=PAMP1000005890",
+   "status": 200,
+   "img_src": [
+    "/resources/img/main/logo-01.png",
+    "/resources/img/main/logo-02.svg",
+    "/resources/img/main/logo-01.png",
+    "https://ampos.nanet.go.kr:7443/repo-link/apos/COVER/DLIB/PAMP/1000/0058/PAMP1000005890/PAMP1000005890.jpg",
+    "/apos2020/congressImg/CONGRESS_PHOTO_G1613136.jpg",
+    "/resources/img/btn_close_green.png",
+    "/resources/img/ico_t.png",
+    "/resources/img/ico_f.png",
+    "/resources/img/ico_k.png",
+    "/resources/img/ico_l.png",
+    "/resources/img/common/foot-logo.png"
+   ],
+   "og_image": []
+  }
+ ]
+}
