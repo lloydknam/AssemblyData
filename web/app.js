@@ -1207,10 +1207,19 @@ async function viewPolicy(qp) {
     return mm ? `<a class="pub" href="#/member/${E(mm.MONA_CD)}">${esc(r.pub)}</a>` : esc(r.pub || '');
   };
   const link = r => r.url ? `<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.title)}</a>` : esc(r.title);
+  // 포스터: 상세 페이지의 표지 주소를 control_no로 짐작해 브라우저가 직접 불러온다(저장·수집 없음). 없으면 칸을 지운다.
+  const posterOf = r => {
+    const m = /control_no=PAMP(\d{10,})/.exec(r.url || '');
+    if (!m || !r.url.startsWith('https://ampos.nanet.go.kr')) return '';
+    const d = m[1];
+    return `https://ampos.nanet.go.kr:7443/repo-link/apos/COVER/DLIB/PAMP/${d.slice(0, 4)}/${d.slice(4, 8)}/PAMP${d}/PAMP${d}.jpg`;
+  };
   const item = r => {
     const mm = memberOf(r);
     const av = mm ? `<a class="pava" href="#/member/${E(mm.MONA_CD)}" aria-label="${esc(mm.HG_NM)} 의원 상세">${ava(mm, 56)}</a>` : '';
-    return `<div class="item pitem">${av}<div class="pbody"><div class="t">${link(r)}</div><div class="m"><span class="tag">${esc(r.kind)}</span><span>${pubHtml(r)}</span><span>${esc(r.date || '')}</span><span class="tag">${esc(r.cat)}</span></div></div></div>`;
+    const pz = posterOf(r);
+    const pster = pz ? `<a class="pposter" href="${esc(r.url)}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="${esc(pz)}" alt="" loading="lazy" decoding="async" onerror="this.parentNode.remove()"></a>` : '';
+    return `<div class="item pitem">${av}<div class="pbody"><div class="t">${link(r)}</div><div class="m"><span class="tag">${esc(r.kind)}</span><span>${pubHtml(r)}</span><span>${esc(r.date || '')}</span><span class="tag">${esc(r.cat)}</span></div></div>${pster}</div>`;
   };
   fill('plist', cur.map(item).join('')
     || '<p class="sub">조건에 맞는 자료가 없습니다.</p>');
