@@ -6,6 +6,8 @@ on:
       - "web/advanced-lab.js"
       - "web/civic-intelligence.js"
       - "web/app.js"
+      - "web/visual-lab.js"
+      - "web/style.css"
       - ".github/workflows/validate-advanced-lab.yml"
   workflow_dispatch:
 permissions:
@@ -23,6 +25,7 @@ jobs:
           node --check web/civic-intelligence.js
           node --check web/advanced-lab.js
           node --check web/app.js
+          node --check web/visual-lab.js
           node --input-type=module <<'NODE'
           import fs from "node:fs";
           const src = fs.readFileSync("web/civic-intelligence.js", "utf8");
@@ -40,6 +43,39 @@ jobs:
         run: |
           npm install --no-save playwright
           npx playwright install --with-deps chromium
+      - name: Smoke test dashboard and visual lab
+        run: |
+          node --input-type=module <<'NODE'
+          import { chromium } from 'playwright';
+          const browser = await chromium.launch({ headless: true });
+          const errors = [];
+          const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+          page.on('pageerror', e => errors.push(e.message));
+          await page.goto('https://lloydknam.github.io/AssemblyData/#/', { waitUntil: 'domcontentloaded' });
+          await page.waitForSelector('#home-pulse', { timeout: 60000 });
+          await page.waitForSelector('#hpulse-chart .hp-col', { timeout: 60000 });
+          await page.locator('[data-hp-period="6"]').click();
+          if (await page.locator('#hpulse-chart .hp-col').count() > 6) throw new Error('Home pulse period filter failed');
+          await page.locator('[data-hp-month]').first().click();
+          if (!(await page.locator('#hpulse-detail').textContent()).includes('발의')) throw new Error('Home pulse drilldown failed');
+          await page.goto('https://lloydknam.github.io/AssemblyData/#/visual', { waitUntil: 'domcontentloaded' });
+          await page.waitForSelector('.vl-filterbar', { timeout: 60000 });
+          await page.waitForSelector('#vl-month canvas', { timeout: 60000 });
+          const tabs = ['flow','keywords','network','activity','region','duration'];
+          for (const tab of tabs) {
+            await page.locator('[data-vtab="'+tab+'"]').click();
+            await page.waitForSelector('#vl-stage .vl-card', { timeout: 15000 });
+            console.log('PASS visual tab: '+tab);
+          }
+          await page.locator('#vlf-period').selectOption('3');
+          await page.locator('#vlf-reset').click();
+          await page.setViewportSize({ width: 390, height: 844 });
+          await page.waitForTimeout(500);
+          const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
+          if (overflow) throw new Error('Mobile horizontal overflow detected');
+          if (errors.length) throw new Error('Browser JavaScript errors: '+errors.join(' | '));
+          await browser.close();
+          NODE
       - name: Smoke test deployed civic intelligence UI
         run: |
           node --input-type=module <<'NODE'
