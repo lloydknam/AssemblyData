@@ -41,7 +41,7 @@ function dispose() {
   if(resizeObserver){resizeObserver.disconnect();resizeObserver=null;}
 }
 function card(id,title,sub,wide=false) {
-  return '<section class="vl-card'+(wide?' wide':'')+'"><div class="vl-cardhead"><div><h3>'+title+'</h3>'+(sub?'<p>'+sub+'</p>':'')+'</div><span class="vl-cardmark">LIVE DATA</span></div><div class="vl-chart" id="'+id+'"></div></section>';
+  return '<section class="vl-card'+(wide?' wide':'')+'"><div class="vl-cardhead"><div><h3>'+title+'</h3>'+(sub?'<p>'+sub+'</p>':'')+'</div><span class="vl-cardmark">PUBLIC DATA</span></div><div class="vl-chart" id="'+id+'"></div></section>';
 }
 function kpis(d) {
   const done=d.bills.filter(x=>x.processed).length, voted=d.voteBills.length;
