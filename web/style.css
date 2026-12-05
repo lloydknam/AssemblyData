@@ -125,6 +125,12 @@ a.step.on::before{border-color:var(--accent);background:var(--accent)}
 .mnote{font-size:12px;margin:4px 0 0}.mnote:empty{display:none}.mnote a{color:var(--accent)}
 @media (max-width:560px){.bfilt{grid-template-columns:1fr}}
 .bflow-note{font-size:12px;margin:8px 0 0;line-height:1.5}
+.bhead{display:flex;gap:22px;align-items:flex-start;flex-wrap:wrap}
+.bhead-t{flex:1 1 260px;min-width:0}
+#blead{flex:none}
+.blead-a{display:flex;flex-direction:column;align-items:center;gap:8px;text-decoration:none;color:inherit}
+.blead-a small{font-size:12.5px;color:var(--sub);font-weight:600}
+@media (max-width:560px){#blead .ava{width:110px!important;height:110px!important;font-size:44px!important}}
 @media (max-width:560px){.steps.s5 .step .n{font-size:13.5px;letter-spacing:-.03em}.steps.s5 .step small{font-size:10px}}
 .step.done::before{background:var(--accent);border-color:var(--accent)}
 .step.done::after{background:var(--accent)}

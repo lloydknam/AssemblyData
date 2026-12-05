@@ -769,11 +769,15 @@ async function viewBill(id) {
   const cm = d.JRCMIT_NM;
   fill('bwrap', `${crumb([{ l: '국회', n: '22대', h: '#/' }, { l: '법안', n: '찾기', h: '#/bills' }, ...(cm ? [{ l: '소관위', n: shortCmit(cm), h: `#/cmit/${E(cm)}` }] : []), { l: '법안', n: d.BILL_NO }])}
     <section class="card"><div class="m sub"><span class="tag">${esc(d.PPSR_KIND || '발의')}</span> 의안번호 ${esc(d.BILL_NO)} · ${esc(d.PPSL_SESS)}회 ${ended ? '<span class="tag r">' + esc(d.JRCMIT_PROC_RSLT || d.RGS_CONF_RSLT) + '</span>' : ''}</div>
-      <h2 class="page-h">${esc(d.BILL_NM)}</h2>
-      <div class="m sub">제안 ${esc(d.PPSR)} · ${esc(d.PPSL_DT)}</div>
+      <div class="bhead"><div id="blead"></div><div class="bhead-t">
+        <h2 class="page-h">${esc(d.BILL_NM)}</h2>
+        <div class="m sub">제안 ${esc(d.PPSR)} · ${esc(d.PPSL_DT)}</div></div></div>
       <div class="steps" style="margin-top:14px">${STEPS.map((s, i) => `<div class="step ${done[i] ? 'done' : ''} ${!ended && i === lastDone + 1 ? 'now' : ''}"><b>${s[0]}</b>${esc(s[1](d) || (i === lastDone + 1 && !ended ? '진행 중' : ''))}${s[2] && s[2](d) ? `<br>${esc(s[2](d))}` : ''}</div>`).join('')}</div>
       ${d.RGS_CONF_NM ? `<p class="sub">본회의: ${esc(d.RGS_CONF_NM)}</p>` : ''}${d.PROM_LAW_NM ? `<p class="sub">공포 법률: ${esc(d.PROM_LAW_NM)}</p>` : ''}
       <p><a class="btn" href="https://likms.assembly.go.kr/bill/billDetail.do?billId=${E(id)}" target="_blank" rel="noopener">의안정보시스템 원문 ›</a></p></section>
+    <section class="card"><h2>제안이유 및 주요내용</h2>
+      <p class="sub">열린국회정보 법안 상세 정보에는 제안이유 본문이 없어 여기 싣지 못했습니다. 본문은 의안정보시스템 원문에서 볼 수 있습니다.</p>
+      <p><a class="btn" href="https://likms.assembly.go.kr/bill/billDetail.do?billId=${E(id)}" target="_blank" rel="noopener">제안이유 원문 보기 ›</a></p></section>
     <section class="card" id="bvote"><h2>본회의 표결</h2>${skel(4)}</section>
     <div class="grid2"><section class="card"><h2>제안자</h2><div id="bppsr">${skel(3)}</div></section>
       <section class="card"><h2>위원회 심사 이력</h2><div id="bjudge">${skel(3)}</div></section></div>
@@ -799,6 +803,13 @@ async function viewBill(id) {
   apiAll('BILLINFOPPSR', { BILL_ID: id }, 3).then(async ({ rows }) => {
     if (!rows.length) { fill('bppsr', `<p>${esc(d.PPSR)}</p>`); return; }
     const ms = await members();
+    const lead = rows.find(r => nz(r.REP_DIV) === '대표발의');
+    if (lead) {
+      const name = nz(lead.PPSR_NM), party = nz(lead.PPSR_POLY_NM);
+      const cd = nz(lead.NASS_CD) || ms.find(m => m.HG_NM === name)?.MONA_CD || '';
+      const mem = ms.find(m => m.MONA_CD === cd) || {};
+      fill('blead', `<a class="blead-a" href="${cd ? '#/member/' + E(cd) : '#/members'}">${ava({ ...mem, MONA_CD: cd, HG_NM: name, POLY_NM: party }, 150)}<small>대표발의 · ${esc(name)}</small></a>`);
+    }
     const ppl = rows.map(r => ({ n: nz(r.PPSR_NM), p: nz(r.PPSR_POLY_NM), rep: nz(r.REP_DIV) === '대표발의', role: nz(r.PPSR_ROLE), cd: nz(r.NASS_CD) || ms.find(m => m.HG_NM === nz(r.PPSR_NM))?.MONA_CD }))
       .sort((x, y) => (y.rep - x.rep) || pord(x.p) - pord(y.p));
     const fake = ppl.filter(x => x.p).map(x => ({ POLY_NM: x.p }));
