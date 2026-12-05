@@ -1,0 +1,23 @@
+name: validate-advanced-lab
+on:
+  push:
+    branches: [main]
+    paths:
+      - "web/advanced-lab.js"
+      - "web/app.js"
+      - ".github/workflows/validate-advanced-lab.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check JavaScript syntax
+        run: |
+          node --check web/advanced-lab.js
+          node --check web/app.js
