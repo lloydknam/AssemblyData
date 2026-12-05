@@ -1,0 +1,39 @@
+name: policy-collect
+# 국회의원 정책자료실 목록 (본문 제외, 메타만). 매일 한 번.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "27 21 * * *"   # 매일 06:27 KST
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: policy
+  cancel-in-progress: false
+jobs:
+  policy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 정책자료 목록 받기 (키는 Secrets에서만 읽음)
+        env:
+          ASSEMBLY_KEY: ${{ secrets.ASSEMBLY_KEY }}
+        run: |
+          echo "::add-mask::$ASSEMBLY_KEY"
+          python3 collector/policy.py
+      - name: 커밋
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/policy.json.gz catalog/policy_schema.json
+          git diff --cached --quiet && exit 0
+          git commit -m "data: 국회의원 정책자료 목록 갱신 $(date -u +%F)"
+          for i in 1 2 3; do git pull --rebase origin main && git push && break; sleep 5; done
+      - name: 사이트 다시 배포 (봇 커밋은 배포를 자동으로 부르지 않음)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run deploy.yml -R ${{ github.repository }} --ref main
