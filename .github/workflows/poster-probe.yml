@@ -1,0 +1,28 @@
+name: poster-probe
+# 정책자료 상세 페이지의 포스터 이미지 위치 점검 (수동 실행). robots.txt 허용 여부를 먼저 본다.
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: poster-probe
+  cancel-in-progress: false
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 포스터 위치 점검
+        run: python3 collector/poster_probe.py
+      - name: 커밋
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add catalog/poster_probe.json
+          git diff --cached --quiet && exit 0
+          git commit -m "catalog: 포스터 위치 점검 결과 $(date -u +%F)"
+          for i in 1 2 3; do git pull --rebase origin main && git push && break; sleep 5; done
