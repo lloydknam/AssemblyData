@@ -1916,6 +1916,7 @@ function route() {
     if (a === 'insights') return import('./deep-insights.js').then(({ renderDeepInsights }) => renderDeepInsights(app));
     if (a === 'visual') return import('./visual-lab.js').then(({ renderVisualLab }) => renderVisualLab(app));
     if (a === 'advanced') return import('./advanced-lab.js').then(({ renderAdvancedLab }) => renderAdvancedLab(app));
+    if (a === 'civic') return import('./civic-intelligence.js').then(({ renderCivicIntel }) => renderCivicIntel(app));
     if (a === 'data' || a === 'all') return viewData();
     if (a === 'api') return viewApi(b);
     // 예전 주소
