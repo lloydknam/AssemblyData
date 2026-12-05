@@ -94,8 +94,10 @@ def build_bills():
             nz(b.get("RST_MONA_CD")),
             code("k", nz(b.get("PROPOSER_KIND"))),
             nz(b.get("PROC_DT")),
+            nz(b.get("BILL_ID")),
+            nz(b.get("BILL_NAME")),
         ])
-    save("bills_lite.json.gz", {"cols": ["발의일", "위원회", "처리결과", "대표발의자", "발의주체", "처리일"],
+    save("bills_lite.json.gz", {"cols": ["발의일", "위원회", "처리결과", "대표발의자", "발의주체", "처리일", "법안ID", "법안명"],
                                 "dicts": dicts, "rows": out, "total": len(out),
                                 "updated": time.strftime("%Y-%m-%d %H:%M", time.gmtime(time.time() + 9 * 3600)) + " KST"})
 
