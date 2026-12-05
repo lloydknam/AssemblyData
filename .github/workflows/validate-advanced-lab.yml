@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - "web/advanced-lab.js"
+      - "web/civic-intelligence.js"
       - "web/app.js"
       - ".github/workflows/validate-advanced-lab.yml"
   workflow_dispatch:
@@ -19,5 +20,6 @@ jobs:
           node-version: 22
       - name: Check JavaScript syntax
         run: |
+          node --check web/civic-intelligence.js
           node --check web/advanced-lab.js
           node --check web/app.js
