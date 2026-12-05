@@ -177,7 +177,7 @@ function renderObsidianGraph(el,d) {
         const total=Number(block[0]?.head?.find(h=>'list_total_count'in h)?.list_total_count||0);
         return {total,rows:block[1]?.row||[]};
       };
-      const first=await readPage(1),pages=Math.min(5,Math.ceil(first.total/100));
+      const first=await readPage(1),pages=Math.ceil(first.total/100);
       const rest=await Promise.all(Array.from({length:Math.max(0,pages-1)},(_,i)=>readPage(i+2)));
       return first.rows.concat(...rest.map(x=>x.rows));
     })();
