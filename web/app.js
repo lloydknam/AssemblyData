@@ -648,11 +648,13 @@ async function viewBills(qp) {
   const q = qp.get('q') || '', cm = qp.get('c') || '';
   app.innerHTML = `<div class="fade-in">${crumb([{ l: '국회', n: '22대', h: '#/' }, { l: '법안', n: '찾기', h: cm || q ? '#/bills' : '' }, ...(cm ? [{ l: '위원회', n: shortCmit(cm) }] : []), ...(q ? [{ l: '검색', n: q }] : [])])}
     <h2 class="page-h">법안 찾기</h2>
+    <section class="card bflow"><h2 class="sec-h">법안 흐름<small>단계별 실시간 건수</small></h2><div class="steps s5" id="bflow">${skel(1)}</div><p class="sub bflow-note" id="bflown"></p></section>
     <form id="bf"><input class="f" id="bq" placeholder="법안 이름으로 찾기 (예: 연금, 기후, 저출생)" value="${esc(q)}" enterkeyhint="search"></form>
     <div class="chips" id="bc">${skel(1)}</div>
     <div class="toolbar">${dlBtn('bills', '검색 결과 CSV (최대 500건)')}</div>
     <section class="card" style="padding-top:6px"><h2 class="sec-h" style="margin-top:10px"><span id="bn">불러오는 중…</span><small>최근 발의순 · 누르면 진행 단계·표결까지</small></h2><div id="blist">${skel(8)}</div><div class="pager" id="bpg"></div></section></div>`;
   const go = o => { const p = new URLSearchParams({ ...(q && { q }), ...(cm && { c: cm }), ...o }); [...p].forEach(([k, v]) => !v && p.delete(k)); location.hash = '#/bills' + (p.toString() ? '?' + p : ''); };
+  billFlow();
   document.getElementById('bf').onsubmit = e => { e.preventDefault(); go({ q: document.getElementById('bq').value.trim(), page: '' }); };
   cmitStats().then(cs => fill('bc', `<a href="#/bills${q ? '?q=' + E(q) : ''}" class="${cm ? '' : 'on'}">전체</a>` + cs.filter(c => c.rsvt > 0).sort((a, b) => b.rcp - a.rcp)
     .map(c => `<a href="#/bills?${new URLSearchParams({ ...(q && { q }), c: c.name })}" class="${cm === c.name ? 'on' : ''}">${esc(c.short)}<small>${fmt(c.rcp)}</small></a>`).join(''))).catch(() => fill('bc', ''));
@@ -672,6 +674,24 @@ async function viewBills(qp) {
   } catch (e) { fill('blist', fail('법안 자료를 불러오지 못했습니다.')); }
 }
 
+/* 법안 흐름: 단계별 목록 API의 전체 건수(list_total_count)를 그대로 씀 */
+const BFLOW = [
+  ['발의', 'TVBPMBILL11', '접수된 의안'],
+  ['심사 중', 'nwbqublzajtcqpdae', '계류 의안'],
+  ['처리 완료', 'nzpltgfqabtcpsmai', '심사 종결'],
+  ['본회의 부의', 'nayjnliqaexiioauy', '상정 대기'],
+  ['본회의 처리', 'nxjuyqnxadtotdrbw', '본회의 의결'],
+];
+async function billFlow() {
+  const res = await Promise.allSettled(BFLOW.map(([, code]) => api(code, { AGE: 22, pSize: 1, pIndex: 1 })));
+  fill('bflow', BFLOW.map(([label, , sub], i) => {
+    const n = res[i].status === 'fulfilled' ? res[i].value.total : null;
+    return `<div class="step ${n ? 'done' : ''}"><b>${label}</b><span class="n"${n == null ? '' : ` data-count="${n}"`}>${n == null ? '-' : fmt(n)}</span><small>${sub}</small></div>`;
+  }).join(''));
+  fill('bflown', res.every(r => r.status === 'rejected')
+    ? '흐름 건수를 불러오지 못했습니다.'
+    : '법사위·정부 이송·공포 단계는 목록 API에 단계별 건수가 없어 표시하지 않습니다. 건수는 열린국회정보 전체 목록 기준입니다.');
+}
 const STEPS = [
   ['발의', d => d.PPSL_DT], ['소관위 심사', d => d.JRCMIT_PROC_DT || d.JRCMIT_PRSNT_DT, d => d.JRCMIT_PROC_RSLT],
   ['법사위', d => d.LAW_PROC_DT || d.LAW_PRSNT_DT, d => d.LAW_PROC_RSLT], ['본회의', d => d.RGS_RSLN_DT, d => d.RGS_CONF_RSLT],
