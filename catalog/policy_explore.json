@@ -1,0 +1,539 @@
+{
+ "checked": "2026-12-05 12:21 KST",
+ "results": [
+  {
+   "code": "npggiwnfaihlruyso",
+   "label": "국회의원 정책자료실",
+   "params": {},
+   "total": 5976,
+   "fetched": 100,
+   "fields": [
+    "TITLE",
+    "PUBLISHER",
+    "DETAIL_VIEW_URL",
+    "UPDATE_DT",
+    "PUBLISH_DT"
+   ],
+   "latest_by_date_field": {
+    "UPDATE_DT": "2025-04-03"
+   },
+   "sample_titles": [
+    {
+     "TITLE": "공공의료·지역의료 확충을 위한 정책방안 : 성남시의료원 혁신과 재도약 방"
+    },
+    {
+     "TITLE": "돌봄노동의 실태와 개선방안"
+    },
+    {
+     "TITLE": "한반도 평화와 강군 건설을 위한 정책 제언"
+    }
+   ]
+  },
+  {
+   "code": "nbqbmccpamsvwebkn",
+   "label": "국회의원 정책 세미나 개최 현황",
+   "params": {
+    "HOST_DT": "2026"
+   },
+   "total": 536,
+   "fetched": 100,
+   "fields": [
+    "TITLE",
+    "SEMINAR_DIV_CODE",
+    "HOST_DT",
+    "HOST_PLACE_NAME",
+    "HOST_INS_NAME",
+    "ATTENDANCE_NAME1",
+    "ATTENDANCE_NAME2",
+    "DETAIL_VIEW_URL"
+   ],
+   "latest_by_date_field": {
+    "HOST_DT": "2026-09-30"
+   },
+   "sample_titles": [
+    {
+     "TITLE": "(2040) 대한민국 탈석탄을 위한 정책 및 입법 과제 : 국회 토론회"
+    },
+    {
+     "TITLE": "삶터를 덮은 폐기물, 어떻게 해결할 것인가 : 지역주민의 환경권과 불법매"
+    },
+    {
+     "TITLE": "국가 물수요 혁신전략 AI기반 물정보 통합센터구축 : 기후위기·메가프로젝"
+    }
+   ]
+  },
+  {
+   "code": "nmfcjtvmajsbhhckf",
+   "label": "국회의원 의정보고서",
+   "params": {},
+   "total": 33810,
+   "fetched": 100,
+   "fields": [
+    "TITLE",
+    "PUBLISHER",
+    "DETAIL_VIEW_URL",
+    "UPDATE_DT",
+    "PUBLISH_DT"
+   ],
+   "latest_by_date_field": {
+    "UPDATE_DT": "2026-12-04",
+    "PUBLISH_DT": "2026-09-30"
+   },
+   "sample_titles": [
+    {
+     "TITLE": "북극항로와 자원안보에 미치는 영향 : 2025 국회세미나"
+    },
+    {
+     "TITLE": "(제1회) 대한민국 로컬 임팩트 전략 포럼 = Korea local im"
+    },
+    {
+     "TITLE": "합리적인 전기요금 결정을 위한 독립규제기관 설립 토론회"
+    }
+   ]
+  },
+  {
+   "code": "nyapimeoaczouxzhb",
+   "label": "국회입법조사처 세미나·간담회",
+   "params": {},
+   "total": 931,
+   "fetched": 100,
+   "fields": [
+    "PDFFILEURL",
+    "VIEWERURL",
+    "BOOKNM",
+    "INSERTDT"
+   ],
+   "latest_by_date_field": {
+    "INSERTDT": "2026-05-08"
+   },
+   "sample_titles": [
+    {
+     "BOOKNM": "[세미나] 도서·산간 및 비수도권·비도시 지역 주민의 건강과 의료, 또 "
+    },
+    {
+     "BOOKNM": "[세미나] 중동전쟁과 한반도 안보의 미래 -질서 전환기 전략적 선택- 자"
+    },
+    {
+     "BOOKNM": "[세미나] 2026 최고인민회의 제15기 제1차회의 평가세미나(자료집)"
+    }
+   ]
+  },
+  {
+   "code": "ninnagrlaelvtzfnt",
+   "label": "보도자료",
+   "params": {},
+   "total": 138749,
+   "fetched": 100,
+   "fields": [
+    "NUM",
+    "TITLE",
+    "WRITE_DATE",
+    "CONTENT",
+    "CONTENT_URL",
+    "BBS_TITLE"
+   ],
+   "latest_by_date_field": {
+    "WRITE_DATE": "2026-12-04"
+   },
+   "sample_titles": [
+    {
+     "TITLE": "&ldquo;국제질서 전환기, 한중관계의 안정적 발전과 지속가능한 협력 "
+    },
+    {
+     "TITLE": "2026 한농연 우수 국감 의원 수상 영예"
+    },
+    {
+     "TITLE": "경기·인천·강원 광역단체장에게 “5극 3특 1평화지대”제안"
+    }
+   ]
+  },
+  {
+   "code": "nyazvvwaarapcotdp",
+   "label": "국회뉴스ON_발행물 및 보고서",
+   "params": {},
+   "total": 1983,
+   "fetched": 100,
+   "fields": [
+    "V_TITLE",
+    "URL_LINK",
+    "DATE_LASTMODIFIED",
+    "DATE_RELEASED",
+    "V_BODY"
+   ],
+   "latest_by_date_field": {
+    "DATE_LASTMODIFIED": "2026-12-03",
+    "DATE_RELEASED": "2026-12-03"
+   },
+   "sample_titles": [
+    {
+     "V_TITLE": "국회입조처, 『국민주권 실현을 위한 국회 청원심사, 어떻게 개선할 것인가"
+    },
+    {
+     "V_TITLE": "[서평]세상이 그대를 속일지라도: 변화의 시대, 변하지 않는 것에 대하여"
+    },
+    {
+     "V_TITLE": "국회도서관, 『미국의 데이터센터 전력·수자원 관련 입법례』 발간"
+    }
+   ]
+  },
+  {
+   "code": "ntbzdcigaongnbfxc",
+   "label": "국회뉴스ON_의원 입법안",
+   "params": {},
+   "total": 850,
+   "fetched": 100,
+   "fields": [
+    "V_TITLE",
+    "URL_LINK",
+    "DATE_LASTMODIFIED",
+    "DATE_RELEASED",
+    "V_BODY"
+   ],
+   "latest_by_date_field": {
+    "DATE_LASTMODIFIED": "2026-10-08",
+    "DATE_RELEASED": "2026-10-08"
+   },
+   "sample_titles": [
+    {
+     "V_TITLE": "[동영상]잉크도 안마른 법률-주택공급은 늘리고 조합원 보호는 강화하는 '"
+    },
+    {
+     "V_TITLE": "[동영상]잉크도 안마른 법률-안전은 국민이 보장받아야 할 기본 권리! '"
+    },
+    {
+     "V_TITLE": "[동영상]잉크도 안마른 법률-AI 산업은 이제 인프라 경쟁이다! 'AI "
+    }
+   ]
+  },
+  {
+   "code": "ALLNASPBLM",
+   "label": "국회발간물 통합 API",
+   "params": {},
+   "total": 326,
+   "fetched": 100,
+   "fields": [
+    "MTR_DIV",
+    "MTR_TTL",
+    "WRT_DT",
+    "LINK_URL"
+   ],
+   "latest_by_date_field": {
+    "WRT_DT": "2022-01-13"
+   },
+   "sample_titles": [
+    {},
+    {},
+    {}
+   ]
+  },
+  {
+   "code": "ALLNANETPBLM",
+   "label": "국회도서관 제공 자료 통합 API",
+   "params": {},
+   "total": 449,
+   "fetched": 100,
+   "fields": [
+    "MTR_DIV",
+    "MTR_TTL",
+    "WRT_DT",
+    "LINK_URL"
+   ],
+   "latest_by_date_field": {
+    "WRT_DT": "2022-12-27"
+   },
+   "sample_titles": [
+    {},
+    {},
+    {}
+   ]
+  },
+  {
+   "code": "ALLNARSPBLM",
+   "label": "국회입법조사처 제공 자료 통합 API",
+   "params": {},
+   "total": 5954,
+   "fetched": 100,
+   "fields": [
+    "MTR_DIV",
+    "MTR_TTL",
+    "WRT_DT",
+    "LINK_URL"
+   ],
+   "latest_by_date_field": {
+    "WRT_DT": "2026-07-16"
+   },
+   "sample_titles": [
+    {},
+    {},
+    {}
+   ]
+  },
+  {
+   "code": "ALLNAFIPBLM",
+   "label": "국회미래연구원 제공 자료 통합 API",
+   "params": {},
+   "total": 583,
+   "fetched": 100,
+   "fields": [
+    "MTR_DIV",
+    "MTR_TTL",
+    "PUBLCO_NM",
+    "PUBLCO_YEAR",
+    "AUT_NM",
+    "FRUM_PANL_NM",
+    "FRUM_OPB_DT",
+    "WRT_DT",
+    "LINK_URL"
+   ],
+   "latest_by_date_field": {
+    "WRT_DT": "2026-07-28"
+   },
+   "sample_titles": [
+    {
+     "PUBLCO_NM": ""
+    },
+    {
+     "PUBLCO_NM": ""
+    },
+    {
+     "PUBLCO_NM": ""
+    }
+   ]
+  },
+  {
+   "code": "ALLNABOPBLM",
+   "label": "국회예산정책처 제공 자료 통합 API",
+   "params": {},
+   "total": 2542,
+   "fetched": 100,
+   "fields": [
+    "MTR_DIV",
+    "MTR_TTL",
+    "WRT_DEPT",
+    "WRT_DT",
+    "LINK_URL"
+   ],
+   "latest_by_date_field": {
+    "WRT_DT": "2021-12-30"
+   },
+   "sample_titles": [
+    {},
+    {},
+    {}
+   ]
+  },
+  {
+   "code": "NANETPBLMLEGINEW",
+   "label": "최신외국입법정보",
+   "params": {},
+   "total": 312,
+   "fetched": 100,
+   "fields": [
+    "PBLM_TTL",
+    "PBL_DT",
+    "LINK_URL"
+   ],
+   "latest_by_date_field": {
+    "PBL_DT": "2022-12-27"
+   },
+   "sample_titles": [
+    {},
+    {},
+    {}
+   ]
+  },
+  {
+   "code": "nzkdlzgoadvnlcubt",
+   "label": "국회도서관 정책연구용역 보고서",
+   "params": {},
+   "total": 45,
+   "fetched": 45,
+   "fields": [
+    "TITLE",
+    "SYSATTACH1",
+    "REG_DATE"
+   ],
+   "latest_by_date_field": {
+    "REG_DATE": "2026-09-01"
+   },
+   "sample_titles": [
+    {
+     "TITLE": "주한미국공보원 대여도서 700책의 역사적 의미 분석 및 연구"
+    },
+    {
+     "TITLE": "입법·정책 용어 온톨로지 설계 및 AI 연계 활용 방안 연구"
+    },
+    {
+     "TITLE": "국회도서관 법률정보서비스 개선 방안"
+    }
+   ]
+  },
+  {
+   "code": "nxlcxbbkapsrjayur",
+   "label": "국회입법조사처 연구보고서(이슈와 논점)",
+   "params": {},
+   "total": 2566,
+   "fetched": 100,
+   "fields": [
+    "PDFFILEURL",
+    "VIEWERURL",
+    "BOOKNM",
+    "INSERTDT"
+   ],
+   "latest_by_date_field": {
+    "INSERTDT": "2026-12-03"
+   },
+   "sample_titles": [
+    {
+     "BOOKNM": "국민주권 실현을 위한 국회 청원심사, 어떻게 개선할 것인가?"
+    },
+    {
+     "BOOKNM": "기후위기 시대, 국가유산보호 정책은 어떻게 달라져야 하나  EU·영국·일"
+    },
+    {
+     "BOOKNM": "조립하고 움직이는 의료시설, 의료취약지에서 활용하려면?"
+    }
+   ]
+  },
+  {
+   "code": "NARSBOOKDATA",
+   "label": "국회입법조사처 연구보고서(외국입법·정책 분석)",
+   "params": {},
+   "total": 47,
+   "fetched": 47,
+   "fields": [
+    "DATA_SEQCE_NO",
+    "DATAID",
+    "PDFFILENM",
+    "PDFFILEURL",
+    "DIRECTVIEW",
+    "VIEWERURL",
+    "DIVNM",
+    "DIVCD",
+    "BOOKNM",
+    "INSERTDT"
+   ],
+   "latest_by_date_field": {
+    "INSERTDT": "2023-12-28"
+   },
+   "sample_titles": [
+    {
+     "BOOKNM": "일본 정년 제도의 변화와 시사점"
+    },
+    {
+     "BOOKNM": "SVB 파산사태 이후 미국 정부의 대응과 시사점"
+    },
+    {
+     "BOOKNM": "이스라엘 탈피오트 제도와 시사점"
+    }
+   ]
+  },
+  {
+   "code": "nakxneqwaouwyagim",
+   "label": "국회예산정책처 정책연구용역",
+   "params": {},
+   "total": 484,
+   "fetched": 100,
+   "fields": [
+    "REG_DATE",
+    "DEPARTMENT_NAME",
+    "SUBJECT"
+   ],
+   "latest_by_date_field": {
+    "REG_DATE": "2026-12-03"
+   },
+   "sample_titles": [
+    {
+     "DEPARTMENT_NAME": "산업자원분석과"
+    },
+    {
+     "DEPARTMENT_NAME": "공공기관평가과"
+    },
+    {
+     "DEPARTMENT_NAME": "인구전략분석과"
+    }
+   ]
+  },
+  {
+   "code": "ncsrgzrwabonoefxi",
+   "label": "NABO 조세분석 및 연구",
+   "params": {},
+   "total": 167,
+   "fetched": 100,
+   "fields": [
+    "REG_DATE",
+    "DEPARTMENT_NAME",
+    "SUBJECT",
+    "LINK_URL"
+   ],
+   "latest_by_date_field": {
+    "REG_DATE": "2026-10-30"
+   },
+   "sample_titles": [
+    {
+     "DEPARTMENT_NAME": "세제분석2과"
+    },
+    {
+     "DEPARTMENT_NAME": "세제분석1과"
+    },
+    {
+     "DEPARTMENT_NAME": "세제분석2과"
+    }
+   ]
+  },
+  {
+   "code": "nijtjlghaowvisahk",
+   "label": "국회입법조사처 정책연구용역자료",
+   "params": {},
+   "total": 408,
+   "fetched": 100,
+   "fields": [
+    "PDFFILEURL",
+    "VIEWERURL",
+    "BOOKNM",
+    "INSERTDT"
+   ],
+   "latest_by_date_field": {
+    "INSERTDT": "2026-11-23"
+   },
+   "sample_titles": [
+    {
+     "BOOKNM": "지역간 불평등 분석지표 개발 및 실증분석 연구"
+    },
+    {
+     "BOOKNM": "주요국의 취약계층  돌봄 AI 기술 활용 심층 사례조사"
+    },
+    {
+     "BOOKNM": "데이터 결합 추진을 통한 행정데이터 활용 개선 방안 모색 연구"
+    }
+   ]
+  },
+  {
+   "code": "nlmqzojlayoicbxhw",
+   "label": "국회입법조사처 업무추진비(점검용 대조)",
+   "params": {},
+   "total": 265,
+   "fetched": 100,
+   "fields": [
+    "PRDC_YM_NM",
+    "OPB_FL_NM",
+    "INST_CD",
+    "INST_NM",
+    "OPB_FL_PH",
+    "FILE_ID"
+   ],
+   "latest_by_date_field": {},
+   "sample_titles": [
+    {
+     "PRDC_YM_NM": "2026년 10월"
+    },
+    {
+     "PRDC_YM_NM": "2026년 10월"
+    },
+    {
+     "PRDC_YM_NM": "2026년 09월"
+    }
+   ]
+  }
+ ]
+}
