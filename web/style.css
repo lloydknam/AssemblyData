@@ -301,3 +301,155 @@ body.hidden .ticker .tk{animation-play-state:paused}
   body::before{animation:none}
   .step.now::before,.live i{animation:none}
 }
+
+/* ================= Impeccable 손질 (2026-12-05) ================= */
+/* 토큰: 글자 단계·간격 단계·의미 색 */
+:root{
+  --fs-xs:12px;--fs-sm:13px;--fs-md:15px;--fs-lg:17px;--fs-xl:20px;--fs-2xl:clamp(22px,2.2vw + 14px,28px);
+  --sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:24px;--sp-6:32px;
+  --st-pass:var(--accent);--st-fail:#ff6b5b;--st-alt:#facc15;--st-wait:#8a909c;
+  --hdr-h:0px;--tab-h:0px;
+}
+/* 본문으로 건너뛰기 */
+.skip{position:absolute;left:12px;top:-60px;z-index:200;background:var(--accent);color:#04241a;font-weight:800;padding:10px 14px;border-radius:10px;text-decoration:none;transition:top .15s}
+.skip:focus{top:10px}
+main:focus{outline:none}
+/* 머리글 고정: 스크롤해도 검색·메뉴가 손 닿는 곳에 */
+header.ghead{position:sticky;top:0;z-index:40;background:rgba(10,12,16,.86);backdrop-filter:saturate(1.4) blur(10px);-webkit-backdrop-filter:saturate(1.4) blur(10px);max-width:none;padding-left:max(16px,calc(50vw - 460px));padding-right:max(16px,calc(50vw - 460px))}
+.kbd{position:absolute;right:10px;top:50%;transform:translateY(-50%);font:600 11px/1 inherit;color:var(--sub);border:1px solid var(--line2);border-radius:5px;padding:3px 6px;pointer-events:none}
+.hsearch input:focus~.kbd,.hsearch input:not(:placeholder-shown)~.kbd{display:none}
+.hsearch .clr{display:grid;place-items:center}
+.rq{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.rq small{flex-basis:100%;margin-left:0}
+.rq[aria-selected="true"]{color:var(--accent);background:rgba(40,204,149,.07);border-radius:8px}
+/* 제목 크기 단계 */
+.page-h{font-size:var(--fs-2xl);text-wrap:balance}
+.card h2,.sec-h{font-size:var(--fs-xl);text-wrap:balance}
+.item .t{text-wrap:pretty}
+/* 긴 법안 이름은 두 줄에서 줄이고, 전체는 마우스를 올리면 */
+.item .t.clamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+/* 칩 넘침 */
+.chips a,.chips button{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* 상태 태그: 대안반영폐기는 실패가 아니라 다른 안에 합쳐진 것 */
+.tag.alt{border-color:var(--st-alt);color:var(--st-alt)}
+.tag[data-g]{cursor:help;text-decoration:underline dotted;text-underline-offset:3px}
+/* 용어 풀이 */
+.gl{position:relative;display:inline}
+abbr.g,button.g{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:help;text-decoration:underline dotted var(--sub);text-underline-offset:3px}
+.gpop{position:fixed;z-index:120;max-width:min(320px,calc(100vw - 24px));background:#131922;border:1px solid var(--line2);border-radius:12px;padding:10px 12px;font-size:var(--fs-sm);line-height:1.55;color:var(--ink);box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.gpop b{display:block;color:var(--accent);margin-bottom:2px}
+/* 오류 상자 + 다시 시도 */
+.box{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.box .btn{margin-left:auto}
+.net{position:sticky;top:var(--hdr-h);z-index:39;max-width:960px;margin:0 auto 8px;background:#3a2a12;color:#ffd8a8;border:1px solid #7a5a22;border-radius:10px;padding:8px 12px;font-size:var(--fs-sm)}
+/* 행 포커스 */
+.item:focus-visible,.brow:focus-visible,.kpi:focus-visible,.tile:focus-visible,.rtile:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:10px}
+/* 눌림 피드백 (요소를 움직이지 않고 바탕만) */
+a.item:active,.btn:active,.chips a:active,.chips button:active,a.kpi:active{background:rgba(40,204,149,.10)}
+/* 경로 표시 */
+.crumb a,.crumb span.cur{min-height:32px;justify-content:center}
+/* 차트 읽는 법 */
+.how{font-size:var(--fs-xs);color:var(--note-ink);margin:-4px 0 8px;line-height:1.55}
+.how b{color:var(--ink);font-weight:700}
+/* 표 가로 스크롤 힌트 */
+.tbl{position:relative;-webkit-overflow-scrolling:touch}
+.tbl.scroll::after{content:"옆으로 밀어 더 보기 ›";position:sticky;left:100%;bottom:0;display:block;width:max-content;font-size:var(--fs-xs);color:var(--sub);padding:4px 0 0}
+/* 첫 방문 입구 */
+.entry{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:var(--sp-2) 0 var(--sp-4)}
+.entry a{display:flex;flex-direction:column;gap:4px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--card2);text-decoration:none;min-height:88px}
+.entry a b{font-size:var(--fs-lg)}
+.entry a span{font-size:var(--fs-sm);color:var(--note-ink)}
+.entry a:hover{border-color:var(--accent)}
+.entry-h{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.entry-h button{background:none;border:0;color:var(--sub);font:inherit;font-size:var(--fs-xs);cursor:pointer;min-height:32px}
+@media (max-width:640px){.entry{grid-template-columns:1fr}.entry a{min-height:0}}
+.recent{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 var(--sp-3)}
+.recent span{font-size:var(--fs-xs);color:var(--sub);align-self:center;margin-right:4px}
+/* 하단 탭 바 + 더보기 */
+#btabs,.sheet{display:none}
+@media (max-width:719px){
+  :root{--tab-h:calc(58px + env(safe-area-inset-bottom))}
+  nav#tabs{display:none}
+  #btabs{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:60;height:var(--tab-h);padding-bottom:env(safe-area-inset-bottom);background:rgba(10,12,16,.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line)}
+  #btabs a,#btabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:48px;color:var(--sub);text-decoration:none;background:none;border:0;font:inherit;font-size:11px;font-weight:600;cursor:pointer}
+  #btabs svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  #btabs svg circle[r="1.4"],#btabs svg circle[r="1.6"]{fill:currentColor}
+  #btabs .here,#btabs [aria-expanded="true"]{color:var(--accent)}
+  body{padding-bottom:var(--tab-h)}
+  .sheet{position:fixed;inset:0;z-index:55;background:rgba(0,0,0,.45)}
+  .sheet:not([hidden]){display:block}
+  .sheet-in{position:absolute;left:8px;right:8px;bottom:calc(var(--tab-h) + 8px);background:#131922;border:1px solid var(--line2);border-radius:16px;padding:6px;display:grid;grid-template-columns:1fr 1fr;gap:4px;box-shadow:0 12px 30px rgba(0,0,0,.5)}
+  .sheet-in a{display:flex;align-items:center;min-height:48px;padding:0 14px;border-radius:10px;text-decoration:none;font-weight:600}
+  .sheet-in a.here{color:var(--accent);background:rgba(40,204,149,.08)}
+  .kbd{display:none}
+  .crumb .lv{display:none}
+  .kpis{grid-template-columns:1fr 1fr}
+  .kpi b{font-size:22px}
+}
+/* 손가락으로 누르는 화면: 누를 곳은 44px 이상 */
+@media (pointer:coarse){
+  .hsearch input{height:44px!important;font-size:16px!important}
+  .chips a,.chips button{min-height:40px;display:inline-flex;align-items:center}
+  .seg button{min-height:40px;padding:0 14px}
+  .btn{min-height:44px}
+  .pager .btn{min-width:72px;justify-content:center}
+  .brow{min-height:40px}
+  .race-head .btn{min-height:44px}
+  select.f,input.f{min-height:44px}
+  #gres .rq{min-height:44px}
+}
+@media (max-width:640px){
+  header.ghead{padding:6px 10px}
+  .hsearch input{padding:0 30px 0 32px}
+  #gres{top:calc(var(--hdr-h) + 4px);max-height:calc(100dvh - var(--hdr-h) - var(--tab-h) - 16px)}
+}
+/* 작은 글자 하한 */
+.step small,.ava>sup,.chips small{font-size:max(11px,.7rem)}
+.chart text,.strip text{font-size:12px}
+/* 스크롤해서 보일 때 그리기 */
+.chart.wait .ln{animation-play-state:paused}
+.chart.wait .area{animation-play-state:paused}
+/* 바닥글 */
+footer .lab-note{display:block;color:#ff6b5b;font-size:11px;margin-top:2px}
+@media (prefers-reduced-motion:reduce){.skip{transition:none}}
+.ef{display:flex;flex-direction:column;gap:4px;padding:14px 16px;border:1px solid var(--accent);border-radius:14px;background:rgba(40,204,149,.06)}
+.ef b{font-size:var(--fs-lg)}.ef span{font-size:var(--fs-sm);color:var(--note-ink)}
+.ef-row{display:flex;gap:6px;margin-top:6px}.ef-row .f{padding:8px 14px;font-size:15px}.ef-row .btn{flex:none}
+.tkp{float:left;position:relative;z-index:1;width:28px;height:24px;margin-right:8px;display:grid;place-items:center;background:var(--card);border:1px solid var(--line2);border-radius:7px;color:var(--sub);cursor:pointer}
+#tick.paused .tk{animation-play-state:paused}
+@media (pointer:coarse){.tkp{width:40px;height:36px}}
+details.fold{border-top:1px solid var(--line);padding:6px 0}
+details.fold:first-of-type{border-top:0}
+details.fold summary{cursor:pointer;font-weight:700;min-height:36px;display:flex;align-items:center;gap:6px;list-style:none}
+details.fold summary::-webkit-details-marker{display:none}
+details.fold summary::before{content:"";width:7px;height:7px;border-right:2px solid var(--sub);border-bottom:2px solid var(--sub);transform:rotate(-45deg);transition:transform .15s;margin-right:4px}
+details.fold[open] summary::before{transform:rotate(45deg)}
+.nowline{margin:10px 0 0;padding:10px 12px;border:1px solid var(--line2);border-radius:10px;background:var(--card2);font-weight:600;font-size:var(--fs-md)}
+.step b .g{font-weight:700}
+.h3{font-size:var(--fs-md);font-weight:700;margin:var(--sp-4) 0 var(--sp-1)}
+/* 투표 지도 */
+.vstage{min-height:300px;margin:4px 0 10px}
+.vmap circle{opacity:.88;stroke:var(--bg);stroke-width:1;animation:pop .5s cubic-bezier(0.16,1,0.3,1) backwards;cursor:pointer}
+.vmap a:hover circle{opacity:1;stroke:#fff;stroke-width:2}
+/* 표결 달력 */
+.cal-wrap{overflow-x:auto;padding-bottom:4px}
+.cal-m,.cal{display:grid;gap:3px;min-width:560px}
+.cal-m{font-size:11px;color:var(--sub);margin-bottom:3px;grid-auto-flow:column}
+.cal{grid-template-rows:repeat(7,1fr);grid-auto-flow:column}
+.cal i,.cal a{display:block;aspect-ratio:1;border-radius:3px;background:var(--card2)}
+.cal i.e{background:transparent}
+.cal a{background:rgba(40,204,149,var(--a))}
+.cal a.sp{box-shadow:inset 0 0 0 1.5px var(--warn)}
+.cal a:hover{outline:1.5px solid #fff}
+@media (prefers-reduced-motion:reduce){.vmap circle{animation:none}}
+.hsearch .clr[hidden]{display:none}
+.cal-m span{white-space:nowrap;font-size:11px}
+.grid2>*{min-width:0}
+@media (pointer:coarse){
+  .sec-h .more,.card h2 .more{min-height:40px;display:inline-flex;align-items:center;padding:0 4px}
+  .legend a{min-height:32px;display:inline-flex;align-items:center}
+  .entry-h button{min-height:40px}
+  .brand{min-height:44px}
+  .tag[data-g],.g{min-height:28px}
+  .crumb a{min-height:44px}
+}

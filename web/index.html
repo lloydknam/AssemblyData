@@ -4,20 +4,29 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a0c10">
+<meta name="color-scheme" content="dark">
 <title>클사무관의 국회터미널</title>
 <meta name="description" content="22대 국회의 의원·법안·표결·회의를 한눈에. 열린국회정보 실시간 자료.">
+<meta property="og:title" content="클사무관의 국회터미널">
+<meta property="og:description" content="22대 국회의 의원·법안·표결·회의를 한눈에. 우리 지역 의원은 어떻게 투표했을까?">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://lloydknam.github.io/AssemblyData/assets/clerk.jpg">
 <link rel="icon" href="assets/clerk.jpg">
+<link rel="preconnect" href="https://assembly-terminal.lloydnam.workers.dev" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="style.css?v=20261205n">
 </head>
 <body>
-<header class="ghead">
-  <a class="brand" href="#/"><img src="assets/clerk.jpg" alt="클사무관" width="46" height="46">
+<a class="skip" href="#app">본문으로 건너뛰기</a>
+<header class="ghead" id="ghead">
+  <a class="brand" href="#/" aria-label="클사무관의 국회터미널 처음으로"><img src="assets/clerk.jpg" alt="" width="46" height="46">
     <h1>클사무관의 <em>국회터미널</em></h1></a>
   <div class="hsearch" role="search">
-    <input id="gq" type="search" placeholder="의원·법안·위원회 검색" autocomplete="off" aria-label="통합 검색" enterkeyhint="search">
-    <button class="clr" id="gclr" type="button" aria-label="검색어 지우기" hidden>×</button>
-    <div id="gres"></div>
+    <input id="gq" type="search" placeholder="의원·법안·위원회 검색" autocomplete="off" aria-label="의원·법안·위원회 검색" enterkeyhint="search" role="combobox" aria-expanded="false" aria-controls="gres" aria-autocomplete="list">
+    <kbd class="kbd" aria-hidden="true">/</kbd>
+    <button class="clr" id="gclr" type="button" aria-label="검색어 지우기" hidden><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button>
+    <div id="gres" role="listbox" aria-label="검색 결과"></div>
   </div>
 </header>
 <nav id="tabs" aria-label="주 메뉴">
@@ -30,11 +39,13 @@
   <a href="#/prism" data-k="prism">국회지도</a>
   <a href="#/ai" data-k="ai">AI</a>
 </nav>
-<main id="app" aria-live="polite"></main>
+<div id="net" class="net" role="status" hidden>인터넷 연결이 끊겼습니다. 이미 불러온 화면은 계속 볼 수 있습니다.</div>
+<main id="app" tabindex="-1"></main>
 <footer>
-  <p class="notice">출처: 국회사무처 열린국회정보 Open API(공공누리 제1유형) · 법제처 국가법령정보. 실시간 자료는 6시간 단위로 캐시됩니다.
+  <p class="notice">출처: 국회사무처 열린국회정보 Open API(공공누리 제1유형) · 법제처 국가법령정보. 실시간 자료는 6시간마다 새로 받아 옵니다.
     <a href="#/data">자료 내려받기 · 원자료 276종</a> · <a href="https://lloydknam.github.io/AIBudget/" target="_blank" rel="noopener">클사무관의 예산 프리즘</a></p>
   <a class="lab" href="https://github.com/lloydknam" target="_blank" rel="noopener" title="GitHub(@lloydknam)"><img src="assets/lockup-dark.svg" alt="Lloyd's Balcony Lab · with claude · GitHub(@lloydknam)" height="34"></a>
+  <span class="lab-note">*아직 실험 중</span>
   <div class="vcount">
     <img class="vc" src="https://hits.sh/lloydknam.github.io/AssemblyData.svg?style=flat-square&amp;label=%EC%A0%84%EC%B2%B4%20%EB%B0%A9%EB%AC%B8%EC%9E%90" alt="전체 방문자 수" width="110" height="20" loading="lazy">
     <img class="vc" id="vc-today" alt="오늘 방문자 수" width="110" height="20" loading="lazy">
@@ -47,6 +58,23 @@
     document.getElementById('vc-today').src = 'https://hits.sh/lloydknam.github.io/AssemblyData/today-' + d + '.svg?style=flat-square&label=%EC%98%A4%EB%8A%98%20%EB%B0%A9%EB%AC%B8%EC%9E%90';
   })();
 </script>
+<!-- 모바일 하단 탭: 손가락이 닿기 쉬운 아래쪽에 자주 쓰는 네 곳과 더보기 -->
+<nav id="btabs" aria-label="빠른 메뉴">
+  <a href="#/" data-k=""><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg><span>오늘</span></a>
+  <a href="#/members" data-k="members"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span>의원</span></a>
+  <a href="#/bills" data-k="bills"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h7M9 7h4"/></svg><span>법안</span></a>
+  <a href="#/votes" data-k="votes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20a8 8 0 0 1 16 0"/><circle cx="7" cy="16" r="1.4"/><circle cx="12" cy="13" r="1.4"/><circle cx="17" cy="16" r="1.4"/></svg><span>표결</span></a>
+  <button type="button" id="bmore" aria-expanded="false" aria-controls="sheet"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg><span>더보기</span></button>
+</nav>
+<div id="sheet" class="sheet" hidden>
+  <div class="sheet-in" aria-label="더보기 메뉴">
+    <a href="#/meetings" data-k="meetings">회의·회의록</a>
+    <a href="#/cmits" data-k="cmits">위원회</a>
+    <a href="#/prism" data-k="prism">국회지도</a>
+    <a href="#/ai" data-k="ai">AI에게 묻기</a>
+    <a href="#/data" data-k="data">자료 내려받기</a>
+  </div>
+</div>
 <script type="module" src="app.js?v=20261205n"></script>
 </body>
 </html>
