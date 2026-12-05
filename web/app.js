@@ -1514,7 +1514,7 @@ gres.addEventListener('click', e => { if (e.target.closest('a')) setTimeout(() =
 
 /* ---------- 라우터 ---------- */
 function notFound(what = '페이지') { app.innerHTML = `<h2 class="page-h">${esc(what)}를 찾을 수 없습니다</h2><p class="page-sub">주소가 바뀌었거나 22대 국회 자료에 없는 항목일 수 있습니다. 위 검색창에서 이름이나 법안명으로 찾아보세요.</p><p><a class="btn go" href="#/">오늘의 국회로</a> <a class="btn" href="#/members">의원 목록</a> <a class="btn" href="#/bills">법안 찾기</a></p>`; }
-const NAV = { member: 'members', members: 'members', bill: 'bills', bills: 'bills', votes: 'votes', meetings: 'meetings', conf: 'meetings', cmits: 'cmits', cmit: 'cmits', prism: 'prism', ai: 'ai' };
+const NAV = { member: 'members', members: 'members', bill: 'bills', bills: 'bills', votes: 'votes', meetings: 'meetings', conf: 'meetings', cmits: 'cmits', cmit: 'cmits', policy: 'policy', prism: 'prism', ai: 'ai' };
 function route() {
   const raw = location.hash.replace(/^#\/?/, '');
   const [path, qs] = raw.split('?');
@@ -1525,7 +1525,7 @@ function route() {
   const key = NAV[a] || (a === 'data' ? 'data' : a ? '-' : '');
   document.querySelectorAll('#tabs a,#btabs a,.sheet-in a').forEach(x => { const on = x.dataset.k === key; x.classList.toggle('here', on); on ? x.setAttribute('aria-current', 'page') : x.removeAttribute('aria-current'); });
   const more = document.getElementById('bmore');
-  if (more) more.classList.toggle('here', ['meetings', 'cmits', 'prism', 'ai', 'data'].includes(key));
+  if (more) more.classList.toggle('here', ['meetings', 'policy', 'cmits', 'prism', 'ai', 'data'].includes(key));
   closeSheet(); closeGloss();
   RID++;
   const first = !route.done; route.done = true;
