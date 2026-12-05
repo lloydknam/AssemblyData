@@ -1,0 +1,33 @@
+{
+ "fields": [
+  "TITLE",
+  "PUBLISHER",
+  "DETAIL_VIEW_URL",
+  "UPDATE_DT",
+  "PUBLISH_DT"
+ ],
+ "total": 5976,
+ "sample": [
+  {
+   "TITLE": "공공의료·지역의료 확충을 위한 정책방안 : 성남시의료원 혁신과 재도약 방안을 중심으로",
+   "PUBLISHER": "이수진 의원실",
+   "DETAIL_VIEW_URL": "https://ampos.nanet.go.kr:7443/materialPolicyDetail.do?control_no=MONO1202500001",
+   "UPDATE_DT": "20250403091132",
+   "PUBLISH_DT": "2024"
+  },
+  {
+   "TITLE": "돌봄노동의 실태와 개선방안",
+   "PUBLISHER": "이수진 의원실",
+   "DETAIL_VIEW_URL": "https://ampos.nanet.go.kr:7443/materialPolicyDetail.do?control_no=MONO1202500001",
+   "UPDATE_DT": "20250403090813",
+   "PUBLISH_DT": "2024"
+  },
+  {
+   "TITLE": "한반도 평화와 강군 건설을 위한 정책 제언",
+   "PUBLISHER": "안규백 의원실",
+   "DETAIL_VIEW_URL": "https://ampos.nanet.go.kr:7443/materialPolicyDetail.do?control_no=MONO1202500000",
+   "UPDATE_DT": "20250320100319",
+   "PUBLISH_DT": "2025"
+  }
+ ]
+}
