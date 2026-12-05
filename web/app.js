@@ -1876,7 +1876,7 @@ gres.addEventListener('click', e => { if (e.target.closest('a')) setTimeout(() =
 
 /* ---------- 라우터 ---------- */
 function notFound(what = '페이지') { app.innerHTML = `<h2 class="page-h">${esc(what)}를 찾을 수 없습니다</h2><p class="page-sub">주소가 바뀌었거나 22대 국회 자료에 없는 항목일 수 있습니다. 위 검색창에서 이름이나 법안명으로 찾아보세요.</p><p><a class="btn go" href="#/">오늘의 국회로</a> <a class="btn" href="#/members">의원 목록</a> <a class="btn" href="#/bills">법안 찾기</a></p>`; }
-const NAV = { visual: 'visual', member: 'members', members: 'members', bill: 'bills', bills: 'bills', votes: 'votes', meetings: 'meetings', conf: 'meetings', cmits: 'cmits', cmit: 'cmits', policy: 'policy', prism: 'prism', ai: 'ai', analysis: 'analysis' };
+const NAV = { advanced: 'advanced', visual: 'visual', member: 'members', members: 'members', bill: 'bills', bills: 'bills', votes: 'votes', meetings: 'meetings', conf: 'meetings', cmits: 'cmits', cmit: 'cmits', policy: 'policy', prism: 'prism', ai: 'ai', analysis: 'analysis' };
 function route() {
   const raw = location.hash.replace(/^#\/?/, '');
   const [path, qs] = raw.split('?');
@@ -1915,6 +1915,7 @@ function route() {
     if (a === 'analysis') return import('./analysis.js').then(({ renderAnalysis }) => renderAnalysis(app));
     if (a === 'insights') return import('./deep-insights.js').then(({ renderDeepInsights }) => renderDeepInsights(app));
     if (a === 'visual') return import('./visual-lab.js').then(({ renderVisualLab }) => renderVisualLab(app));
+    if (a === 'advanced') return import('./advanced-lab.js').then(({ renderAdvancedLab }) => renderAdvancedLab(app));
     if (a === 'data' || a === 'all') return viewData();
     if (a === 'api') return viewApi(b);
     // 예전 주소
