@@ -53,7 +53,13 @@ jobs:
           page.on('pageerror', e => errors.push(e.message));
           await page.goto('https://lloydknam.github.io/AssemblyData/#/', { waitUntil: 'domcontentloaded' });
           await page.waitForSelector('#home-pulse', { timeout: 60000 });
-          await page.waitForSelector('#hpulse-chart .hp-col', { timeout: 60000 });
+          let pulseReady = false;
+          for (let i = 0; i < 8; i++) {
+            await page.waitForTimeout(5000);
+            if (await page.locator('#hpulse-chart .hp-col').count()) { pulseReady = true; break; }
+            if (i === 3) await page.reload({ waitUntil: 'domcontentloaded' });
+          }
+          if (!pulseReady) throw new Error('Home pulse did not render: ' + await page.locator('#hpulse-chart').innerText() + ' | trend: ' + await page.locator('#tupd').innerText());
           await page.locator('[data-hp-period="6"]').click();
           if (await page.locator('#hpulse-chart .hp-col').count() > 6) throw new Error('Home pulse period filter failed');
           await page.locator('[data-hp-month]').first().click();
