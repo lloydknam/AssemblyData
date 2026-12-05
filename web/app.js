@@ -1195,7 +1195,7 @@ async function viewPolicy(qp) {
     (D.cats || []).filter(c => ccount[c]).map(c => `<a href="${hrefOf({ cat: c, page: '' })}" class="${cat === c ? 'on' : ''}">${esc(c)}<small>${fmt(ccount[c])}</small></a>`).join(''));
   const ql = q.toLowerCase();
   const hits = inKind.filter(r => (!cat || r.cat === cat) && (!q || (r.title + ' ' + r.pub).toLowerCase().includes(ql)))
-    .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+    .sort((a, b) => (b.date || '').replace(/\./g, '-').localeCompare((a.date || '').replace(/\./g, '-')));
   const pages = Math.max(1, Math.ceil(hits.length / POLICY_PER));
   const cur = hits.slice((page - 1) * POLICY_PER, page * POLICY_PER);
   fill('pn', `${fmt(hits.length)}건`);
