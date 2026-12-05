@@ -588,7 +588,7 @@ async function viewMember(mona) {
     <section class="card"><div class="prof">${ava(m)}<div><h2 class="page-h" style="margin:0">${esc(m.HG_NM)} <small class="sub">${esc(m.HJ_NM)}</small></h2>
       <div class="m sub"><span style="color:${pc(m.POLY_NM)};font-weight:700">${esc(m.POLY_NM)}</span> · ${esc(m.ORIG_NM)} · ${esc(m.REELE_GBN_NM)}</div></div></div>
       <div class="chips">${m.CMIT_LIST.map(c => `<a href="#/cmit/${E(c)}">${esc(c)}</a>`).join('')}</div>
-      <dl class="dl"><dt>당선 대수</dt><dd>${esc(m.UNITS)}</dd><dt>선거구 구분</dt><dd>${esc(m.ELECT_GBN_NM)}</dd><dt>성별·출생</dt><dd>${esc(m.SEX_GBN_NM)} · ${esc(m.BTH_DATE)}</dd>${nz(m.JOB_RES_NM) ? `<dt>직책</dt><dd>${esc(m.JOB_RES_NM)}</dd>` : ''}</dl></section>
+      <dl class="dl"><dt>당선 대수</dt><dd>${esc(m.UNITS)}</dd><dt>선거구 구분</dt><dd>${esc(m.ELECT_GBN_NM)}</dd><dt>영문 이름</dt><dd>${esc(nz(m.ENG_NM))}</dd><dt>지역구</dt><dd>${esc(m.ORIG_NM)}</dd><dt>성별·출생</dt><dd>${esc(m.SEX_GBN_NM)} · ${esc(m.BTH_DATE)}${nz(m.BTH_GBN_NM) ? ' (' + esc(m.BTH_GBN_NM) + ')' : ''}</dd>${nz(m.JOB_RES_NM) ? `<dt>직책</dt><dd>${esc(m.JOB_RES_NM)}</dd>` : ''}</dl></section>
     ${cv}
     <div class="kpis" id="mk">${skel(1)}</div>
     <section class="card" style="margin-top:14px"><h2 class="sec-h">본회의 표결 성향 <small>22대 전체 표결 기준</small></h2><div id="mstrip">${skel(3)}</div></section>
@@ -657,50 +657,56 @@ async function viewMember(mona) {
 }
 
 /* ================= 3. 법안 ================= */
+// 법안 흐름 단계: 누르면 아래 목록이 그 단계의 법안으로 바뀐다 (단계별 목록 API, 전체 건수도 같은 API)
+const BFLOW = [
+  { k: 'all', label: '발의', code: 'TVBPMBILL11', sub: '접수된 의안' },
+  { k: 'pend', label: '심사 중', code: 'nwbqublzajtcqpdae', sub: '계류 의안' },
+  { k: 'done', label: '처리 완료', code: 'nzpltgfqabtcpsmai', sub: '심사 종결' },
+  { k: 'ref', label: '본회의 부의', code: 'nayjnliqaexiioauy', sub: '상정 대기' },
+  { k: 'plen', label: '본회의 처리', code: 'nxjuyqnxadtotdrbw', sub: '본회의 의결' },
+];
+const bstage = s => BFLOW.find(x => x.k === s) || BFLOW[0];
 async function viewBills(qp) {
   const page = Math.max(1, +(qp.get('page') || 1));
-  const q = qp.get('q') || '', cm = qp.get('c') || '';
-  app.innerHTML = `<div class="fade-in">${crumb([{ l: '국회', n: '22대', h: '#/' }, { l: '법안', n: '찾기', h: cm || q ? '#/bills' : '' }, ...(cm ? [{ l: '위원회', n: shortCmit(cm) }] : []), ...(q ? [{ l: '검색', n: q }] : [])])}
+  const q = qp.get('q') || '', cm = qp.get('c') || '', st = bstage(qp.get('s'));
+  const keep = { ...(q && { q }), ...(cm && { c: cm }), ...(st.k !== 'all' && { s: st.k }) };
+  const hrefOf = o => { const p = new URLSearchParams({ ...keep, ...o }); [...p].forEach(([k, v]) => !v && p.delete(k)); return '#/bills' + (p.toString() ? '?' + p : ''); };
+  app.innerHTML = `<div class="fade-in">${crumb([{ l: '국회', n: '22대', h: '#/' }, { l: '법안', n: '찾기', h: q || cm || st.k !== 'all' ? '#/bills' : '' }, ...(st.k !== 'all' ? [{ l: '단계', n: st.label }] : []), ...(cm ? [{ l: '위원회', n: shortCmit(cm) }] : []), ...(q ? [{ l: '검색', n: q }] : [])])}
     <h2 class="page-h">법안 찾기</h2>
-    <section class="card bflow"><h2 class="sec-h">법안 흐름<small>단계별 실시간 건수</small></h2><div class="steps s5" id="bflow">${skel(1)}</div><p class="sub bflow-note" id="bflown"></p></section>
+    <section class="card bflow"><h2 class="sec-h">법안 흐름<small>단계를 누르면 아래 목록이 그 단계의 법안으로 바뀝니다</small></h2><div class="steps s5" id="bflow">${skel(1)}</div><p class="sub bflow-note" id="bflown"></p></section>
     <form id="bf"><input class="f" id="bq" placeholder="법안 이름으로 찾기 (예: 연금, 기후, 저출생)" value="${esc(q)}" enterkeyhint="search"></form>
-    <div class="chips" id="bc">${skel(1)}</div>
+    <div id="bc">${skel(1)}</div>
     <div class="toolbar">${dlBtn('bills', '검색 결과 CSV (최대 500건)')}</div>
-    <section class="card" style="padding-top:6px"><h2 class="sec-h" style="margin-top:10px"><span id="bn">불러오는 중…</span><small>최근 발의순 · 누르면 진행 단계·표결까지</small></h2><div id="blist">${skel(8)}</div><div class="pager" id="bpg"></div></section></div>`;
-  const go = o => { const p = new URLSearchParams({ ...(q && { q }), ...(cm && { c: cm }), ...o }); [...p].forEach(([k, v]) => !v && p.delete(k)); location.hash = '#/bills' + (p.toString() ? '?' + p : ''); };
-  billFlow();
-  document.getElementById('bf').onsubmit = e => { e.preventDefault(); go({ q: document.getElementById('bq').value.trim(), page: '' }); };
-  cmitStats().then(cs => fill('bc', `<a href="#/bills${q ? '?q=' + E(q) : ''}" class="${cm ? '' : 'on'}">전체</a>` + cs.filter(c => c.rsvt > 0).sort((a, b) => b.rcp - a.rcp)
-    .map(c => `<a href="#/bills?${new URLSearchParams({ ...(q && { q }), c: c.name })}" class="${cm === c.name ? 'on' : ''}">${esc(c.short)}<small>${fmt(c.rcp)}</small></a>`).join(''))).catch(() => fill('bc', ''));
+    <section class="card" style="padding-top:6px"><h2 class="sec-h" style="margin-top:10px"><span id="bn">불러오는 중…</span><small>${esc(st.label)} · 최근 발의순 · 누르면 진행 단계·표결까지</small></h2><div id="blist">${skel(8)}</div><div class="pager" id="bpg"></div></section></div>`;
+  billFlow(st.k, hrefOf);
+  document.getElementById('bf').onsubmit = e => { e.preventDefault(); location.hash = hrefOf({ q: document.getElementById('bq').value.trim(), page: '' }); };
+  cmitStats().then(cs => {
+    fill('bc', `<label class="sub" for="csel" style="display:block;margin:10px 0 4px">상임위원회 (소관위)</label><select class="f" id="csel">
+      <option value="">전체</option>${cs.filter(c => c.rsvt > 0).sort((a, b) => b.rcp - a.rcp).map(c => `<option value="${esc(c.name)}" ${cm === c.name ? 'selected' : ''}>${esc(c.short)} (${fmt(c.rcp)}건)</option>`).join('')}</select>`);
+    document.getElementById('csel').onchange = e => { location.hash = hrefOf({ c: e.target.value, page: '' }); };
+  }).catch(() => fill('bc', ''));
   try {
     const p = { AGE: 22, pSize: 20, pIndex: page };
     if (q) p.BILL_NAME = q;
     if (cm) p.CURR_COMMITTEE = cm;
-    const { total, rows } = await api('TVBPMBILL11', p);
-    DL.bills = async () => { const { rows: all } = await apiAll('TVBPMBILL11', { AGE: 22, ...(q && { BILL_NAME: q }), ...(cm && { CURR_COMMITTEE: cm }) }, 5);
-      downloadCSV('22대_법안' + (cm ? '_' + cm : '') + (q ? '_' + q : ''), ['발의일', '의안명', '제안자', '발의주체', '소관위', '처리결과', '처리일', 'BILL_ID'], all.map(b => [nz(b.PROPOSE_DT), nz(b.BILL_NAME), nz(b.PROPOSER), nz(b.PROPOSER_KIND), nz(b.CURR_COMMITTEE), nz(b.PROC_RESULT_CD), nz(b.PROC_DT), nz(b.BILL_ID)])); };
+    const { total, rows } = await api(st.code, p);
+    DL.bills = async () => { const { rows: all } = await apiAll(st.code, { AGE: 22, ...(q && { BILL_NAME: q }), ...(cm && { CURR_COMMITTEE: cm }) }, 5);
+      downloadCSV('22대_법안' + (st.k !== 'all' ? '_' + st.label : '') + (cm ? '_' + cm : '') + (q ? '_' + q : ''), ['발의일', '의안명', '제안자', '발의주체', '소관위', '처리결과', '처리일', 'BILL_ID'], all.map(b => [nz(b.PROPOSE_DT), nz(b.BILL_NAME), nz(b.PROPOSER), nz(b.PROPOSER_KIND), nz(b.CURR_COMMITTEE), nz(b.PROC_RESULT_CD), nz(b.PROC_DT), nz(b.BILL_ID)])); };
     fill('bn', `${fmt(total)}건`);
     fill('blist', rows.map(billItem).join('') || '<p class="sub">조건에 맞는 법안이 없습니다.</p>');
     const pages = Math.max(1, Math.ceil(total / 20));
     fill('bpg', `<button class="btn" id="pp" ${page <= 1 ? 'disabled' : ''}>‹ 이전</button><span class="sub num">${page} / ${fmt(pages)}</span><button class="btn" id="pn" ${page >= pages ? 'disabled' : ''}>다음 ›</button>`);
-    document.getElementById('pp').onclick = () => go({ page: page - 1 });
-    document.getElementById('pn').onclick = () => go({ page: page + 1 });
+    document.getElementById('pp').onclick = () => { location.hash = hrefOf({ page: page - 1 }); };
+    document.getElementById('pn').onclick = () => { location.hash = hrefOf({ page: page + 1 }); };
   } catch (e) { fill('blist', fail('법안 자료를 불러오지 못했습니다.')); }
 }
 
 /* 법안 흐름: 단계별 목록 API의 전체 건수(list_total_count)를 그대로 씀 */
-const BFLOW = [
-  ['발의', 'TVBPMBILL11', '접수된 의안'],
-  ['심사 중', 'nwbqublzajtcqpdae', '계류 의안'],
-  ['처리 완료', 'nzpltgfqabtcpsmai', '심사 종결'],
-  ['본회의 부의', 'nayjnliqaexiioauy', '상정 대기'],
-  ['본회의 처리', 'nxjuyqnxadtotdrbw', '본회의 의결'],
-];
-async function billFlow() {
-  const res = await Promise.allSettled(BFLOW.map(([, code]) => api(code, { AGE: 22, pSize: 1, pIndex: 1 })));
-  fill('bflow', BFLOW.map(([label, , sub], i) => {
+async function billFlow(cur, hrefOf) {
+  const res = await Promise.allSettled(BFLOW.map(x => api(x.code, { AGE: 22, pSize: 1, pIndex: 1 })));
+  fill('bflow', BFLOW.map((x, i) => {
     const n = res[i].status === 'fulfilled' ? res[i].value.total : null;
-    return `<div class="step ${n ? 'done' : ''}"><b>${label}</b><span class="n"${n == null ? '' : ` data-count="${n}"`}>${n == null ? '-' : fmt(n)}</span><small>${sub}</small></div>`;
+    return `<a class="step ${n ? 'done' : ''} ${x.k === cur ? 'on' : ''}" href="${hrefOf({ s: x.k === 'all' ? '' : x.k, page: '' })}"><b>${x.label}</b><span class="n"${n == null ? '' : ` data-count="${n}"`}>${n == null ? '-' : fmt(n)}</span><small>${x.sub}</small></a>`;
   }).join(''));
   fill('bflown', res.every(r => r.status === 'rejected')
     ? '흐름 건수를 불러오지 못했습니다.'

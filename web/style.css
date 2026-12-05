@@ -114,6 +114,10 @@ a.brow:hover .l{color:var(--accent)}
 .steps.s5{grid-template-columns:repeat(5,minmax(0,1fr))}
 .step .n{display:block;font-size:19px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums;margin:2px 0}
 .step small{display:block;font-size:11px;color:var(--sub)}
+a.step{text-decoration:none;color:var(--sub);cursor:pointer;border-radius:10px;transition:background .15s}
+a.step:hover{background:rgba(40,204,149,.06)}
+a.step.on b{color:var(--accent)}
+a.step.on::before{border-color:var(--accent);background:var(--accent)}
 .bflow-note{font-size:12px;margin:8px 0 0;line-height:1.5}
 @media (max-width:560px){.steps.s5 .step .n{font-size:13.5px;letter-spacing:-.03em}.steps.s5 .step small{font-size:10px}}
 .step.done::before{background:var(--accent);border-color:var(--accent)}
