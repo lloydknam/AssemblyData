@@ -169,7 +169,7 @@ function renderObsidianGraph(el,d) {
     chart.on('click',p=>{
       if(p.dataType!=='node')return;
       const n=p.data;
-      detail.innerHTML='<b>'+esc(n.name)+'</b><span>'+esc(n.kind||'')+(n.party?' · '+esc(n.party):'')+(n.committee?' · '+esc(n.committee):'')+(n.bills!=null?' · 대표발의 '+fmt(n.bills)+'건':'')+(n.billId?' · 의안번호 '+esc(n.billId):'')+(n.date?' · 발의 '+esc(n.date):'')+'</span>';
+      detail.innerHTML='<div><b>'+esc(n.name)+'</b><span>'+esc(n.kind||'')+(n.party?' · '+esc(n.party):'')+(n.committee?' · '+esc(n.committee):'')+(n.bills!=null?' · 대표발의 '+fmt(n.bills)+'건':'')+(n.billId?' · 의안번호 '+esc(n.billId):'')+(n.date?' · 발의 '+esc(n.date):'')+'</span></div>'+(n.kind==='의원'?'<a class="ob-open" href="#/member/'+encodeURIComponent(n.code)+'">의원 상세 보기 ↗</a>':n.kind==='대표발의 법안'&&n.billId?'<a class="ob-open" href="#/bill/'+encodeURIComponent(n.billId)+'">법안 상세 보기 ↗</a>':'');
       if(n.kind==='의원'&&mode.value==='local'){root.value=n.code;draw();}
       if(n.kind==='의원'&&mode.value==='global'){root.value=n.code;}
     });
