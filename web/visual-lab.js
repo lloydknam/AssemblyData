@@ -138,7 +138,10 @@ function renderActivity(el,d) {
   ensureEchartsGL().then(()=>{if(active!=='activity'||!document.getElementById('vl-3d'))return;mountChart('vl-3d',base({tooltip:{formatter:p=>'<b>'+esc(p.data[3])+'</b><br>대표발의 '+fmt(p.data[0])+'건<br>참여율 '+p.data[1]+'%<br>표결 참여 '+fmt(p.data[2])+'건'},visualMap:{show:false,min:0,max:100,dimension:1,inRange:{color:['#4667a8','#39d6a0','#ffb454']}},grid3D:{boxWidth:150,boxDepth:90,viewControl:{projection:'perspective',autoRotate:false,rotateSensitivity:1,zoomSensitivity:1},light:{main:{intensity:1.1,shadow:true},ambient:{intensity:.35}}},xAxis3D:{name:'대표발의',type:'value',axisLabel:{color:'#aeb8c6'},nameTextStyle:{color:'#c6d0dc'}},yAxis3D:{name:'참여율 %',type:'value',min:0,max:100,axisLabel:{color:'#aeb8c6'},nameTextStyle:{color:'#c6d0dc'}},zAxis3D:{name:'표결 참여',type:'value',axisLabel:{color:'#aeb8c6'},nameTextStyle:{color:'#c6d0dc'}},series:[{type:'scatter3D',data:d.stats.map(x=>[x.bills,Math.round(x.attendance*100),x.cast,x.name]),symbolSize:8,shading:'color',itemStyle:{opacity:.85}}]}));}).catch(()=>{const n=document.getElementById('vl-3d');if(n)n.innerHTML='<div class="vl-note">3D 모듈을 불러오지 못했습니다. 2차원 차트는 계속 이용할 수 있습니다.</div>';});
 }
 function regionKey(value) {
-  return String(value||'').replace(/\\s+/g,'').replace(/특별시|광역시|특별자치시|특별자치도|도/g,'').replace(/[시군구]/g,'');
+  let s=String(value||'').replace(/\s+/g,'');
+  const aliases=[[/^서울특별시/,'서울'],[/^부산광역시/,'부산'],[/^대구광역시/,'대구'],[/^인천광역시/,'인천'],[/^광주광역시/,'광주'],[/^대전광역시/,'대전'],[/^울산광역시/,'울산'],[/^세종특별자치시/,'세종'],[/^경기도/,'경기'],[/^강원특별자치도|^강원도/,'강원'],[/^충청북도/,'충북'],[/^충청남도/,'충남'],[/^전북특별자치도|^전라북도/,'전북'],[/^전라남도/,'전남'],[/^경상북도/,'경북'],[/^경상남도/,'경남'],[/^제주특별자치도/,'제주']];
+  for(const [re,to] of aliases){if(re.test(s)){s=s.replace(re,to);break;}}
+  return s.replace(/[시군구]/g,'');
 }
 function renderRegion(el,d) {
   const regions={};d.members.forEach(m=>{const r=m.ORIG_NM||'지역 미상';regions[r]=(regions[r]||0)+1;});
@@ -216,7 +219,7 @@ function filteredData(d) {
     const dt=/^\d{8}/.test(raw)?new Date(+raw.slice(0,4),+raw.slice(4,6)-1,+raw.slice(6,8)):null;
     return (!filterState.period||!dt||dt>=cutoff)&&(!filterState.committee||x.committee===filterState.committee);
   });
-  const members=d.members.filter(m=>!filterState.party||m.POLY_NM===filterState.party);
+  const members=d.members.filter(m=>(!filterState.party||m.POLY_NM===filterState.party)&&(!filterState.committee||(m.committees||[]).includes(filterState.committee)));
   const codes=new Set(members.map(m=>m.MONA_CD));
   const scopedBills=bills.filter(x=>!filterState.party||codes.has(x.proposer));
   const stats=d.stats.filter(x=>(!filterState.party||x.party===filterState.party)&&(!filterState.committee||x.committees.includes(filterState.committee)));
