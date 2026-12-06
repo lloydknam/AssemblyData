@@ -6,6 +6,8 @@ const pct = (a,b) => b ? Math.round(a/b*1000)/10 : 0;
 const palette = ['#39d6a0','#55a8ff','#ffb454','#b38cff','#ff7188','#58d5d1','#a5d66f','#f28cda','#8ca6ff'];
 const PARTY = {'더불어민주당':'#3b82f6','국민의힘':'#ef4444','조국혁신당':'#22b8d8','개혁신당':'#ff8a3d','진보당':'#e0457b','기본소득당':'#2dd4bf','사회민주당':'#f5b400','무소속':'#8a909c'};
 const PASTEL_PARTY = {'더불어민주당':'#8ebcff','국민의힘':'#ff9ca5','조국혁신당':'#8de0e8','개혁신당':'#ffc18f','진보당':'#f4a2c0','기본소득당':'#91e6d5','사회민주당':'#f6d987','무소속':'#c4cad4'};
+// 22대 국회 현직 명단(299명)에 없는 전직 의원의 소속 정당 (국회 공개 기록 확인: 의원직 상실 또는 사직)
+const FORMER_PARTY={'3OQ8273H':'더불어민주당','0698755I':'조국혁신당','5TQ6306B':'더불어민주당','VRY5522V':'더불어민주당'};
 const hexA=(hex,a)=>{const n=parseInt(hex.slice(1),16);return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`;};
 // 상임위 약칭 (그래프 라벨용). 목록에 없는 이름은 '위원회'→'위', '특별위'→'특위'로 줄인다
 const CMIT_ABBR={'재정경제기획위원회':'재경위','재정경제위원회':'재경위','국회운영위원회':'운영위','법제사법위원회':'법사위','정무위원회':'정무위','교육위원회':'교육위','과학기술정보방송통신위원회':'과방위','외교통일위원회':'외통위','국방위원회':'국방위','행정안전위원회':'행안위','문화체육관광위원회':'문체위','농림축산식품해양수산위원회':'농해수위','산업통상자원중소벤처기업위원회':'산자위','보건복지위원회':'복지위','기후에너지환경노동위원회':'기후노동위','환경노동위원회':'환노위','국토교통위원회':'국토위','정보위원회':'정보위','여성가족위원회':'여가위','예산결산특별위원회':'예결위','윤리특별위원회':'윤리위'};
@@ -182,7 +184,7 @@ function renderObsidianGraph(el,d) {
     const known=members.find(m=>m.code===code)||members.find(m=>m.name===name);
     const resolvedCode=code||known?.code||'';
     const id=resolvedCode?'m:'+resolvedCode:'mn:'+name;
-    const party=person.party||known?.party||'정당 미상';
+    const party=person.party||known?.party||FORMER_PARTY[resolvedCode]||'정당 미상';
     const committee=known?.committee||'위원회 미상';
     addNode({id,name,kind:'의원',category:0,symbolSize:known?Math.max(12,Math.min(26,12+Math.sqrt(known.bills))):14,itemStyle:{color:sphereFill(party),borderColor:'rgba(255,255,255,.58)',borderWidth:0.8,shadowBlur:9,shadowColor:'rgba(130,170,210,.24)'},party,committee,code:code||undefined});
     if(!allLinks.some(l=>l.source===id&&l.target==='p:'+party))allLinks.push({source:id,target:'p:'+party,kind:'소속 정당'});
