@@ -932,7 +932,7 @@ async function viewMembers(sub = 'list', qp) {
   const by = {};
   ms.forEach(m => by[m.POLY_NM] = (by[m.POLY_NM] || 0) + 1);
   let party = qp.get('p') || '', q = qp.get('q') || '';
-  fill('mbody', `${dmapHTML(ms)}<input class="f" id="mq" placeholder="이름·지역구·위원회로 찾기" value="${esc(q)}">
+  fill('mbody', `${dmapHTML(ms, await hexLayout())}<input class="f" id="mq" placeholder="이름·지역구·위원회로 찾기" value="${esc(q)}">
     <div class="chips scrollx" id="pch"><button data-p="" class="${party ? '' : 'on'}">전체<small>${ms.length}</small></button>${Object.keys(by).sort((a, b) => by[b] - by[a])
       .map(p => `<button data-p="${esc(p)}" class="${party === p ? 'on' : ''}"><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${pc(p)};margin-right:5px"></i>${esc(p)}<small>${by[p]}</small></button>`).join('')}</div>
     <nav class="ixbar" id="mix" aria-label="이름 첫 글자로 건너뛰기"></nav>
@@ -997,16 +997,29 @@ async function membersRank(ms) {
   }
 }
 
-// 의원 목록 맨 위: 지역구 의원을 타일 지도에서 먼저 고른다 (시도 배치는 간략화한 근사, 실제 경계 아님)
-const DMAP = [['인천',1,1,1,1],['서울',2,1,1,1],['강원',4,1,2,1],['경기',1,2,3,1],['충북',4,2,1,1],['경북',5,2,2,2],['세종',3,3,1,1],['충남',1,3,2,1],['대전',4,3,1,1],['전북',2,4,2,1],['대구',5,4,1,1],['울산',6,4,1,1],['광주',1,5,1,1],['전남',2,5,2,1],['경남',4,5,2,1],['부산',6,5,1,1],['제주',2,7,1,1]];
-function dmapHTML(ms) {
-  const by = {};
-  ms.filter(m => sidoOf(m.ORIG_NM) !== '비례대표').forEach(m => (by[sidoOf(m.ORIG_NM)] = by[sidoOf(m.ORIG_NM)] || []).push(m));
-  const tiles = DMAP.filter(t => by[t[0]]).map(([s, c, r, cs, rs]) => {
-    const list = by[s].sort((a, b) => a.ORIG_NM.localeCompare(b.ORIG_NM, 'ko') || a.HG_NM.localeCompare(b.HG_NM, 'ko'));
-    return `<div class="dtile" style="grid-column:${c}/span ${cs};grid-row:${r}/span ${rs}"><b>${esc(s)} <small>${list.length}</small></b>${list.map(m => `<a class="hx" href="#/member/${E(m.MONA_CD)}" aria-label="${esc(m.ORIG_NM)} ${esc(m.HG_NM)} (${esc(m.POLY_NM)})" title="${esc(m.ORIG_NM)} · ${esc(m.HG_NM)} (${esc(m.POLY_NM)})" style="--pc:${pc(m.POLY_NM)}"><em aria-hidden="true">${esc(nz(m.HG_NM).slice(0, 1))}</em><img src="assets/members/${E(nz(m.MONA_CD))}.webp" alt="" loading="lazy" decoding="async" onerror="this.remove()"></a>`).join('')}</div>`;
+// 의원 목록 맨 위: 지역구 의원을 육각 카토그램에서 먼저 고른다 (좌표: data/hex.json, 의원→지역구: data/hexmap.json)
+let HEXL = null;
+function hexLayout() {
+  if (!HEXL) HEXL = Promise.all([fetch('data/hex.json').then(r => r.json()), fetch('data/hexmap.json').then(r => r.json())])
+    .then(([pos, map]) => ({ pos, map }), () => null);
+  return HEXL;
+}
+function dmapHTML(ms, L) {
+  if (!L) return '';
+  const by = Object.fromEntries(ms.map(m => [m.MONA_CD, m]));
+  const pos = L.pos, keys = Object.keys(pos);
+  // 육각형 한 칸 = 가로 1 단위 (뾰족한 위 모양). 짝수·홀수 줄은 반 칸 어긋난다.
+  const X = k => pos[k][0] + (pos[k][1] & 1) * 0.5, Y = k => pos[k][1] * Math.sqrt(3) / 2;
+  const xs = keys.map(X), ys = keys.map(Y);
+  const x0 = Math.min(...xs), y0 = Math.min(...ys);
+  const Wu = Math.max(...xs) - x0 + 1, Hu = Math.max(...ys) - y0 + 2 / Math.sqrt(3);
+  const cell = k => `left:${((X(k) - x0) / Wu * 100).toFixed(3)}%;top:${((Y(k) - y0) / Hu * 100).toFixed(3)}%;width:${(100 / Wu).toFixed(3)}%`;
+  const hexes = Object.entries(L.map.members).filter(([mona]) => by[mona]).map(([mona, k]) => {
+    const m = by[mona];
+    return `<a class="hx" href="#/member/${E(mona)}" aria-label="${esc(m.ORIG_NM)} ${esc(m.HG_NM)} (${esc(m.POLY_NM)})" title="${esc(m.ORIG_NM)} · ${esc(m.HG_NM)} (${esc(m.POLY_NM)})" style="${cell(k)};--pc:${pc(m.POLY_NM)}"><em aria-hidden="true">${esc(nz(m.HG_NM).slice(0, 1))}</em><img src="assets/members/${E(mona)}.webp" alt="" loading="lazy" decoding="async" onerror="this.remove()"></a>`;
   }).join('');
-  return `<section class="card dmap" aria-labelledby="dmh"><h2 class="sec-h" id="dmh">지역구 의원 먼저 고르기 <small>얼굴을 누르면 의원 카드</small></h2><div class="dgrid">${tiles}</div><p class="how">타일 위치는 시도 배치를 간략히 옮긴 것이라 실제 경계와 다릅니다. 테두리 색은 정당입니다. 비례대표와 정당별 목록은 아래에 그대로 있습니다.</p></section>`;
+  const vac = L.map.vacant.map(k => `<span class="hx vac" style="${cell(k)}" title="${esc(k.split('-')[1])} 공석"><em>공석</em></span>`).join('');
+  return `<section class="card dmap" aria-labelledby="dmh"><h2 class="sec-h" id="dmh">지역구 의원 먼저 고르기 <small>얼굴을 누르면 의원 카드</small></h2><div class="hmap" style="padding-top:${(Hu / Wu * 100).toFixed(3)}%"><div class="hmap-in">${hexes}${vac}</div></div><p class="how">육각형 하나가 지역구 하나입니다. 위치는 지도를 육각형으로 옮긴 것이라 실제 경계와는 다릅니다. 테두리 색은 정당이고, 회색은 공석입니다. 비례대표와 정당별 목록은 아래에 그대로 있습니다.</p></section>`;
 }
 function membersRegion(ms, pickR) {
   const by = {};
