@@ -1059,3 +1059,5 @@ section.card,.vl-card{position:relative}
 /* 국회 일정 캘린더 안의 '다음 본회의' 블록 */
 .next-plen{margin:0 0 14px;padding:12px 14px;border:1px solid var(--line);border-radius:12px}
 .next-plen .np-h{font-size:14px;margin:0 0 8px;color:var(--muted)}
+/* 홈 의석 분포: 카드 전체 폭 사용 */
+.seat-wide .hemi{max-width:920px}
