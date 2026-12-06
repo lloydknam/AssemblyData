@@ -83,11 +83,11 @@ a.item:hover .t{color:var(--accent)}
 .seg button{border:0;background:none;padding:5px 12px;border-radius:999px;font:inherit;font-size:13px;color:var(--sub);cursor:pointer}
 .seg button.on{background:var(--ink);color:var(--bg);font-weight:700}
 input.f,select.f,textarea.f{width:100%;padding:10px 16px;border-radius:999px;border:1px solid var(--line2);background:var(--bg);color:var(--ink);font:inherit;font-size:15px;outline:none}
-input.f:focus,select.f:focus{border-color:var(--accent)}
+input.f:focus,select.f:focus{outline:2px solid var(--accent);outline-offset:2px}
 .btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line2);background:var(--card);color:var(--ink);border-radius:999px;padding:7px 14px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;text-decoration:none}
 .btn:hover{border-color:var(--accent);color:var(--accent)}
 .btn.go{background:var(--accent);border-color:var(--accent);color:#04241a;font-weight:700}
-.btn:disabled{opacity:.4;cursor:default}
+.btn:disabled{background:var(--card);color:var(--sub);border-color:var(--line2);cursor:not-allowed}
 .pager{display:flex;align-items:center;justify-content:center;gap:12px;margin:12px 0}
 /* 막대 */
 .bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;flex:1}
@@ -171,7 +171,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .skel{height:14px;border-radius:7px;background:linear-gradient(90deg,var(--card2),#1b2330,var(--card2));background-size:200% 100%;animation:sk 1.2s linear infinite;margin:10px 0}
 @keyframes sk{to{background-position:-200% 0}}
 .num{font-variant-numeric:tabular-nums}
-.live{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:800;color:var(--accent);letter-spacing:.06em}
+.live{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:800;color:var(--accent);letter-spacing:0}
 .live i{width:7px;height:7px;border-radius:50%;background:var(--accent);animation:pulse 1.6s infinite}
 .fade-in>*{animation:fin .4s ease backwards}
 .fade-in>*:nth-child(2){animation-delay:.05s}.fade-in>*:nth-child(3){animation-delay:.1s}.fade-in>*:nth-child(4){animation-delay:.15s}.fade-in>*:nth-child(5){animation-delay:.2s}
@@ -213,7 +213,7 @@ footer img.vc{display:block;height:20px;width:auto}
 .lc .hit{cursor:crosshair}
 @keyframes draw{to{stroke-dashoffset:0}}
 @keyframes fadeA{to{opacity:1}}
-.tip{position:absolute;top:6px;left:0;opacity:0;pointer-events:none;background:rgba(14,18,23,.94);border:1px solid var(--line2);border-radius:10px;padding:6px 10px;font-size:12px;transition:opacity .15s,left .08s;min-width:130px;backdrop-filter:blur(6px)}
+.tip{position:absolute;top:6px;left:0;opacity:0;pointer-events:none;background:rgba(14,18,23,.94);border:1px solid var(--line2);border-radius:10px;padding:6px 10px;font-size:12px;transition:opacity .15s;min-width:130px;backdrop-filter:blur(6px)}
 .tip b{display:block;font-size:12.5px}.tip span{display:block;color:var(--sub)}.tip i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px}
 .sc circle{opacity:.85;animation:pop .5s cubic-bezier(.2,1.4,.4,1) backwards;transition:r .15s,opacity .15s;cursor:pointer}
 .sc a:hover circle{opacity:1;r:6;stroke:#fff;stroke-width:1.5}
@@ -503,7 +503,7 @@ details.fold[open] summary::before{transform:rotate(45deg)}
 
 /* 여러 줄 입력칸: 둥근 알약 대신 상자, 글자는 줄 단위로 */
 textarea.f{display:block;border-radius:14px;line-height:1.55;padding:12px 16px;min-height:96px;resize:vertical}
-textarea.f:focus,input.f:focus,select.f:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(40,204,149,.18)}
+textarea.f:focus,input.f:focus,select.f:focus{outline:2px solid var(--accent);outline-offset:2px;box-shadow:0 0 0 3px rgba(40,204,149,.18)}
 .axis-note{margin:-4px 0 6px}
 @media (max-width:719px){
   /* 홀수 개 KPI: 마지막 칸이 비지 않게 가로로 펼친다 */
@@ -661,8 +661,8 @@ footer .vcount .hits{display:inline-block;line-height:0}
 /* ===== Visual Intelligence Lab ===== */
 .vl-root{--vl-border:#27313e;--vl-panel:#111720;--vl-muted:#91a0b2}
 .vl-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin:4px 0 18px}
-.vl-eyebrow{font-size:10px;letter-spacing:.19em;color:#48d6a2;font-weight:800;margin-bottom:5px}
-.vl-live{font-size:10px;letter-spacing:.12em;color:#9eacbb;border:1px solid var(--vl-border);border-radius:20px;padding:7px 11px;white-space:nowrap}
+.vl-eyebrow{font-size:10px;letter-spacing:0;color:#48d6a2;font-weight:800;margin-bottom:5px}
+.vl-live{font-size:10px;letter-spacing:0;color:#9eacbb;border:1px solid var(--vl-border);border-radius:20px;padding:7px 11px;white-space:nowrap}
 .vl-live i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#42d6a0;box-shadow:0 0 10px #42d6a0;margin-right:7px}
 .vl-tabs{display:flex;gap:6px;overflow-x:auto;padding:4px 0 12px;margin-bottom:12px;border-bottom:1px solid var(--vl-border);scrollbar-width:thin}
 .vl-tabs button{flex:none;border:1px solid transparent;background:transparent;color:#9eacbb;padding:9px 13px;border-radius:9px;font:600 13px/1.3 Pretendard,sans-serif;cursor:pointer}
@@ -681,7 +681,7 @@ footer .vcount .hits{display:inline-block;line-height:0}
 .vl-cardhead{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
 .vl-cardhead h3{font-size:15px;line-height:1.35;margin:0;color:#edf3f8;font-weight:750}
 .vl-cardhead p{font-size:11.5px;color:var(--vl-muted);margin:4px 0 0;line-height:1.45}
-.vl-cardmark{font-size:9px;letter-spacing:.1em;color:#5d7186;white-space:nowrap;padding-top:3px}
+.vl-cardmark{font-size:9px;letter-spacing:0;color:#5d7186;white-space:nowrap;padding-top:3px}
 .vl-chart{height:310px;width:100%;margin-top:8px}
 .vl-card.wide .vl-chart{height:390px}
 .vl-insight,.vl-note{border-left:2px solid #39d6a0;background:rgba(57,214,160,.055);padding:11px 14px;margin:12px 0 16px;border-radius:0 9px 9px 0;color:#aeb9c7;font-size:12px;line-height:1.65}
