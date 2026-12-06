@@ -21,18 +21,19 @@ export async function renderDeepInsights(app){
   await renderDeepInto(app.querySelector('#di-content'));
 }
 // 분석 메뉴 안에서도 쓰도록, 다섯 구역을 주어진 칸(host)에 그린다
-export async function renderDeepInto(host){
+export async function renderBillExtras(host){
+  if(!host)return;
   css();
-  const SECS=[['overview','종합',renderOverview],['flow','법안 흐름',renderFlow],['watch','관심 의제',renderWatch],['report','보고서',renderReport]];
-  host.innerHTML=SECS.map(([k,t])=>`<section class="di-sec" id="dsec-${k}" style="margin-top:22px"><h2 class="sec-h">${t}</h2><div id="dh-${k}"><div class="di-panel">분석자료를 불러오는 중입니다…</div></div></section>`).join('');
+  const SECS=[['watch','관심 의제 추적',renderWatch],['report','국회 활동 요약보고서',renderReport]];
+  host.innerHTML=SECS.map(([k,t])=>`<section class="di-sec" id="dsec-${k}" style="margin-top:22px"><h2 class="sec-h">${t}</h2><div id="dh-${k}"><div class="di-panel">자료를 불러오는 중입니다…</div></div></section>`).join('');
   let data;
   try{
     const [b,v,m]=await Promise.all([gz('data/bills_lite.json.gz'),gz('data/votes.json.gz'),gz('data/nwvrqwxyaytdsfvhu.json.gz')]);
-    const bills={...b,rows:b.rows};
-    data={bills,votes:v,members:m.rows||[],ms:memberStats(m.rows||[],v,bills)};
-  }catch(e){ host.innerHTML='<div class="di-panel"><b>자료를 불러오지 못했습니다.</b><p class="di-note">'+esc(e.message||e)+'</p></div>'; return; }
-  SECS.forEach(([k,t,fn])=>{ const el=document.getElementById('dh-'+k); try{ fn(el,data); }catch(e){ el.innerHTML='<div class="di-panel"><b>'+t+'을 그리지 못했습니다.</b><p class="di-note">'+esc(e.message||e)+'</p></div>'; } });
+    data={bills:b,votes:v,members:m.rows||[],ms:memberStats(m.rows||[],v,b)};
+  }catch(e){host.innerHTML='<div class="di-panel"><b>추가 분석자료를 불러오지 못했습니다.</b><p class="di-note">'+esc(e.message||e)+'</p></div>';return;}
+  SECS.forEach(([k,t,fn])=>{const el=host.querySelector('#dh-'+k);try{fn(el,data);}catch(e){el.innerHTML='<div class="di-panel"><b>'+t+'을 그리지 못했습니다.</b><p class="di-note">'+esc(e.message||e)+'</p></div>';}});
 }
+export async function renderDeepInto(host){return renderBillExtras(host);}
 
 // 의원 메뉴 하단에 독립 배치하는 활동지표
 export async function renderMemberActivity(host){
