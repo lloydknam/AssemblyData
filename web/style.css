@@ -1029,3 +1029,7 @@ body.ob-no-scroll{overflow:hidden}
 .cmit-grid4>.card{margin:0}
 @media (max-width:1099px){.cmit-grid4{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:719px){.cmit-grid4{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}
+
+/* 차트·기능 일련번호 (메뉴와 무관한 사이트 전체 번호) */
+section.card,.vl-card{position:relative}
+.fig-no{position:absolute;top:0;left:0;z-index:2;min-width:26px;text-align:center;padding:3px 9px 4px;border-radius:0 0 10px 0;background:#F5C542;color:#14201B;font:800 13px/1.1 Pretendard,sans-serif;letter-spacing:-.01em;box-shadow:0 2px 6px rgba(0,0,0,.35);pointer-events:none}

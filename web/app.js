@@ -3,6 +3,8 @@
 const W = 'https://assembly-terminal.lloydnam.workers.dev';
 const AI_API = 'https://aibudget-ai.lloydnam.workers.dev/ask';
 const app = document.getElementById('app');
+import { watchFigures } from './figs.js';
+watchFigures(app);
 const E = encodeURIComponent;
 const ERA = '제22대';
 const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
