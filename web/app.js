@@ -1625,6 +1625,21 @@ async function viewPolicy(qp) {
   DL.policy = () => downloadCSV('국회_정책자료' + (k ? '_' + k : '') + (cat ? '_' + cat : '') + (q ? '_' + q : ''), ['자료 종류', '분야', '제목', '의원실·기관', '날짜', '링크'],
     hits.map(r => [r.kind, r.cat, r.title, r.pub, r.date, r.url]));
 }
+// 위원회별 계류 법안 타일 (국회지도 '계류 법안'에서 옮김). 위원회 화면의 두 번째 상자.
+async function pendTreemap(id) {
+  const stage = document.getElementById(id);
+  if (!stage) return;
+  const cs = (await cmitStats()).filter(c => c.rsvt > 0).sort((a, b) => b.rsvt - a.rsvt).map(c => ({ ...c, v: c.rsvt }));
+  const Wd = stage.clientWidth || 640, H = 300;
+  const rects = squarify(cs.map(n => n.v), Wd, H);
+  stage.style.height = H + 'px';
+  stage.innerHTML = cs.map((n, i) => {
+    const [x, y, w, h] = rects[i];
+    const size = w * h > 40000 ? 'big' : w < 44 || h < 26 ? 'tiny' : w < 70 || h < 40 ? 'mini' : '';
+    const label = `계류 ${fmt(n.rsvt)} · 처리율 ${pct(n.proc, n.rcp)}%`;
+    return `<a class="tile ${size}" href="#/cmit/${E(n.name)}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;background:${tint('#ff8a3d', Math.min(.85, pct(n.proc, n.rcp) / 100))};animation-delay:${Math.min(i * 18, 500)}ms" title="${esc(n.name)} ${esc(label)}" aria-label="${esc(n.name)} ${esc(label)}"><b>${esc(n.name)}</b><span>${esc(label)}</span></a>`;
+  }).join('');
+}
 async function viewCmits() {
   const fill = guardFill();
   app.innerHTML = `<div class="fade-in">${crumb([{ l: '국회', n: '22대', h: '#/' }, { l: '위원회', n: '전체' }])}
@@ -1634,15 +1649,17 @@ async function viewCmits() {
     const list = cs.filter(c => c.rsvt > 0 || ms.some(m => m.CMIT_LIST.includes(c.name))).sort((a, b) => b.rcp - a.rcp);
     const byRate = list.slice().sort((a, b) => pct(b.proc, b.rcp) - pct(a.proc, a.rcp));
     const cmp = `<section class="card"><h2 class="sec-h">처리율 비교 <small>접수된 의안 가운데 처리한 비율 · 오른쪽 숫자는 계류</small></h2>${byRate.map(c => `<a class="brow" href="#/cmit/${E(c.name)}"><span class="l">${esc(c.short)}</span><div class="bar"><i data-w="${pct(c.proc, c.rcp)}"></i></div><b>${pct(c.proc, c.rcp)}%</b><small class="sub num" style="flex:0 0 52px;text-align:right">${fmt(c.rsvt)}</small></a>`).join('')}</section>`;
+    const pendBox = `<section class="card"><h2 class="sec-h">계류 법안 <small>위원회에 계류 중인 의안 수 · 진할수록 처리율이 낮음 · 누르면 위원회</small></h2><div class="stage" id="cpendmap">${skel(3)}</div></section>`;
     const viz = `<section class="card"><h2 class="sec-h">언제 어느 위원회에 법안이 몰렸나 <small>달마다 발의 건수 · 진할수록 많음 · 누르면 그 위원회 법안</small></h2><div id="cheat">${skel(4)}</div></section>
       <section class="card"><h2 class="sec-h">처리까지 걸린 날 <small>처리된 법안 기준 · 상자는 가운데 절반, 가운데 선은 중앙값</small></h2><div id="cbox">${skel(4)}</div></section>`;
-    fill('cl', cmp + viz + `<div class="grid2">${list.map(c => {
+    fill('cl', cmp + pendBox + viz + `<div class="grid2">${list.map(c => {
       const mem = ms.filter(m => m.CMIT_LIST.includes(c.name));
       return `<a class="card" href="#/cmit/${E(c.name)}" style="text-decoration:none;display:block;margin:0"><h2 style="font-size:17px">${esc(c.name)}<small>${mem.length ? `위원 ${mem.length}명` : ''}</small></h2>
         <div class="brow"><span class="l sub">처리율 ${pct(c.proc, c.rcp)}%</span><div class="bar"><i data-w="${pct(c.proc, c.rcp)}"></i></div></div>
         <div class="m sub" style="display:flex;gap:12px"><span>접수 <b class="num" style="color:var(--ink)">${fmt(c.rcp)}</b></span><span>처리 ${fmt(c.proc)}</span><span style="color:var(--warn)">계류 ${fmt(c.rsvt)}</span></div>
         ${mem.length ? voteStackParty(mem) : ''}</a>`;
     }).join('')}</div><p class="notice">출처: 열린국회정보 처리 의안통계(위원회별) · 국회의원 인적사항(소속 위원회) · 의안 목록(매일 갱신)</p>`);
+    pendTreemap('cpendmap').catch(() => fill('cpendmap', '<p class="sub">계류 법안 집계를 불러오지 못했습니다.</p>'));
     billsLite().then(B => { g2CmitHeat('cheat', B); g2ProcBox('cbox', B); }).catch(() => { fill('cheat', '<p class="sub">집계를 준비하고 있습니다.</p>'); fill('cbox', ''); });
   } catch (e) { fill('cl', fail('위원회 자료를 불러오지 못했습니다.')); }
 }
@@ -1695,9 +1712,10 @@ function squarify(vals, Wd, H) {
 }
 const tint = (hex, k) => { const n = parseInt(hex.slice(1), 16); const r = n >> 16, g = n >> 8 & 255, b = n & 255; const m = v => Math.round(v + (255 - v) * k); return `rgb(${m(r)},${m(g)},${m(b)})`; };
 async function viewPrism(parts) {
-  const mode = parts[1] === 'bill' ? 'bill' : parts[1] === 'vote' ? 'vote' : 'seat';
+  if (parts[1] === 'bill') { location.replace('#/cmits'); return; } // 계류 법안은 위원회 화면으로 옮겼다
+  const mode = parts[1] === 'vote' ? 'vote' : 'seat';
   const path = parts.slice(2).map(decodeURIComponent);
-  const seg = `<div class="seg"><button class="${mode === 'seat' ? 'on' : ''}" onclick="location.hash='#/prism/seat'" title="정당 › 위원회 › 의원 순서로 들어갑니다">의석</button><button class="${mode === 'bill' ? 'on' : ''}" onclick="location.hash='#/prism/bill'" title="위원회별 계류 법안">계류 법안</button><button class="${mode === 'vote' ? 'on' : ''}" onclick="location.hash='#/prism/vote'">투표 지도</button></div>`;
+  const seg = `<div class="seg"><button class="${mode === 'seat' ? 'on' : ''}" onclick="location.hash='#/prism/seat'" title="정당 › 위원회 › 의원 순서로 들어갑니다">의석</button><button class="${mode === 'vote' ? 'on' : ''}" onclick="location.hash='#/prism/vote'">투표 지도</button></div>`;
   app.innerHTML = `<div class="fade-in"><div id="pc"></div>${seg}<div class="stage" id="stage"></div><div class="chips ptiny" id="ptiny"></div><p class="notice" id="pn"></p></div>`;
   const stage = document.getElementById('stage');
   if (mode === 'vote') {
@@ -1726,13 +1744,6 @@ async function viewPrism(parts) {
     fill('ptiny', tiny.length ? `<small>작은 칸</small>${tiny.map(i => `<a href="${href(nodes[i])}"><i class="dot" style="background:${colorOf(nodes[i], i)}"></i>${esc(nodes[i].name)} <small>${esc(label(nodes[i]))}</small></a>`).join('')}` : '');
   };
   const base = `#/prism/${mode}`;
-  if (mode === 'bill') {
-    fill('pc', crumb([{ l: '국회', n: '22대', h: '#/' }, { l: '국회지도', n: '법안' }]));
-    fill('pn', '타일 크기는 위원회에 계류 중인 의안 수, 색이 진할수록 처리율이 낮습니다. 누르면 위원회로 들어갑니다. 출처: 처리 의안통계(위원회별)');
-    const cs = (await cmitStats()).filter(c => c.rsvt > 0).sort((a, b) => b.rsvt - a.rsvt).map(c => ({ ...c, v: c.rsvt }));
-    draw(cs, n => `#/cmit/${E(n.name)}`, n => tint('#ff8a3d', Math.min(.85, pct(n.proc, n.rcp) / 100)), n => `계류 ${fmt(n.rsvt)} · 처리율 ${pct(n.proc, n.rcp)}%`);
-    return;
-  }
   const ms = await members();
   let pool = ms, levels = [{ l: '국회', n: `22대 ${ms.length}석`, h: base }];
   const [party, cmit] = path;
