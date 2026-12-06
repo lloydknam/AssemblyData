@@ -164,9 +164,19 @@ function hemicycle(seats, opt = {}) {
   const pts = [];
   radii.forEach((r, i) => { const k = counts[i]; for (let j = 0; j < k; j++) { const a = Math.PI * (1 - (k === 1 ? .5 : j / (k - 1))); pts.push({ x: Wd / 2 + r * fit * Math.cos(a), y: base - r * fit * Math.sin(a), a }); } });
   pts.sort((p, q) => q.a - p.a || p.y - q.y);
+  // opt.photo: 의원 사진이 있는 자리는 원 안에 사진을 넣는다 (사진이 없거나 못 불러오면 정당색 원이 그대로 남는다)
+  const uid = 'hc' + Math.random().toString(36).slice(2, 8);
   return `<svg class="hemi" viewBox="0 0 ${Wd} ${H}" role="img" aria-label="${esc(opt.label || `의석 ${N}석`)}">${pts.slice(0, N).map((p, i) => {
     const s = seats[i];
-    const c = `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${dot.toFixed(1)}" fill="${s.c}" style="animation-delay:${Math.round(i * 1100 / N)}ms"><title>${esc(s.t)}</title></circle>`;
+    const x = p.x.toFixed(1), y = p.y.toFixed(1), d = dot.toFixed(1), delay = Math.round(i * 1100 / N);
+    let c;
+    if (opt.photo && s.img) {
+      // 원 모양 경로는 .hemi circle 애니메이션 규칙을 받지 않도록 path로 그린다
+      const disc = `M${(p.x - dot).toFixed(1)} ${y}a${d} ${d} 0 1 0 ${(2 * dot).toFixed(1)} 0a${d} ${d} 0 1 0 ${(-2 * dot).toFixed(1)} 0z`;
+      c = `<g style="animation:seat .5s cubic-bezier(0.16,1,0.3,1) backwards;animation-delay:${delay}ms"><title>${esc(s.t)}</title><clipPath id="${uid}-${i}"><path d="${disc}"/></clipPath><path d="${disc}" fill="${s.c}"/><image href="${esc(s.img)}" x="${(p.x - dot).toFixed(1)}" y="${(p.y - dot).toFixed(1)}" width="${(2 * dot).toFixed(1)}" height="${(2 * dot).toFixed(1)}" preserveAspectRatio="xMidYMin slice" clip-path="url(#${uid}-${i})" loading="lazy" onerror="this.remove()"/></g>`;
+    } else {
+      c = `<circle cx="${x}" cy="${y}" r="${d}" fill="${s.c}" style="animation-delay:${delay}ms"><title>${esc(s.t)}</title></circle>`;
+    }
     return s.h ? `<a href="${s.h}" tabindex="-1" aria-hidden="true">${c}</a>` : c;
   }).join('')}</svg>`;
 }
@@ -965,8 +975,8 @@ async function viewHome() {
     const by = {};
     ms.forEach(m => (by[m.POLY_NM] = by[m.POLY_NM] || []).push(m));
     const order = Object.keys(by).sort((a, b) => pord(a) - pord(b));
-    const seats = order.flatMap(p => by[p].map(m => ({ c: pc(p), h: `#/member/${E(m.MONA_CD)}`, t: `${m.HG_NM} · ${p} · ${m.ORIG_NM}` })));
-    fill('seats', hemicycle(seats) + `<div class="legend" style="justify-content:center">${Object.keys(by).sort((a, b) => by[b].length - by[a].length)
+    const seats = order.flatMap(p => by[p].map(m => ({ c: pc(p), h: `#/member/${E(m.MONA_CD)}`, t: `${m.HG_NM} · ${p} · ${m.ORIG_NM}`, img: nz(m.MONA_CD) ? `assets/members/${nz(m.MONA_CD)}.webp` : '' })));
+    fill('seats', hemicycle(seats, { photo: true }) + `<div class="legend" style="justify-content:center">${Object.keys(by).sort((a, b) => by[b].length - by[a].length)
       .map(p => `<a href="#/members?p=${E(p)}" style="text-decoration:none"><i style="background:${pc(p)}"></i>${esc(p)} ${by[p].length}</a>`).join('')}</div>`);
     const kp = document.getElementById('kpis');
     if (kp && !kp.dataset.m) { kp.dataset.m = ms.length; }
