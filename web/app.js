@@ -923,12 +923,13 @@ async function viewMembers(sub = 'list', qp) {
   const tab = (k, n) => `<button data-t="${k}" class="${sub === k ? 'on' : ''}">${n}</button>`;
   app.innerHTML = `<div class="fade-in">${crumb([{ l: '국회', n: '22대', h: '#/' }, { l: '의원', n: `${ms.length}명` }])}
     <h2 class="page-h">국회의원</h2>
-    <div class="seg" id="mseg">${tab('list', '목록')}${tab('rank', '랭킹')}${tab('region', '지역별')}${tab('mix', '구성 분석')}${tab('seat', '의석')}</div>
+    <div class="seg" id="mseg">${tab('list', '목록')}${tab('rank', '랭킹')}${tab('region', '지역별')}${tab('mix', '구성 분석')}${tab('seat', '의석')}${tab('network', '관계망')}</div>
     <div id="mbody"></div></div>`;
   document.querySelectorAll('#mseg button').forEach(b => b.onclick = () => { location.hash = `#/members/${b.dataset.t}`; });
   if (sub === 'region') return membersRegion(ms, qp.get('r') || '');
   if (sub === 'mix') return membersMix(ms);
   if (sub === 'seat') return membersSeat(ms);
+  if (sub === 'network') { fill('mbody', '<div id="mnetvl"></div>'); import('./visual-lab.js?v=20261206-oc4').then(m => m.renderMemberNetworkBox(document.getElementById('mnetvl'))).catch(() => {}); return; }
   if (sub === 'rank') return membersRank(ms);
   const by = {};
   ms.forEach(m => by[m.POLY_NM] = (by[m.POLY_NM] || 0) + 1);
@@ -1196,13 +1197,14 @@ async function viewBills(qp) {
     <h2 class="page-h">법안 찾기</h2>
     <section class="card bflow"><h2 class="sec-h">법안 흐름<small>단계를 누르면 아래 목록이 그 단계의 법안으로 바뀝니다</small></h2><div class="steps s5" id="bflow">${skel(1)}</div><p class="sub bflow-note" id="bflown"></p></section>
     <section class="card"><h2 class="sec-h">발의·소관위·처리결과 흐름<small>차트마다 기간·위원회·정당 필터가 따로 있습니다</small></h2><div id="bflowvl">${skel(3)}</div></section>
+    <section class="card"><h2 class="sec-h">정책 키워드 <small>법안명에 키워드가 든 건수 · 차트마다 필터가 따로 있습니다</small></h2><div id="bkeyvl">${skel(3)}</div></section>
     <form id="bf"><input class="f" id="bq" placeholder="법안 이름 (예: 연금, 기후)" value="${esc(q)}" enterkeyhint="search"></form>
     <details class="bfold" id="bfold"${cm || mn ? ' open' : ''}><summary>상임위·소관부처로 좁히기${cm || mn ? ' <span class="tag g">적용 중</span>' : ''}</summary><div class="bfilt"><div id="bc">${skel(1)}</div><div id="bm">${skel(1)}</div></div></details>
     <section class="card" style="padding-top:6px"><h2 class="sec-h" style="margin-top:10px"><span id="bn">불러오는 중…</span><small id="bns">${esc(st.label)}${mn ? ' · ' + esc(mn) : ''} · 최근 발의순 · 누르면 진행 단계·표결까지</small></h2><div id="blist">${skel(8)}</div><div class="pager" id="bpg"></div><div class="toolbar tb-end">${dlBtn('bills', '검색 결과 CSV (최대 500건)')}</div></section>
     <section class="card"><h2 class="sec-h">22대 법안은 어떻게 되었나 <small>지금까지 들어온 의안 전체</small></h2><div id="bfate">${skel(3)}</div><h3 class="h3">누가 내서, 어느 위원회를 거쳐, 어떻게 끝났나</h3><p class="how">띠 굵기는 법안 수입니다. 띠나 막대에 손가락을 대면 숫자가 나옵니다.</p><div id="bsankey">${skel(4)}</div></section></div>`;
   { const f = document.getElementById('bfold'); if (f && matchMedia('(min-width: 720px)').matches) f.open = true; }
   billFlow(st.k, hrefOf);
-  import('./visual-lab.js?v=20261206-oc2').then(m => m.renderBillFlowBox(document.getElementById('bflowvl'))).catch(() => {});
+  import('./visual-lab.js?v=20261206-oc4').then(async m => { await m.renderBillFlowBox(document.getElementById('bflowvl')); await m.renderBillKeywordBox(document.getElementById('bkeyvl')); }).catch(() => {});
   billsLite().then(B => {
     const t = {}; B.rows.forEach(r => { const k = r.res || '계류'; t[k] = (t[k] || 0) + 1; });
     const order = Object.entries(t).sort((a, b) => b[1] - a[1]);
@@ -1981,7 +1983,7 @@ function route() {
     if (a === 'ai') return viewAi();
     if (a === 'analysis') return import('./analysis.js').then(({ renderAnalysis }) => renderAnalysis(app));
     if (a === 'insights') return import('./deep-insights.js').then(({ renderDeepInsights }) => renderDeepInsights(app));
-    if (a === 'visual') return import('./visual-lab.js?v=20261206-oc2').then(({ renderVisualLab }) => renderVisualLab(app));
+    if (a === 'visual') return import('./visual-lab.js?v=20261206-oc4').then(({ renderVisualLab }) => renderVisualLab(app));
     if (a === 'advanced') return import('./advanced-lab.js').then(({ renderAdvancedLab }) => renderAdvancedLab(app));
     if (a === 'civic') return import('./civic-intelligence.js').then(({ renderCivicIntel }) => renderCivicIntel(app));
     if (a === 'data' || a === 'all') return viewData();

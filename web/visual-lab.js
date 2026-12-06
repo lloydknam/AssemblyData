@@ -340,7 +340,7 @@ async function ensureEcharts() {
   return window.__assemblyEchartsPromise;
 }
 const RENDER={billflow:renderFlow,overview:renderOverview,flow:renderFlow,keywords:renderKeywords,network:renderNetwork,obsidian:renderObsidianGraph,activity:renderActivity,region:renderRegion,duration:renderDuration};
-const SECTIONS=[['overview','종합'],['keywords','정책 키워드'],['network','관계망'],['obsidian','옵시디언 그래프'],['activity','의정활동'],['region','지역 분포'],['duration','처리기간']];
+const SECTIONS=[['overview','종합'],['obsidian','옵시디언 그래프'],['activity','의정활동'],['region','지역 분포'],['duration','처리기간']];
 const FST={};
 const renderTok={};
 async function show(tab,d) {
@@ -396,19 +396,22 @@ function setupFilters(app,d) {
   });
   app.addEventListener('keydown',e=>{if(e.key==='Escape'){app.querySelectorAll('.vl-expanded').forEach(x=>x.classList.remove('vl-expanded'));app.querySelectorAll('[data-vl-expand]').forEach(x=>x.textContent='확대');charts.forEach(c=>c.resize());}});
 }
-// 법안 메뉴의 '법안 흐름' 차트 세 개 (Sankey·발의 주체·처리결과). 차트마다 필터가 따로 달린다.
-export async function renderBillFlowBox(host) {
+// 법안 메뉴에 들어가는 차트 상자 (법안 흐름 세 개, 정책 키워드). 상자마다 필터가 따로 달린다.
+export async function renderBillBox(host,tab) {
   disposeIn(host);
-  host.innerHTML='<div class="vl-blockbody" id="vs-billflow"></div>';
+  host.innerHTML='<div class="vl-blockbody" id="vs-'+tab+'"></div>';
   try{
     const d=await load();
-    FST.billflow=fresh();
-    const bar=document.createElement('div');bar.innerHTML=fbarHTML('billflow',d);
+    FST[tab]=fresh();
+    const bar=document.createElement('div');bar.innerHTML=fbarHTML(tab,d);
     host.insertBefore(bar.firstElementChild,host.firstChild);
     setupFilters(host,d);
-    await show('billflow',d);
-  }catch(e){host.innerHTML='<div class="vl-error"><b>법안 흐름 차트를 불러오지 못했습니다.</b><p>'+esc(e.message||e)+'</p></div>';}
+    await show(tab,d);
+  }catch(e){host.innerHTML='<div class="vl-error"><b>차트를 불러오지 못했습니다.</b><p>'+esc(e.message||e)+'</p></div>';}
 }
+export const renderBillFlowBox=h=>renderBillBox(h,'billflow');
+export const renderBillKeywordBox=h=>renderBillBox(h,'keywords');
+export const renderMemberNetworkBox=h=>renderBillBox(h,'network');
 export async function renderVisualLab(app) {
   dispose();app.innerHTML=shell();
   const host=$('#vl-stage',app);
