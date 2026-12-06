@@ -1868,6 +1868,7 @@ async function viewData(q = '') {
       <p class="sub" style="margin-bottom:4px">원본 JSON (gzip)</p><div class="chips"><a href="data/nwvrqwxyaytdsfvhu.json.gz">의원</a><a href="data/bills_lite.json.gz">의안</a><a href="data/votes.json.gz">표결 행렬</a></div></section></div>`;
   import('./advanced-lab.js').then(m => m.renderAdvancedInto(document.getElementById('adv-in-data'))).catch(() => {});
   { const host = document.createElement('section'); host.id = 'civic-in-data'; app.querySelector('.fade-in').appendChild(host); import('./civic-intelligence.js').then(({ renderCivicIntel }) => renderCivicIntel(host)).catch(() => {}); }
+  { const qh = document.createElement('section'); qh.id = 'qual-in-data'; qh.style.marginTop = '30px'; qh.innerHTML = '<h2 class="sec-h">데이터 품질 센터</h2><div id="qual-body"></div>'; app.querySelector('.fade-in').appendChild(qh); import('./analysis.js').then(m => m.renderQualityInto(document.getElementById('qual-body'))).catch(() => {}); }
   const draw = () => {
     const w = document.getElementById('dq').value.trim();
     fill('dl', `<div class="dgrid4">` + c.menus.map(m => {
