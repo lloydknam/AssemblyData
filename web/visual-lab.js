@@ -242,15 +242,24 @@ function renderObsidianGraph(el,d) {
       if(n.kind==='의원'&&mode.value==='global'&&n.code)root.value=n.code;
     });
   };
+  const LIM=2;let billOpen=false,lastRoot=null;
+  const paintBills=()=>{
+    const selected=mode.value==='local'?(billByMember.get(root.value)||[]):[];
+    if(root.value!==lastRoot){billOpen=false;lastRoot=root.value;}
+    billCount.textContent=mode.value==='local'&&root.value?fmt(selected.length)+'건':'의원 중심 모드에서 표시';
+    if(!selected.length){billList.innerHTML='<span>선택한 의원의 대표발의 법안이 없습니다. 다른 의원을 선택하거나 기간 필터를 확인해 주세요.</span>';return;}
+    let h=selected.map((b,i)=>'<button type="button" data-ob-bill-index="'+i+'"'+(i>=LIM&&!billOpen?' hidden':'')+' style="text-align:left;padding:10px 12px;border:1px solid #9b783d;border-radius:9px;background:rgba(213,168,93,.09);color:inherit;cursor:pointer"><span style="display:block;font-weight:650">'+esc(b.title||'제목 미상')+'</span><small style="display:block;margin-top:5px;opacity:.72">'+esc(b.date||'')+' · '+esc(b.committee||'위원회 미정')+'</small></button>').join('');
+    if(selected.length>LIM)h+='<button type="button" data-ob-bill-more aria-expanded="'+billOpen+'" style="justify-self:start;padding:6px 12px;border:1px solid #9b783d;border-radius:999px;background:none;color:inherit;cursor:pointer">'+(billOpen?'접기':'나머지 '+fmt(selected.length-LIM)+'건 펼쳐보기')+'</button>';
+    billList.innerHTML=h;
+  };
   const draw=()=>{
     if(mode.value==='local'&&root.value)expandMemberBills(root.value);
-    const selected=mode.value==='local'?(billByMember.get(root.value)||[]):[];
-    billCount.textContent=mode.value==='local'&&root.value?fmt(selected.length)+'건':'의원 중심 모드에서 표시';
-    billList.innerHTML=selected.length?selected.map((b,i)=>'<button type="button" data-ob-bill-index="'+i+'" style="text-align:left;padding:10px 12px;border:1px solid #9b783d;border-radius:9px;background:rgba(213,168,93,.09);color:inherit;cursor:pointer"><span style="display:block;font-weight:650">'+esc(b.title||'제목 미상')+'</span><small style="display:block;margin-top:5px;opacity:.72">'+esc(b.date||'')+' · '+esc(b.committee||'위원회 미정')+'</small></button>').join(''):'<span>선택한 의원의 대표발의 법안이 없습니다. 다른 의원을 선택하거나 기간 필터를 확인해 주세요.</span>';
+    paintBills();
     makeOption(root.value?'m:'+root.value:'',mode.value==='local');
   };
   const selectedBill=i=>(billByMember.get(root.value)||[])[Number(i)];
   billList.addEventListener('click',e=>{
+    if(e.target.closest('[data-ob-bill-more]')){billOpen=!billOpen;paintBills();return;}
     const button=e.target.closest('[data-ob-bill-index]');if(!button)return;
     const b=selectedBill(button.dataset.obBillIndex);if(!b)return;
     const node=allNodes.find(n=>n.id==='b:'+root.value+':'+b.id);

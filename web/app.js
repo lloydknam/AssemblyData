@@ -822,7 +822,7 @@ async function viewHome() {
     <section class="card" style="margin-top:14px"><h2 class="sec-h">의원별 활동분포<a class="more" href="#/members">의원 ›</a></h2><div id="hact">${skel(4)}</div></section>
     <section class="card"><h2 class="sec-h">새로 발의된 법안<a class="more" href="#/bills">법안 찾기 ›</a></h2><div id="hbills">${skel(5)}</div></section></div>`;
   homePolicyFlow(fill);
-  import('./visual-lab.js?v=20261206-oc5').then(m => m.renderActivityBox(document.getElementById('hact'))).catch(() => {});
+  import('./visual-lab.js?v=20261206-oc6').then(m => m.renderActivityBox(document.getElementById('hact'))).catch(() => {});
   document.getElementById('ehide')?.addEventListener('click', e => { store.set('entryHide', true); e.target.closest('section').remove(); });
   document.getElementById('eform')?.addEventListener('submit', e => { e.preventDefault(); const v = document.getElementById('eq').value.trim(); location.hash = '#/members' + (v ? '?q=' + E(v) : ''); });
 
@@ -931,7 +931,7 @@ async function viewMembers(sub = 'list', qp) {
   if (sub === 'region') return membersRegion(ms, qp.get('r') || '');
   if (sub === 'mix') return membersMix(ms);
   if (sub === 'seat') return membersSeat(ms);
-  if (sub === 'network') { fill('mbody', '<div id="mnetvl"></div>'); import('./visual-lab.js?v=20261206-oc5').then(m => m.renderMemberNetworkBox(document.getElementById('mnetvl'))).catch(() => {}); return; }
+  if (sub === 'network') { fill('mbody', '<div id="mnetvl"></div>'); import('./visual-lab.js?v=20261206-oc6').then(m => m.renderMemberNetworkBox(document.getElementById('mnetvl'))).catch(() => {}); return; }
   if (sub === 'rank') return membersRank(ms);
   const by = {};
   ms.forEach(m => by[m.POLY_NM] = (by[m.POLY_NM] || 0) + 1);
@@ -1206,7 +1206,7 @@ async function viewBills(qp) {
     <section class="card"><h2 class="sec-h">22대 법안은 어떻게 되었나 <small>지금까지 들어온 의안 전체</small></h2><div id="bfate">${skel(3)}</div><h3 class="h3">누가 내서, 어느 위원회를 거쳐, 어떻게 끝났나</h3><p class="how">띠 굵기는 법안 수입니다. 띠나 막대에 손가락을 대면 숫자가 나옵니다.</p><div id="bsankey">${skel(4)}</div></section></div>`;
   { const f = document.getElementById('bfold'); if (f && matchMedia('(min-width: 720px)').matches) f.open = true; }
   billFlow(st.k, hrefOf);
-  import('./visual-lab.js?v=20261206-oc5').then(async m => { await m.renderBillFlowBox(document.getElementById('bflowvl')); await m.renderBillKeywordBox(document.getElementById('bkeyvl')); }).catch(() => {});
+  import('./visual-lab.js?v=20261206-oc6').then(async m => { await m.renderBillFlowBox(document.getElementById('bflowvl')); await m.renderBillKeywordBox(document.getElementById('bkeyvl')); }).catch(() => {});
   billsLite().then(B => {
     const t = {}; B.rows.forEach(r => { const k = r.res || '계류'; t[k] = (t[k] || 0) + 1; });
     const order = Object.entries(t).sort((a, b) => b[1] - a[1]);
@@ -1985,7 +1985,7 @@ function route() {
     if (a === 'ai') return viewAi();
     if (a === 'analysis') return import('./analysis.js').then(({ renderAnalysis }) => renderAnalysis(app));
     if (a === 'insights') return import('./deep-insights.js').then(({ renderDeepInsights }) => renderDeepInsights(app));
-    if (a === 'visual') return import('./visual-lab.js?v=20261206-oc5').then(({ renderVisualLab }) => renderVisualLab(app));
+    if (a === 'visual') return import('./visual-lab.js?v=20261206-oc6').then(({ renderVisualLab }) => renderVisualLab(app));
     if (a === 'advanced') return import('./advanced-lab.js').then(({ renderAdvancedLab }) => renderAdvancedLab(app));
     if (a === 'civic') return import('./civic-intelligence.js').then(({ renderCivicIntel }) => renderCivicIntel(app));
     if (a === 'data' || a === 'all') return viewData();
