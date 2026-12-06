@@ -244,7 +244,7 @@ footer img.vc{display:block;height:20px;width:auto}
 .spark i:hover{opacity:1}
 @keyframes grow{from{transform:scaleY(0)}}
 /* 실시간 띠 */
-.ticker{max-width:1192px;margin:0 auto 6px;overflow:hidden;white-space:nowrap;border-bottom:1px solid var(--line);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);font-size:13px;padding:5px 0}
+.ticker{max-width:1408px;margin:0 auto 6px;overflow:hidden;white-space:nowrap;border-bottom:1px solid var(--line);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);font-size:13px;padding:5px 0}
 .ticker .tk{display:inline-block;animation:tick 70s linear infinite}
 .ticker:hover .tk{animation-play-state:paused}
 .ticker a{text-decoration:none;margin-right:28px;color:var(--note-ink)}
