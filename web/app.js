@@ -2047,6 +2047,7 @@ addEventListener('keydown', e => {
 { const mq = matchMedia('(max-width: 480px)'), full = gq.placeholder; const ph = () => { gq.placeholder = mq.matches ? '의원·법안 검색' : full; }; ph(); mq.addEventListener?.('change', ph); }
 const setHdr = () => document.documentElement.style.setProperty('--hdr-h', (document.getElementById('ghead')?.offsetHeight || 0) + 'px');
 addEventListener('resize', setHdr); setHdr();
+if (window.ResizeObserver && document.getElementById('ghead')) new ResizeObserver(setHdr).observe(document.getElementById('ghead')); // 로고·글꼴이 늦게 잡혀도 메뉴 고정 위치를 맞춤
 if (!('DecompressionStream' in window)) document.body.insertAdjacentHTML('afterbegin', '<div class="net" role="status">이 브라우저는 일부 통계 자료를 열 수 없습니다. 최신 크롬·사파리·엣지에서 열어 주세요.</div>');
 let rt;
 addEventListener('resize', () => { if (location.hash.startsWith('#/prism')) { clearTimeout(rt); rt = setTimeout(route, 200); } });

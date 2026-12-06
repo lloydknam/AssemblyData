@@ -563,9 +563,9 @@ textarea.f:focus,input.f:focus,select.f:focus{border-color:var(--accent);box-sha
 @media (max-width:719px){
   :root{--tab-h:0px}
   body{padding-bottom:0}
-  .navbar{position:sticky;top:var(--hdr-h);z-index:39;margin:0 0 6px;border-bottom:1px solid var(--line2);
+  .navbar{position:sticky;top:var(--hdr-h);z-index:39;margin:0 0 3px;border-bottom:1px solid var(--line2);
     background:rgba(10,12,16,.86);backdrop-filter:saturate(1.4) blur(10px);-webkit-backdrop-filter:saturate(1.4) blur(10px)}
-  nav#tabs{display:flex;justify-content:flex-start;gap:18px;margin:0;padding:2px 14px 0;border-bottom:0;
+  nav#tabs{display:flex;justify-content:flex-start;gap:12px;margin:0;padding:2px 14px 0;border-bottom:0;
     overscroll-behavior-x:contain;scroll-snap-type:x proximity}
   nav#tabs a{display:flex;align-items:center;min-height:40px;padding:0 1px;font-size:15.5px;scroll-snap-align:center;white-space:nowrap}
   nav#tabs.more-r{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent)}
@@ -845,7 +845,7 @@ nav#tabs a sup.nav-lab svg{display:block;stroke:var(--accent)}
 nav#tabs a sup.nav-lab svg{stroke:var(--accent)}
 
 /* 메뉴 줄: 모든 화면에서 헤더 바로 아래에 고정. 헤더·메뉴 사이 여백과 글자 간격을 줄인다 */
-header.ghead{gap:4px 16px;padding-bottom:0}
-.navbar{position:sticky;top:var(--hdr-h);z-index:39;background:rgba(10,12,16,.86);backdrop-filter:saturate(1.4) blur(10px);-webkit-backdrop-filter:saturate(1.4) blur(10px)}
-nav#tabs{gap:16px;padding:3px 16px 4px;margin:0 auto 2px}
-@media (max-width:720px){nav#tabs{gap:12px}}
+header.ghead{gap:2px 12px;padding-bottom:0}
+.navbar{position:sticky;top:var(--hdr-h);z-index:39;background:rgba(10,12,16,.86);backdrop-filter:saturate(1.4) blur(10px);-webkit-backdrop-filter:saturate(1.4) blur(10px);margin-top:0}
+nav#tabs{gap:12px;padding:2px 16px 3px;margin:0 auto 0}
+@media (max-width:720px){nav#tabs{gap:9px}}
