@@ -1840,13 +1840,14 @@ async function viewData(q = '') {
     <section class="card"><h2>한 번에 내려받기 <small>엑셀에서 바로 열리는 CSV</small></h2>
       <div class="chips">${dlBtn('d-mem', '국회의원 299명')}${dlBtn('d-bill', '22대 의안 전체')}${dlBtn('d-vote', '본회의 표결 전체')}${dlBtn('d-mstat', '의원별 표결 통계')}${dlBtn('d-cmit', '위원회별 처리 통계')}</div>
       <p class="sub" style="margin-bottom:4px">원본 JSON (gzip)</p><div class="chips"><a href="data/nwvrqwxyaytdsfvhu.json.gz">의원</a><a href="data/bills_lite.json.gz">의안</a><a href="data/votes.json.gz">표결 행렬</a></div></section>
-    <h2 class="page-h" style="font-size:20px">원자료 API 276종 <small class="sub">개발자용</small></h2><p class="page-sub">열린국회정보 Open API 전체 목록입니다. 일반 이용자는 위 메뉴의 화면을 쓰시면 됩니다.</p>
+    <h2 class="page-h" style="font-size:20px">원자료 API ${c.apis.length}종 <small class="sub">개발자용</small></h2><p class="page-sub">열린국회정보 Open API 전체 목록을 메뉴별로 나눴습니다. 메뉴를 누르면 그 안의 API가 펼쳐집니다.</p>
     <input class="f" id="dq" placeholder="API 이름·메뉴로 찾기" value="${esc(q)}"><div id="dl" style="margin-top:12px"></div></div>`;
   const draw = () => {
     const w = document.getElementById('dq').value.trim();
     fill('dl', c.menus.map(m => {
       const items = c.apis.filter(a => a.menu === m.name && (!w || (a.name + a.menu + a.code).includes(w)));
-      return items.length ? `<section class="card" style="padding-top:8px"><h2 style="font-size:16px;margin-top:8px">${esc(m.name)} <small>${items.length}</small></h2>${items.map(a => `<a class="item" href="#/api/${E(a.code)}"><span class="r">${badge(pr[a.code])}</span><div class="t" style="font-size:14px">${esc(a.name)}</div><div class="m">${esc(a.code)}</div></a>`).join('')}</section>` : '';
+      // 분류별로 접혀 있고, 누르면 그 분류의 API가 펼쳐진다. 검색어가 있으면 맞는 분류는 펼쳐 둔다.
+      return items.length ? `<details class="card dfold" ${w ? 'open' : ''}><summary><b>${esc(m.name)}</b><small>${items.length}종</small></summary><div class="dfold-in">${items.map(a => `<a class="item" href="#/api/${E(a.code)}"><span class="r">${badge(pr[a.code])}</span><div class="t" style="font-size:14px">${esc(a.name)}</div><div class="m">${esc(a.code)}</div></a>`).join('')}</div></details>` : '';
     }).join(''));
   };
   document.getElementById('dq').oninput = draw;
