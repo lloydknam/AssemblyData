@@ -82,8 +82,11 @@ function monthCounts(rows) {
   return Object.entries(o).sort((a,b)=>a[0].localeCompare(b[0]));
 }
 function renderOverview(el,d) {
+  el.innerHTML=kpis(d);
+}
+function renderBillTrend(el,d) {
   const months=monthCounts(d.bills), top=Object.entries(d.bills.reduce((o,x)=>{o[x.committee]=(o[x.committee]||0)+1;return o;},{})).sort((a,b)=>b[1]-a[1]).slice(0,10);
-  el.innerHTML=kpis(d)+'<div class="vl-grid">'+card('vl-month','월별 법안 발의 흐름','월별 발의 건수 · 확대·축소 및 데이터 포인트 확인')+card('vl-committee','법안이 모이는 위원회','현재 수집된 의안의 소관위원회 기준')+card('vl-sankey','법안 흐름: 발의 주체 → 위원회 → 처리결과','공개 집계 필드로 연결한 흐름이며 실제 심사 단계 전체를 뜻하지 않습니다.',true)+'</div><div class="vl-insight"><b>읽는 법</b><span>차트의 항목·범례를 클릭하면 표시를 켜고 끌 수 있습니다. 막대·선 위에 마우스를 올리면 세부 수치를 확인할 수 있습니다. 차트 우측 상단에서 PNG 저장도 가능합니다.</span></div>';
+  el.innerHTML='<div class="vl-grid">'+card('vl-month','월별 법안 발의 흐름','월별 발의 건수 · 확대·축소 및 데이터 포인트 확인')+card('vl-committee','법안이 모이는 위원회','현재 수집된 의안의 소관위원회 기준')+card('vl-sankey','법안 흐름: 발의 주체 → 위원회 → 처리결과','공개 집계 필드로 연결한 흐름이며 실제 심사 단계 는 아닙니다.',true)+'</div>';
   mountChart('vl-month',base({tooltip:{trigger:'axis'},xAxis:{type:'category',data:months.map(x=>x[0]),axisLabel:{rotate:35}},yAxis:{type:'value',splitLine:{lineStyle:{color:'#252e3a'}}},series:[{name:'발의 건수',type:'line',smooth:true,data:months.map(x=>x[1]),symbolSize:7,lineStyle:{width:3,color:palette[0]},itemStyle:{color:palette[0]},areaStyle:{opacity:.12,color:palette[0]}}]}));
   mountChart('vl-committee',base({grid:{left:120,right:30,top:18,bottom:20},xAxis:{type:'value',splitLine:{lineStyle:{color:'#252e3a'}}},yAxis:{type:'category',inverse:true,data:top.map(x=>x[0]),axisLabel:{width:110,overflow:'truncate'}},series:[{type:'bar',data:top.map((x,i)=>({value:x[1],itemStyle:{color:palette[i%palette.length],borderRadius:[0,6,6,0]}})),barMaxWidth:18,label:{show:true,position:'right',color:'#dce3ed',formatter:p=>fmt(p.value)}}]}));
   sankey('vl-sankey',d);
@@ -348,7 +351,7 @@ async function ensureEcharts() {
   });
   return window.__assemblyEchartsPromise;
 }
-const RENDER={billflow:renderFlow,overview:renderOverview,flow:renderFlow,keywords:renderKeywords,network:renderNetwork,obsidian:renderObsidianGraph,activity:renderActivity,region:renderRegion,duration:renderDuration};
+const RENDER={billtrend:renderBillTrend,billflow:renderFlow,overview:renderOverview,flow:renderFlow,keywords:renderKeywords,network:renderNetwork,obsidian:renderObsidianGraph,activity:renderActivity,region:renderRegion,duration:renderDuration};
 const SECTIONS=[['overview','종합'],['obsidian','옵시디언 그래프'],['region','지역 분포'],['duration','처리기간']];
 const FST={};
 const renderTok={};
@@ -419,6 +422,7 @@ export async function renderBillBox(host,tab) {
   }catch(e){host.innerHTML='<div class="vl-error"><b>차트를 불러오지 못했습니다.</b><p>'+esc(e.message||e)+'</p></div>';}
 }
 export const renderBillFlowBox=h=>renderBillBox(h,'billflow');
+export const renderBillTrendBox=h=>renderBillBox(h,'billtrend');
 export const renderBillKeywordBox=h=>renderBillBox(h,'keywords');
 export const renderMemberNetworkBox=h=>renderBillBox(h,'network');
 export const renderActivityBox=h=>renderBillBox(h,'activity');
