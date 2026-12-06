@@ -94,6 +94,8 @@ input.f:focus,select.f:focus{border-color:var(--accent)}
 .bar i{display:block;height:100%;background:var(--accent);border-radius:3px}
 .brow{display:flex;align-items:center;gap:10px;margin:7px 0;font-size:13.5px;text-decoration:none}
 .brow .l{flex:0 0 108px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brow.mix-row .l{flex:0 0 232px;white-space:normal;overflow:visible;text-overflow:clip;line-height:1.35;word-break:keep-all}
+@media(max-width:719px){.brow.mix-row .l{flex-basis:118px}}
 .brow b{flex:0 0 54px;text-align:right;font-variant-numeric:tabular-nums}
 a.brow:hover .l{color:var(--accent)}
 .stack{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--line);margin:8px 0 4px}
