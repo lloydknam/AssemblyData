@@ -339,8 +339,8 @@ async function ensureEcharts() {
   });
   return window.__assemblyEchartsPromise;
 }
-const RENDER={overview:renderOverview,flow:renderFlow,keywords:renderKeywords,network:renderNetwork,obsidian:renderObsidianGraph,activity:renderActivity,region:renderRegion,duration:renderDuration};
-const SECTIONS=[['overview','종합'],['flow','법안 흐름'],['keywords','정책 키워드'],['network','관계망'],['obsidian','옵시디언 그래프'],['activity','의정활동'],['region','지역 분포'],['duration','처리기간']];
+const RENDER={billflow:renderFlow,overview:renderOverview,flow:renderFlow,keywords:renderKeywords,network:renderNetwork,obsidian:renderObsidianGraph,activity:renderActivity,region:renderRegion,duration:renderDuration};
+const SECTIONS=[['overview','종합'],['keywords','정책 키워드'],['network','관계망'],['obsidian','옵시디언 그래프'],['activity','의정활동'],['region','지역 분포'],['duration','처리기간']];
 const FST={};
 const renderTok={};
 async function show(tab,d) {
@@ -395,6 +395,19 @@ function setupFilters(app,d) {
     if(csv){const chart=charts.find(c=>c.getDom()?.id===csv.dataset.vlCsv);if(!chart)return;const opt=chart.getOption(),series=opt.series||[],labels=(opt.xAxis||[])[0]?.data||[];const rows=[];series.forEach((s,i)=>{(s.data||[]).forEach((item,j)=>{const val=typeof item==='object'?(item.value??item.name??''):item;rows.push([s.name||'계열 '+(i+1),labels[j]??j,val]);});});const escCell=x=>{const t=String(x??'');return /[",\\n]/.test(t)?'"'+t.replace(/"/g,'""')+'"':t;};const blob=new Blob(['\\uFEFF'+[['계열','항목','값'],...rows].map(r=>r.map(escCell).join(',')).join('\\r\\n')],{type:'text/csv;charset=utf-8'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=csv.dataset.vlCsv+'.csv';a.click();URL.revokeObjectURL(url);}
   });
   app.addEventListener('keydown',e=>{if(e.key==='Escape'){app.querySelectorAll('.vl-expanded').forEach(x=>x.classList.remove('vl-expanded'));app.querySelectorAll('[data-vl-expand]').forEach(x=>x.textContent='확대');charts.forEach(c=>c.resize());}});
+}
+// 법안 메뉴의 '법안 흐름' 차트 세 개 (Sankey·발의 주체·처리결과). 차트마다 필터가 따로 달린다.
+export async function renderBillFlowBox(host) {
+  disposeIn(host);
+  host.innerHTML='<div class="vl-blockbody" id="vs-billflow"></div>';
+  try{
+    const d=await load();
+    FST.billflow=fresh();
+    const bar=document.createElement('div');bar.innerHTML=fbarHTML('billflow',d);
+    host.insertBefore(bar.firstElementChild,host.firstChild);
+    setupFilters(host,d);
+    await show('billflow',d);
+  }catch(e){host.innerHTML='<div class="vl-error"><b>법안 흐름 차트를 불러오지 못했습니다.</b><p>'+esc(e.message||e)+'</p></div>';}
 }
 export async function renderVisualLab(app) {
   dispose();app.innerHTML=shell();
