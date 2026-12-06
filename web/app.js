@@ -3,7 +3,7 @@
 const W = 'https://assembly-terminal.lloydnam.workers.dev';
 const AI_API = 'https://aibudget-ai.lloydnam.workers.dev/ask';
 const app = document.getElementById('app');
-import { watchFigures } from './figs.js';
+import { watchFigures } from './figs.js?v=20261206-fig-dom1';
 watchFigures(app);
 const E = encodeURIComponent;
 const ERA = '제22대';
