@@ -958,3 +958,28 @@ button.g{min-height:24px;padding:2px 4px}
  .cal-chart-row{grid-template-columns:76px minmax(0,1fr) 38px;gap:6px}
  .cal-pop-item{grid-template-columns:58px 7px minmax(0,1fr) 10px;gap:6px}
 }
+
+/* 국회 활동 펄스: 한눈에 보는 컴팩트형 */
+.hpulse{padding:12px 16px!important}
+.hpulse .hp-head{align-items:center;gap:8px}
+.hpulse .hp-head .sec-h{margin:0;font-size:17px}
+.hpulse .hp-head .sec-h small{font-size:11px}
+.hpulse .hp-head .sub{margin:2px 0 0;font-size:11px}
+.hpulse .hp-ecg{height:132px;max-height:132px;margin:0}
+.hpulse .hp-detail{min-height:20px;margin:3px 0;font-size:12px}
+.hpulse>.legend{margin-top:0;font-size:11px}
+.hpulse .hp-period{padding:2px}
+.hpulse .hp-period button{padding:3px 8px;font-size:11px}
+.hpulse .hp-actions .btn{min-height:28px;padding:3px 8px;font-size:11px}
+@media(min-width:721px){
+ header.ghead{flex-wrap:nowrap;align-items:center;gap:12px}
+ header.ghead .brand{flex:0 0 auto}
+ header.ghead .hsearch{flex:0 1 380px;width:380px;max-width:42vw;margin:0 0 0 8px}
+}
+@media(max-width:640px){
+ .hpulse{padding:10px 12px!important}
+ .hpulse .hp-head{gap:4px}
+ .hpulse .hp-head .sec-h{font-size:16px}
+ .hpulse .hp-ecg{height:112px;max-height:112px}
+ .hpulse .hp-actions{margin:4px 0}
+}
