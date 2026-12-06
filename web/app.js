@@ -773,6 +773,7 @@ async function billStats() {
 }
 /* 국회 활동 펄스: 월별 처리 법안 누적막대(처리결과별) + 월말 미처리 잔고 선 (한 차트) */
 function renderHomePulse(B, official) {
+  const OFF = official && Number.isFinite(official.rcp) && Number.isFinite(official.proc) ? official : null;
   const host = document.getElementById('hpulse-chart'), detail = document.getElementById('hpulse-detail');
   if (!host) return;
   const labels = months('2024-05', ym(todayKST()));
@@ -792,8 +793,16 @@ function renderHomePulse(B, official) {
     return { m, added: inc[m] || 0, pg, procAll: pg.reduce((a, b) => a + b, 0), removed: out[m] || 0, balance: bal };
   });
   if (!rows.length) { host.innerHTML = '<p class="sub">집계할 법안 자료가 없습니다.</p>'; return; }
-  // 끝점을 국회 공식 계류 수(BILLCNTMAIN RSVT_CNT)에 맞춘다. 중간 추이는 같은 차이만큼 평행 이동
-  if (Number.isFinite(official) && rows.length) { const off = official - rows[rows.length - 1].balance; rows.forEach(r => { r.balance += off; }); }
+  // 국회 실시간 통계(접수·처리 총계)에 맞춘다: 월별 값은 목록 비율대로 배분하고, 합계가 공식 총계와 정확히 같아지도록 마지막 달에서 반올림 차이를 맞춘다
+  const dist = (vals, target) => { const sum = vals.reduce((a, b) => a + b, 0); if (!sum || !Number.isFinite(target)) return vals; const k = target / sum; const out = vals.map(v => Math.round(v * k)); out[out.length - 1] += target - out.reduce((a, b) => a + b, 0); return out.map(v => Math.max(0, v)); };
+  if (OFF && rows.length) {
+    const incs = dist(rows.map(r => r.added), OFF.rcp), outs = dist(rows.map(r => r.removed), OFF.proc);
+    const pgAll = rows.map(r => r.procAll), pgFit = dist(pgAll, OFF.proc);
+    rows.forEach((r, i) => { r.added = incs[i]; r.removed = outs[i]; r.procAll = pgFit[i]; const sumPg = r.pg.reduce((a, b) => a + b, 0); r.pg = sumPg ? dist(r.pg, pgFit[i]) : r.pg; });
+    let b2 = 0; rows.forEach(r => { b2 += r.added - r.removed; r.balance = b2; });
+  }
+  // 끝점을 국회 공식 계류 수(RSVT_CNT)에 맞춘다. 위 배분으로 이미 맞으면 차이는 0
+  if (OFF && rows.length) { const off = OFF.rsvt - rows[rows.length - 1].balance; if (off) rows.forEach(r => { r.balance += off; }); }
   const cw = host.clientWidth || 900, W = Math.max(300, cw), narrow = W < 600;
   const H = narrow ? 190 : 220, L = 40, R = 44, T = 12, BOT = 28;
   const n = rows.length, bw = (W - L - R) / n;
@@ -821,7 +830,7 @@ function renderHomePulse(B, official) {
   }).join('');
   const line = rows.map((r, i) => (i ? 'L' : 'M') + xc(i).toFixed(1) + ' ' + yl(r.balance).toFixed(1)).join(' ');
   const hits = rows.map((r, i) => `<rect data-i="${i}" x="${(xc(i) - bw / 2).toFixed(1)}" y="${T}" width="${bw.toFixed(1)}" height="${H - T - BOT}" fill="transparent" pointer-events="all"/>`).join('');
-  const legend = `<div class="legend pulse-legend">${G.map((g, k) => `<span><i style="background:${C[k]}"></i>${esc(g)}</span>`).join('')}<span><i style="background:#39d6a0"></i>월말 계류 잔고(우측 눈금, 국회 공식 계류 수에 맞춤)</span></div>`;
+  const legend = `<div class="legend pulse-legend">${OFF ? '<span class="sub">국회 실시간 통계(접수 '+fmt(OFF.rcp)+' · 처리 '+fmt(OFF.proc)+' · 계류 '+fmt(OFF.rsvt)+')에 맞춰 월별 값을 비율로 배분한 추정치</span>' : ''}${G.map((g, k) => `<span><i style="background:${C[k]}"></i>${esc(g)}</span>`).join('')}<span><i style="background:#39d6a0"></i>월말 계류 잔고(우측 눈금)</span></div>`;
   let sel = rows.length - 1;
   const show = () => {
     const cur = rows[sel], mm = ymLabel(cur.m).replace('.', '년 ') + '월';
@@ -1041,7 +1050,7 @@ async function viewHome() {
     .catch(() => fill('hbills', fail('법안 자료를 불러오지 못했습니다.')));
   billsLite().then(B => {
     fill('tupd', `갱신 ${esc(B.updated)}`);
-    billStats().then(st => st.rsvt).catch(() => null).then(off => { try { renderHomePulse(B, off); } catch (e) { fill('hpulse-chart', '<p class="sub">활동 펄스 오류: '+esc(e.message||e)+'</p>'); } });
+    billStats().catch(() => null).then(off => { try { renderHomePulse(B, off); } catch (e) { fill('hpulse-chart', '<p class="sub">활동 펄스 오류: '+esc(e.message||e)+'</p>'); } });
     g2BillTrend('trend', B);
   }).catch(e => {fill('trend', '<p class="sub">의안 흐름 집계를 준비하고 있습니다. 매일 새벽 갱신됩니다.</p>');fill('hpulse-chart','<p class="sub">월별 집계를 불러오지 못했습니다: '+esc(e.message||e)+'</p>');});
 
