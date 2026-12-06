@@ -1354,6 +1354,19 @@ async function viewBill(id) {
 }
 
 /* ================= 4. 표결 ================= */
+// 투표 지도 (국회지도에서 옮김). 표결 화면의 정당 결속도 아래 상자.
+async function voteMapBox(id) {
+  const box = document.getElementById(id);
+  if (!box) return;
+  try {
+    const [vm, ms] = await Promise.all([voteMap(), members()]);
+    box.innerHTML = `<input class="f vmq" id="vmq" type="search" placeholder="의원 이름으로 찾기" aria-label="투표 지도에서 의원 찾기" enterkeyhint="search"><div id="vmapg"></div><p class="how vmhint">${matchMedia('(pointer: fine)').matches ? '끌어서 확대, 두 번 눌러 원래대로. ' : ''}위의 정당 이름을 누르면 켜고 끕니다. 점을 누르면 의원 화면으로 갑니다.</p><p class="how" id="vmn"></p>`;
+    let vmc = await g2VoteMap('vmapg', vm, ms), vt;
+    document.getElementById('vmq').oninput = e => { clearTimeout(vt); vt = setTimeout(async () => { const q = e.target.value.trim(); if (vmc) { G2LIVE.delete(vmc); vmc.destroy(); } vmc = await g2VoteMap('vmapg', vm, ms, q); }, 250); };
+    const by = {}; vm.pts.forEach(p => { const k = ms.find(m => m.MONA_CD === p.m.c)?.POLY_NM || p.m.p; by[k] = (by[k] || 0) + 1; });
+    document.getElementById('vmn').innerHTML = `<span class="legend" style="display:inline-flex">${Object.keys(by).sort((a, b) => by[b] - by[a]).map(k => `<span><i style="background:${pc(k)}"></i>${esc(k)} ${by[k]}</span>`).join('')}</span><br>점 하나가 의원 한 명이고, 본회의 표결 ${fmt(vm.bills)}건에서 선택이 비슷할수록 가까이 놓였습니다. 가로축은 표결이 가장 크게 갈리는 방향(대체로 여야)이고, 세로축은 그다음으로 갈리는 방향입니다. 축 자체에 정치적 의미를 붙이지는 않습니다. 표결에 100번 이상 참여한 현직 의원만 표시합니다. 갱신 ${esc(vm.updated)}`;
+  } catch (e) { box.innerHTML = fail('표결 집계를 불러오지 못했습니다.'); }
+}
 async function viewVotes(qp) {
   const fill = guardFill();
   const page = Math.max(1, +(qp.get('page') || 1));
@@ -1363,6 +1376,7 @@ async function viewVotes(qp) {
     <section class="card"><p class="how"><b>읽는 법</b> 가로는 날짜, 세로는 찬성 비율입니다. 아래로 갈수록 반대·기권이 많았던 표결입니다. 점에 손가락을 대면 법안 이름이 나옵니다.</p><div id="vsc">${skel(5)}</div><div class="legend" id="vleg"></div></section>
     <div class="grid2"><section class="card"><h2 class="sec-h">표결 달력 <small>지난 1년</small></h2><p class="how">칸이 진할수록 그날 표결이 많았고, 주황 테두리는 ${g('이견')}이 있던 날입니다. 누르면 그날 표결만 봅니다.</p><div id="vcal">${skel(3)}</div></section>
       <section class="card"><h2 class="sec-h">정당 결속도 <small>달마다</small></h2><p class="how">그달 표결에서 의원들이 ${g('당 다수 의견')}과 같은 선택을 한 비율입니다.</p><div id="vcoh">${skel(3)}</div></section></div>
+    <section class="card"><h2 class="sec-h">투표 지도 <small>의원끼리 표결 선택이 비슷할수록 가까이 · 누르면 의원</small></h2><div id="vmbox">${skel(4)}</div></section>
     <section class="card"><h2 class="sec-h">갈린 표결에서 누가 같은 편이었나 <small>정당 사이 띠 = 같은 선택을 한 횟수</small></h2><div id="vchord">${skel(4)}</div><p class="how" id="vchordn"></p></section>
     <div class="chips scrollx" id="vf">${[['', '전체'], ['split', '이견 (반대·기권 30표 이상)'], ['fail', '부결·폐기']].map(([k, n]) => `<a href="#/votes${k ? '?f=' + k : ''}" class="${f === k ? 'on' : ''}">${n}</a>`).join('')}</div>
     <div class="toolbar">${dlBtn('votes', '표결 목록 CSV')}</div>
@@ -1381,6 +1395,7 @@ async function viewVotes(qp) {
     const ch = cohesion(V);
     const cmin = Math.max(0, Math.floor((Math.min(...ch.series.flatMap(x => x.values)) - 5) / 10) * 10);
     if (cmin) document.querySelector('#vcoh')?.insertAdjacentHTML('beforebegin', `<p class="sub axis-note">세로축은 ${cmin}%부터 그렸습니다 (차이를 잘 보이게).</p>`);
+    voteMapBox('vmbox');
     lineChart('vcoh', ch.labels, ch.series, { h: 190, min: cmin, max: 100, label: '정당 결속도', fmtX: (l, full) => full ? `${l.slice(0, 4)}년 ${+l.slice(5)}월` : `${l.slice(2, 4)}.${l.slice(5)}` });
     const list = all.filter(b => (!day || b.dt === day) && (f === 'split' ? b.n + b.a >= 30 : f === 'fail' ? /부결|폐기/.test(b.res) : true));
     if (day) fill('vn', '');
@@ -1713,24 +1728,12 @@ function squarify(vals, Wd, H) {
 const tint = (hex, k) => { const n = parseInt(hex.slice(1), 16); const r = n >> 16, g = n >> 8 & 255, b = n & 255; const m = v => Math.round(v + (255 - v) * k); return `rgb(${m(r)},${m(g)},${m(b)})`; };
 async function viewPrism(parts) {
   if (parts[1] === 'bill') { location.replace('#/cmits'); return; } // 계류 법안은 위원회 화면으로 옮겼다
-  const mode = parts[1] === 'vote' ? 'vote' : 'seat';
+  if (parts[1] === 'vote') { location.replace('#/votes'); return; } // 투표 지도는 표결 화면으로 옮겼다
+  const mode = 'seat';
   const path = parts.slice(2).map(decodeURIComponent);
-  const seg = `<div class="seg"><button class="${mode === 'seat' ? 'on' : ''}" onclick="location.hash='#/prism/seat'" title="정당 › 위원회 › 의원 순서로 들어갑니다">의석</button><button class="${mode === 'vote' ? 'on' : ''}" onclick="location.hash='#/prism/vote'">투표 지도</button></div>`;
+  const seg = `<div class="seg"><button class="${mode === 'seat' ? 'on' : ''}" onclick="location.hash='#/prism/seat'" title="정당 › 위원회 › 의원 순서로 들어갑니다">의석</button></div>`;
   app.innerHTML = `<div class="fade-in"><div id="pc"></div>${seg}<div class="stage" id="stage"></div><div class="chips ptiny" id="ptiny"></div><p class="notice" id="pn"></p></div>`;
   const stage = document.getElementById('stage');
-  if (mode === 'vote') {
-    fill('pc', crumb([{ l: '국회', n: '22대', h: '#/' }, { l: '국회지도', n: '투표 지도' }]));
-    stage.className = 'vstage'; stage.innerHTML = skel(6);
-    try {
-      const [vm, ms] = await Promise.all([voteMap(), members()]);
-      stage.innerHTML = `<input class="f vmq" id="vmq" type="search" placeholder="의원 이름으로 찾기" aria-label="투표 지도에서 의원 찾기" enterkeyhint="search"><div id="vmapg"></div><p class="how vmhint">${matchMedia('(pointer: fine)').matches ? '끌어서 확대, 두 번 눌러 원래대로. ' : ''}위의 정당 이름을 누르면 켜고 끕니다. 점을 누르면 의원 화면으로 갑니다.</p>`;
-      let vmc = await g2VoteMap('vmapg', vm, ms), vt;
-      document.getElementById('vmq').oninput = e => { clearTimeout(vt); vt = setTimeout(async () => { const q = e.target.value.trim(); if (vmc) { G2LIVE.delete(vmc); vmc.destroy(); } vmc = await g2VoteMap('vmapg', vm, ms, q); }, 250); };
-      const by = {}; vm.pts.forEach(p => { const k = ms.find(m => m.MONA_CD === p.m.c)?.POLY_NM || p.m.p; by[k] = (by[k] || 0) + 1; });
-      fill('pn', `<span class="legend" style="display:inline-flex">${Object.keys(by).sort((a, b) => by[b] - by[a]).map(k => `<span><i style="background:${pc(k)}"></i>${esc(k)} ${by[k]}</span>`).join('')}</span><br>점 하나가 의원 한 명이고, 본회의 표결 ${fmt(vm.bills)}건에서 선택이 비슷할수록 가까이 놓였습니다. 가로축은 표결이 가장 크게 갈리는 방향(대체로 여야)이고, 세로축은 그다음으로 갈리는 방향입니다. 축 자체에 정치적 의미를 붙이지는 않습니다. 표결에 100번 이상 참여한 현직 의원만 표시합니다. 갱신 ${esc(vm.updated)}`);
-    } catch (e) { fill('stage', fail('표결 집계를 불러오지 못했습니다.')); }
-    return;
-  }
   const draw = (nodes, href, colorOf, label) => {
     const Wd = stage.clientWidth, H = stage.clientHeight;
     const rects = squarify(nodes.map(n => n.v), Wd, H), tiny = [];
