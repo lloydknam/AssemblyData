@@ -766,6 +766,38 @@ function renderHomePulse(B) {
  DL.homepulse=()=>downloadCSV('22대_국회_미처리법안_누적',['날짜','당일발의','당일처리','누적발의','누적처리','미처리잔고'],rows.map(r=>[r.date,r.added,r.removed,r.totalIn,r.totalOut,r.balance]));};
  host.onclick=e=>{const svg=e.target.closest('svg.hp-stock');if(!svg)return;const r=svg.getBoundingClientRect(),px=(e.clientX-r.left)/r.width*W;selected=Math.max(0,Math.min(rows.length-1,Math.round((px-L)/(W-L-R)*(rows.length-1))));draw();};draw();
 }
+/* 국회 활동 펄스: 월별 처리 법안 누적막대 (처리일 기준, 처리결과 묶음별 쌓기) */
+function renderHomeProcBar(B) {
+  if (!document.getElementById('hpulse-bar')) return;
+  const labels = months('2024-05', ym(todayKST()));
+  const G = RES_GROUPS.slice(0, 3), C = RES_COLORS.slice(0, 3);
+  const cnt = {}, tot = {};
+  B.rows.forEach(r => {
+    if (!r.pdt || !r.res) return;
+    const m = ym(r.pdt); if (!labels.includes(m)) return;
+    const g = resGroup(r.res), o = cnt[m] = cnt[m] || {};
+    o[g] = (o[g] || 0) + 1; tot[g] = (tot[g] || 0) + 1;
+  });
+  const all = G.reduce((a, g) => a + (tot[g] || 0), 0);
+  const sum = document.getElementById('hpulse-bar-sum');
+  if (sum) sum.innerHTML = `처리 <strong>${fmt(all)}</strong>건 · ` + G.map(g => `${esc(g)} <strong>${fmt(tot[g] || 0)}</strong>`).join(' · ');
+  const data = [];
+  labels.forEach(l => G.forEach(g => data.push({ m: l, g, n: (cnt[l] || {})[g] || 0 })));
+  DL.homeprocbar = () => downloadCSV('22대_월별_처리법안', ['월', ...G, '합계'], labels.map(l => {
+    const v = G.map(g => (cnt[l] || {})[g] || 0);
+    return [l, ...v, v.reduce((a, b) => a + b, 0)];
+  }));
+  return g2('hpulse-bar', {
+    type: 'interval', data,
+    encode: { x: 'm', y: 'n', color: 'g' },
+    transform: [{ type: 'stackY' }],
+    scale: { color: { domain: G, range: C } },
+    style: { radiusTopLeft: 3, radiusTopRight: 3, maxWidth: 18 },
+    legend: { color: { position: 'top', layout: { justifyContent: 'flex-start' } } },
+    axis: { x: { title: false, labelFormatter: ymLabel, labelAutoHide: true, labelAutoRotate: false }, y: { title: false, labelFormatter: v => fmt(v) } },
+    tooltip: { title: d => `${d.m.slice(0, 4)}년 ${+d.m.slice(5)}월`, items: [{ channel: 'y', name: d => d.g, valueFormatter: v => fmt(v) + '건' }] },
+  }, innerWidth < 720 ? 150 : 170);
+}
 /* ---------- 안건 공지 팝업 (원문 사이트로 넘어가지 않는다) ---------- */
 const NOTICE = new Map();
 const SCH_COLOR = { 본회의: '#28cc95', 전체회의: '#55a8ff', 소위원회: '#ff8a3d', 공청회: '#c084fc', 세미나: '#e0457b' };
@@ -906,7 +938,7 @@ async function viewHome() {
     <h2 class="page-h">오늘의 국회 <span class="live" title="열린국회정보에서 6시간마다 새로 받아 옵니다"><i></i>LIVE</span></h2>
     <p class="page-sub">${esc(d)} 기준 · 22대 국회 · 숫자와 줄을 누르면 자세히 볼 수 있습니다</p>
     <div class="kpis" id="kpis">${skel(1)}</div>
-    <section class="card hpulse" id="home-pulse" style="margin-top:14px"><div class="hp-head"><div><h2 class="sec-h">국회 활동 펄스 <small>22대 국회 미처리 법안 누적</small></h2><p class="sub">발의 시 잔고에 더하고 처리 시 차감 · 제22대 국회 출범 이후 누적</p></div><div class="hp-actions">${dlBtn('homepulse', 'CSV')}</div></div><div id="hpulse-chart"><div class="skel"></div></div><div id="hpulse-detail" class="hp-detail" aria-live="polite">날짜를 누르면 당일 발의·처리와 누적 미처리 법안 수를 확인할 수 있습니다.</div><div class="legend"><span><i style="background:#39d6a0"></i>미처리 법안 잔고</span></div></section>
+    <section class="card hpulse" id="home-pulse" style="margin-top:14px"><div class="hp-head"><div><h2 class="sec-h">국회 활동 펄스 <small>22대 국회 미처리 법안 누적</small></h2><p class="sub">발의 시 잔고에 더하고 처리 시 차감 · 제22대 국회 출범 이후 누적</p></div><div class="hp-actions">${dlBtn('homepulse', 'CSV')}</div></div><div id="hpulse-chart"><div class="skel"></div></div><div id="hpulse-detail" class="hp-detail" aria-live="polite">날짜를 누르면 당일 발의·처리와 누적 미처리 법안 수를 확인할 수 있습니다.</div><div class="legend"><span><i style="background:#39d6a0"></i>미처리 법안 잔고</span></div><div class="hp-sub-h"><b>월별 처리 법안</b><small>처리일 기준 · 처리결과별 누적막대</small><span class="hp-actions">${dlBtn('homeprocbar', 'CSV')}</span></div><div id="hpulse-bar-sum" class="hp-detail" aria-live="polite"></div><div id="hpulse-bar"><div class="skel"></div></div></section>
     <section class="pflow" aria-labelledby="pfh"><div class="pflow-h"><h2 class="sec-h" id="pfh">최신 정책 자료 <small>의정보고서·정책세미나가 흐릅니다</small></h2><a class="more" href="#/policy">전체 ›</a></div><div class="pflow-vp" id="pflow">${skel(2)}</div></section>
     ${rec.length ? `<div class="recent"><span>최근 본 것</span>${rec.map(r => `<a class="tag" href="${esc(r.h)}" style="text-decoration:none">${esc(r.n)}</a>`).join('')}</div>` : ''}
     <div class="grid2 lead2">
@@ -971,6 +1003,7 @@ async function viewHome() {
   billsLite().then(B => {
     fill('tupd', `갱신 ${esc(B.updated)}`);
     try { renderHomePulse(B); } catch (e) { fill('hpulse-chart', '<p class="sub">활동 펄스 오류: '+esc(e.message||e)+'</p>'); }
+    try { renderHomeProcBar(B); } catch (e) { fill('hpulse-bar', '<p class="sub">처리 법안 막대 오류: '+esc(e.message||e)+'</p>'); }
     g2BillTrend('trend', B);
   }).catch(e => {fill('trend', '<p class="sub">의안 흐름 집계를 준비하고 있습니다. 매일 새벽 갱신됩니다.</p>');fill('hpulse-chart','<p class="sub">월별 집계를 불러오지 못했습니다: '+esc(e.message||e)+'</p>');});
 
