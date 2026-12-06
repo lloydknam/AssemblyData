@@ -7,6 +7,9 @@ const palette = ['#39d6a0','#55a8ff','#ffb454','#b38cff','#ff7188','#58d5d1','#a
 const PARTY = {'더불어민주당':'#3b82f6','국민의힘':'#ef4444','조국혁신당':'#22b8d8','개혁신당':'#ff8a3d','진보당':'#e0457b','기본소득당':'#2dd4bf','사회민주당':'#f5b400','무소속':'#8a909c'};
 const PASTEL_PARTY = {'더불어민주당':'#8ebcff','국민의힘':'#ff9ca5','조국혁신당':'#8de0e8','개혁신당':'#ffc18f','진보당':'#f4a2c0','기본소득당':'#91e6d5','사회민주당':'#f6d987','무소속':'#c4cad4'};
 const hexA=(hex,a)=>{const n=parseInt(hex.slice(1),16);return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`;};
+// 상임위 약칭 (그래프 라벨용). 목록에 없는 이름은 '위원회'→'위', '특별위'→'특위'로 줄인다
+const CMIT_ABBR={'재정경제기획위원회':'재경위','재정경제위원회':'재경위','국회운영위원회':'운영위','법제사법위원회':'법사위','정무위원회':'정무위','교육위원회':'교육위','과학기술정보방송통신위원회':'과방위','외교통일위원회':'외통위','국방위원회':'국방위','행정안전위원회':'행안위','문화체육관광위원회':'문체위','농림축산식품해양수산위원회':'농해수위','산업통상자원중소벤처기업위원회':'산자위','보건복지위원회':'복지위','기후에너지환경노동위원회':'기후노동위','환경노동위원회':'환노위','국토교통위원회':'국토위','정보위원회':'정보위','여성가족위원회':'여가위','예산결산특별위원회':'예결위','윤리특별위원회':'윤리위'};
+const shortCmit=n=>CMIT_ABBR[n]||String(n||'').replace('특별위원회','특위').replace('위원회','위');
 const sphereFill = (party, fallback='#a9c8df', alpha=1) => {
   const base=PASTEL_PARTY[party]||fallback;
   if(alpha>=1)return new window.echarts.graphic.RadialGradient(0.28,0.22,0.92,[
@@ -185,7 +188,7 @@ function renderObsidianGraph(el,d) {
     if(!allLinks.some(l=>l.source===id&&l.target==='p:'+party))allLinks.push({source:id,target:'p:'+party,kind:'소속 정당'});
     addNode({id:'p:'+party,name:party,kind:'정당',category:1,symbolSize:42,label:{show:true,fontSize:17,fontWeight:700,color:'#f2f5fa'},itemStyle:{color:sphereFill(party,'#c5b5ec'),borderColor:'rgba(255,255,255,.72)',borderWidth:1.1,shadowBlur:16,shadowColor:'rgba(180,190,235,.34)'}});
     if(known){
-      addNode({id:'c:'+committee,name:committee,kind:'위원회',category:2,symbolSize:32,label:{show:true,fontSize:14,fontWeight:600,color:'#e4f7f6'},itemStyle:{color:sphereFill('','#9be0df',.45),borderColor:'rgba(255,255,255,.35)',borderWidth:0.8,shadowBlur:10,shadowColor:'rgba(110,210,210,.18)'}});
+      addNode({id:'c:'+committee,name:committee,kind:'위원회',category:2,symbolSize:32,label:{show:true,fontSize:14,fontWeight:600,color:'#e4f7f6',formatter:p=>shortCmit(p.data.name)},itemStyle:{color:sphereFill('','#9be0df',.45),borderColor:'rgba(255,255,255,.35)',borderWidth:0.8,shadowBlur:10,shadowColor:'rgba(110,210,210,.18)'}});
       if(!allLinks.some(l=>l.source===id&&l.target==='c:'+committee))allLinks.push({source:id,target:'c:'+committee,kind:'소속 위원회'});
     }
     memberMap.set(id,{...person,code:resolvedCode,name,party,committee});
