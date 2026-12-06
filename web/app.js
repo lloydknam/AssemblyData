@@ -1626,11 +1626,11 @@ async function viewConf(id) {
     api('VCONFBLLLIST', { CONF_ID: id, pSize: 100 }),
     api('VCONFBILLLIST', { CONF_ID: id, pSize: 100 })
   ]).then(([agenda, bills]) => {
-    const norm = v => nz(v).replace(/^\\s*\\d+[.)\\s]+/, '').replace(/[\\sㆍ·.,:;()［］【】「」『』]/g, '').toLowerCase();
+    const norm = v => nz(v).replace(/^\s*\d+[.)\s]+/, '').replace(/[\sㆍ·.,:;()［］【】「」『』]/g, '').toLowerCase();
     const billByName = new Map();
     bills.rows.forEach(b => {
       const name = norm(b.BILL_NM), url = nz(b.LINK_URL);
-      if (name && /^https?:\\/\\//i.test(url) && !billByName.has(name)) billByName.set(name, url);
+      if (name && /^https?:\/\//i.test(url) && !billByName.has(name)) billByName.set(name, url);
     });
     const rows = agenda.rows.sort((a, b) => (+a.BLL_NO) - (+b.BLL_NO));
     fill('cbll', rows.length ? rows.map(r => {
