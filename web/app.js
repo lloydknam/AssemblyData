@@ -1622,8 +1622,24 @@ async function viewConf(id) {
     <section class="card"><h2>안건</h2><div id="cbll">${skel(4)}</div></section>
     <section class="card"><h2>부록</h2><div id="capp">${skel(2)}</div></section>
     <p class="notice">출처: 열린국회정보 회의록별 상세정보·회의별 안건목록·회의록별 부록 정보. 회의록 본문 전문 검색은 원자료가 PDF로만 제공되어 아직 지원하지 않습니다.</p>`);
-  api('VCONFBLLLIST', { CONF_ID: id, pSize: 100 }).then(({ rows }) => fill('cbll', rows.length ? rows.sort((a, b) => (+a.BLL_NO) - (+b.BLL_NO)).map(r => `<div class="item" style="padding-left:${(Math.max(1, +r.BLL_LV || 1) - 1) * 18 + 4}px"><div class="t" style="font-size:14px;font-weight:${+r.BLL_LV > 1 ? 500 : 700}">${esc(r.BLL_NM)}</div></div>`).join('') : '<p class="sub">안건 목록이 없습니다.</p>'))
-    .catch(() => fill('cbll', fail('안건을 불러오지 못했습니다.')));
+  Promise.all([
+    api('VCONFBLLLIST', { CONF_ID: id, pSize: 100 }),
+    api('VCONFBILLLIST', { CONF_ID: id, pSize: 100 })
+  ]).then(([agenda, bills]) => {
+    const norm = v => nz(v).replace(/^\\s*\\d+[.)\\s]+/, '').replace(/[\\sㆍ·.,:;()［］【】「」『』]/g, '').toLowerCase();
+    const billByName = new Map();
+    bills.rows.forEach(b => {
+      const name = norm(b.BILL_NM), url = nz(b.LINK_URL);
+      if (name && /^https?:\\/\\//i.test(url) && !billByName.has(name)) billByName.set(name, url);
+    });
+    const rows = agenda.rows.sort((a, b) => (+a.BLL_NO) - (+b.BLL_NO));
+    fill('cbll', rows.length ? rows.map(r => {
+      const url = billByName.get(norm(r.BLL_NM));
+      const indent = (Math.max(1, +r.BLL_LV || 1) - 1) * 18 + 4;
+      const title = esc(r.BLL_NM);
+      return `<div class="item agenda-row" style="padding-left:${indent}px"><div class="agenda-row-main"><div class="t" style="font-size:14px;font-weight:${+r.BLL_LV > 1 ? 500 : 700}">${title}</div>${url ? `<a class="btn agenda-source-link" href="${esc(url)}" target="_blank" rel="noopener" aria-label="${title} 원문 보기">원문 보기 ↗</a>` : ''}</div></div>`;
+    }).join('') : '<p class="sub">안건 목록이 없습니다.</p>');
+  }).catch(() => fill('cbll', fail('안건을 불러오지 못했습니다.')));
   api('VCONFATTAPPENDIXLIST', { CONF_ID: id, pSize: 50 }).then(({ rows }) => fill('capp', rows.length ? rows.map(r => {
     const url = Object.values(r).find(v => typeof v === 'string' && v.startsWith('http'));
     const name = pick(r, 'APPENDIX_NM', '_NM', 'TITLE') || '부록';
