@@ -998,6 +998,14 @@ button.g{min-height:24px;padding:2px 4px}
 .hpulse .hp-balance strong small{font-size:11px;margin-left:3px;color:var(--sub)}
 .hpulse .hp-stock{display:block;width:100%;height:150px;max-height:150px;margin:0}
 @media(max-width:640px){.hpulse .hp-balance{padding:6px 9px}.hpulse .hp-balance strong{font-size:20px}.hpulse .hp-stock{height:132px;max-height:132px}}
+/* 국회 활동 펄스: 월별 처리 법안 누적막대 */
+.hpulse .hp-sub-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;margin:12px 0 0}
+.hpulse .hp-sub-h b{font-size:14px}
+.hpulse .hp-sub-h small{font-size:11px;color:var(--sub)}
+.hpulse .hp-sub-h .hp-actions{margin-left:auto}
+.hpulse #hpulse-bar{width:100%;margin:0}
+.hpulse #hpulse-bar-sum{margin:2px 0 0;font-size:12px}
+.hpulse #hpulse-bar-sum strong{font-variant-numeric:tabular-nums}
 
 .bill-totals{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px;margin:14px 0 18px;padding:18px 20px;background:var(--card)}
 .bill-total{display:flex;flex-direction:column;gap:5px;min-width:0}.bill-total>span{font-size:13px;color:var(--sub);font-weight:700}
