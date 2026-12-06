@@ -1005,4 +1005,4 @@ button.g{min-height:24px;padding:2px 4px}
 .bill-total.done strong{color:var(--accent)}.bill-total.pending strong{color:#e7bd68}.bill-total small{font-size:11px;color:var(--sub)}
 .bill-op{font-size:25px;color:var(--sub);font-weight:700}.bill-formula{grid-column:1/-1;margin:4px 0 0;padding-top:11px;border-top:1px solid var(--line);font-size:12px;color:var(--sub);font-variant-numeric:tabular-nums}
 .bill-extras{margin-top:30px}
-@media(max-width:620px){.bill-totals{grid-template-columns:1fr auto 1fr;gap:8px;padding:14px 12px}.bill-total strong{font-size:25px}.bill-formula{font-size:11px}}
+@media(max-width:620px){.bill-totals{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:14px 12px}.bill-op{display:none}.bill-total strong{font-size:25px}.bill-formula{font-size:11px}}
