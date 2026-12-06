@@ -1006,7 +1006,7 @@ async function viewHome() {
     <section class="card"><h2 class="sec-h">새로 발의된 법안<a class="more" href="#/bills">법안 찾기 ›</a></h2><div id="hbills">${skel(5)}</div></section></div>`;
   homePolicyFlow(fill);
   homeCalendar(fill);
-  votesData().then(V => { g2VoteScatter('today-vsc', V.all, r => /부결|폐기/.test(r) ? 'var(--no)' : /가결/.test(r) ? 'var(--yes)' : 'var(--abs)'); fill('today-vleg', `범례를 눌러 결과를 켜고 끌 수 있습니다 · 아래 막대로 기간 확대 · 갱신 ${esc(V.updated)}`); }).catch(() => fill('today-vsc','<p class="sub">표결 분포 집계를 준비하고 있습니다. 매일 새벽 갱신됩니다.</p>'));
+  votesData().then(V => { g2VoteScatter('today-vsc', V.all, r => /부결|폐기/.test(r) ? 'var(--no)' : /가결/.test(r) ? 'var(--yes)' : 'var(--abs)'); fill('today-vleg', `범례를 눌러 결과를 켜고 끌 수 있습니다 · 아래 막대로 기간 확대 · 갱신 ${esc(V.updated)}`); }).catch(() => fill('today-vsc','<p class="sub">표결 분포 집계를 준비하고 있습니다.</p>'));
   import('./visual-lab.js?v=20261206-mb1').then(async m => { await m.renderBillFlowBox(document.getElementById('hflowvl')); await m.renderActivityBox(document.getElementById('hact')); }).catch(() => {});
 
   members().then(ms => {
@@ -1052,7 +1052,7 @@ async function viewHome() {
     fill('tupd', `갱신 ${esc(B.updated)}`);
     billStats().catch(() => null).then(off => { try { renderHomePulse(B, off); } catch (e) { fill('hpulse-chart', '<p class="sub">활동 펄스 오류: '+esc(e.message||e)+'</p>'); } });
     g2BillTrend('trend', B);
-  }).catch(e => {fill('trend', '<p class="sub">의안 흐름 집계를 준비하고 있습니다. 매일 새벽 갱신됩니다.</p>');fill('hpulse-chart','<p class="sub">월별 집계를 불러오지 못했습니다: '+esc(e.message||e)+'</p>');});
+  }).catch(e => {fill('trend', '<p class="sub">의안 흐름 집계를 준비하고 있습니다.</p>');fill('hpulse-chart','<p class="sub">월별 집계를 불러오지 못했습니다: '+esc(e.message||e)+'</p>');});
 
   Promise.all([api('TVBPMBILL11', { AGE: 22, pSize: 8, pIndex: 1 }).catch(() => ({ rows: [] })), api('ncocpgfiaoituanbr', { AGE: 22, pSize: 5, pIndex: 1 }).catch(() => ({ rows: [] }))]).then(([b, v]) => {
     const items = [...v.rows.map(x => `<a href="#/bill/${E(x.BILL_ID)}"><b>표결</b>${esc(x.BILL_NAME)} · ${esc(nz(x.PROC_RESULT_CD))}</a>`), ...b.rows.map(x => `<a href="#/bill/${E(x.BILL_ID)}"><b>발의</b>${esc(x.BILL_NAME)} · ${esc(nz(x.RST_PROPOSER) || nz(x.PROPOSER))}</a>`)].join('');
@@ -1196,7 +1196,7 @@ async function membersRank(ms, hid = 'mb-rank') {
       return { label: `${l.slice(2, 4)}.${l.slice(5)}`, items: Object.entries(acc).map(([k, v]) => ({ k, v, name: byCode[k].HG_NM, c: pc(byCode[k].POLY_NM), h: `#/member/${E(k)}` })) };
     });
     g2Race('race', frames, 10);
-  }).catch(() => fill('race', '<p class="sub">발의 집계를 준비하고 있습니다. 매일 새벽 갱신됩니다.</p>'));
+  }).catch(() => fill('race', '<p class="sub">발의 집계를 준비하고 있습니다.</p>'));
   try {
     const V = await votesData();
     const list = ms.map(m => ({ m, s: V.stat[m.MONA_CD] })).filter(x => x.s && x.s.on >= 20);
@@ -1214,7 +1214,7 @@ async function membersRank(ms, hid = 'mb-rank') {
         ms.map(m => { const t = V.stat[m.MONA_CD] || { on: 0, Y: 0, N: 0, A: 0, '-': 0, attend: 0, loyal: 0 }; return [m.HG_NM, m.POLY_NM, m.ORIG_NM, lead[m.MONA_CD] || 0, t.on, t.Y, t.N, t.A, t['-'], (t.attend * 100).toFixed(1), (t.loyal * 100).toFixed(1)]; }));
     };
   } catch (e) {
-    fill('rk-att', '<p class="sub">표결 집계를 준비하고 있습니다. 매일 새벽 갱신됩니다.</p>'); fill('rk-dis', '');
+    fill('rk-att', '<p class="sub">표결 집계를 준비하고 있습니다.</p>'); fill('rk-dis', '');
   }
 }
 
@@ -1357,7 +1357,7 @@ async function viewMember(mona) {
     const pl = Object.keys(pm).sort();
     document.getElementById('mstrip').insertAdjacentHTML('beforeend', `<h3 class="h3">달마다 본회의 표결 참여율</h3><div id="mpart"></div><div class="toolbar">${dlBtn('mvotes', '이 의원의 전체 표결 CSV')}</div>`);
     lineChart('mpart', pl, [{ name: '참여율(%)', color: pc(m.POLY_NM), values: pl.map(k => Math.round(pm[k][0] / pm[k][1] * 100)) }], { h: 140, max: 100, label: '달마다 표결 참여율', fmtX: (l, full) => full ? `${l.slice(0, 4)}년 ${+l.slice(5)}월` : `${l.slice(2, 4)}.${l.slice(5)}` });
-  }).catch(() => fill('mstrip', '<p class="sub">표결 집계를 준비하고 있습니다. 매일 새벽 갱신됩니다.</p>'));
+  }).catch(() => fill('mstrip', '<p class="sub">표결 집계를 준비하고 있습니다.</p>'));
   memberPolicy(m, fill);
   memberRadar(m, ms, fill);
   billsLite().then(B => {
@@ -1405,9 +1405,9 @@ async function viewBills(qp) {
       <p class="bill-formula" id="bt-formula">발의 총수 − 처리 총수 = 계류 중 법안</p>
     </section>
     <section class="card bflow"><h2 class="sec-h">법안 흐름<small>단계를 누르면 아래 목록이 그 단계의 법안으로 바뀝니다</small></h2><div class="steps s5" id="bflow">${skel(1)}</div><p class="sub bflow-note" id="bflown"></p></section>
-    <section class="card"><h2 class="sec-h">처리기간 차트<small>발의부터 처리까지 걸린 날짜 · 차트마다 필터가 따로 있습니다</small></h2><div id="bdurvl">${skel(3)}</div></section>
-    <section class="card"><h2 class="sec-h">법안 흐름 차트<small>월별 발의·소관위원회·발의주체→위원회→처리결과 · 차트마다 필터가 따로 있습니다</small></h2><div id="btrendvl">${skel(3)}</div></section>
-    <section class="card"><h2 class="sec-h">정책 키워드 <small>법안명에 키워드가 든 건수 · 차트마다 필터가 따로 있습니다</small></h2><div id="bkeyvl">${skel(3)}</div></section>
+    <section class="card"><h2 class="sec-h">처리기간 차트<small>발의부터 처리까지 걸린 날짜</small></h2><div id="bdurvl">${skel(3)}</div></section>
+    <section class="card"><h2 class="sec-h">법안 흐름 차트<small>월별 발의·소관위원회·발의주체→위원회→처리결과</small></h2><div id="btrendvl">${skel(3)}</div></section>
+    <section class="card"><h2 class="sec-h">정책 키워드 <small>법안명에 키워드가 든 건수</small></h2><div id="bkeyvl">${skel(3)}</div></section>
     <form id="bf"><input class="f" id="bq" placeholder="법안 이름 (예: 연금, 기후)" value="${esc(q)}" enterkeyhint="search"></form>
     <details class="bfold" id="bfold"${cm || mn ? ' open' : ''}><summary>상임위·소관부처로 좁히기${cm || mn ? ' <span class="tag g">적용 중</span>' : ''}</summary><div class="bfilt"><div id="bc">${skel(1)}</div><div id="bm">${skel(1)}</div></div></details>
     <section class="card" style="padding-top:6px"><h2 class="sec-h" style="margin-top:10px"><span id="bn">불러오는 중…</span><small id="bns">${esc(st.label)}${mn ? ' · ' + esc(mn) : ''} · 최근 발의순 · 누르면 진행 단계·표결까지</small></h2><div id="blist">${skel(8)}</div><div class="pager" id="bpg"></div><div class="toolbar tb-end">${dlBtn('bills', '검색 결과 CSV (최대 500건)')}</div></section>
@@ -1427,9 +1427,9 @@ async function viewBills(qp) {
     const col = k => /대안반영|수정안반영/.test(k) ? 'var(--st-alt)' : /가결/.test(k) ? 'var(--st-pass)' : /부결|폐기|철회/.test(k) ? 'var(--st-fail)' : '#5a6880';
     fill('bfate', `<div class="stack" style="height:16px">${order.map(([k, v]) => `<i data-w="${(v / B.rows.length * 100).toFixed(2)}" style="background:${col(k)}" title="${esc(k)} ${fmt(v)}건"></i>`).join('')}</div>
       ${order.slice(0, 8).map(([k, v]) => `<div class="brow"><span class="l">${GLOSS[k] ? g(k) : esc(k)}</span><div class="bar"><i data-w="${(v / order[0][1] * 100).toFixed(1)}" style="background:${col(k)}"></i></div><b>${fmt(v)}</b><small class="sub num" style="flex:0 0 44px;text-align:right">${(v / B.rows.length * 100).toFixed(1)}%</small></div>`).join('')}
-      <p class="how">'대안반영폐기'는 실패가 아니라, 비슷한 법안 여러 개가 위원회 대안 하나로 합쳐진 것입니다. 갱신 ${esc(B.updated)}</p>`);
+      <p class="how">'대안반영폐기'는 비슷한 법안 여러 개가 위원회 대안 하나로 합쳐진 것입니다. 갱신 ${esc(B.updated)}</p>`);
     g2BillSankey('bsankey', B);
-  }).catch(() => fill('bfate', '<p class="sub">집계를 준비하고 있습니다. 매일 새벽 갱신됩니다.</p>'));
+  }).catch(() => fill('bfate', '<p class="sub">집계를 준비하고 있습니다.</p>'));
   document.getElementById('bf').onsubmit = e => { e.preventDefault(); location.hash = hrefOf({ q: document.getElementById('bq').value.trim(), page: '' }); };
   cmitStats().then(cs => {
     fill('bc', `<label class="sub" for="csel">상임위원회 (소관위)</label><select class="f" id="csel">
@@ -1919,7 +1919,7 @@ async function viewCmit(name) {
     const rows = B.rows.filter(r => r.cm === name);
     const cnt = key => { const m = {}; rows.forEach(r => { const k = ym(r[key]); if (k) m[k] = (m[k] || 0) + 1; }); return labels.map(l => m[l] || 0); };
     lineChart('ctrend', labels, [{ name: '발의(현재 이 위원회 소관)', color: '#28cc95', values: cnt('dt') }, { name: '처리', color: '#4c8dff', values: cnt('pdt') }], { h: 180, fmtX: (l, full) => full ? `${l.slice(0, 4)}년 ${+l.slice(5)}월` : `${l.slice(2, 4)}.${l.slice(5)}` });
-  }).catch(() => fill('ctrend', '<p class="sub">집계를 준비하고 있습니다. 매일 새벽 갱신됩니다.</p>'));
+  }).catch(() => fill('ctrend', '<p class="sub">집계를 준비하고 있습니다.</p>'));
   api('ndiwuqmpambgvnfsj', { CURR_COMMITTEE: name, pSize: 12, pIndex: 1 }).then(({ total, rows }) =>
     fill('cpend', `<p class="sub">계류 법률안 ${fmt(total)}건 · 최근 발의순</p>` + (rows.map(b => billItem({ ...b, CURR_COMMITTEE: '' })).join('') || '<p class="sub">계류 법률안이 없습니다.</p>')))
     .catch(() => fill('cpend', fail('계류 법안을 불러오지 못했습니다.')));
