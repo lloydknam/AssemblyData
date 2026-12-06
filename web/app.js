@@ -898,8 +898,8 @@ async function homeCalendar(fill) {
       const it = x.it, label = scheduleKind(it) === '본회의' ? '본회의' : (it.cmit || '상임위');
       return (it.time ? it.time + ' ' : '') + label;
     }).join(', ');
-    cells.push(`<button type="button" class="cal-day cal-day-rich${ds === today ? ' today' : ''}${list.length ? ' has-event' : ''}" data-day="${ds}" aria-label="${ds} ${ariaEvents || '일정 없음'}">
-      <span class="cal-date">${d}</span>
+    cells.push(`<button type="button" class="cal-day cal-day-rich${ds === today ? ' today' : ''}${list.length ? ' has-event' : ''}${plenary ? ' has-plenary' : ''}" data-day="${ds}" aria-label="${ds} ${ariaEvents || '일정 없음'}">
+      <span class="cal-date${committee ? ' ring-c' : ''}">${d}</span>
       <span class="cal-labels">${eventLines}${more}</span>
     </button>`);
   }
