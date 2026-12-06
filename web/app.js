@@ -1126,7 +1126,7 @@ function membersSeat(ms, hid = 'mb-seat') {
     const cs = Object.keys(g[p]).sort((a, b) => g[p][b].length - g[p][a].length);
     return `<li><details><summary>${sw(pc(p))}${esc(p)} <small>${cnt(g[p])}석</small></summary><ul>${cs.map(c => {
       const list = g[p][c].slice().sort((a, b) => a.HG_NM.localeCompare(b.HG_NM, 'ko'));
-      return `<li><details><summary>${esc(shortCmit(c))} <small>${list.length}명</small></summary><div class="mem">${list.map(m => `<a class="chip" href="#/member/${E(m.MONA_CD)}" style="border-color:${pc(p)}">${esc(m.HG_NM)}<small>${esc(m.ORIG_NM)}</small></a>`).join('')}</div></details></li>`;
+      return `<li><details><summary>${esc(shortCmit(c))} <small>${list.length}명</small></summary><div class="mem">${list.map(m => `<a class="chip" href="#/member/${E(m.MONA_CD)}" style="border-color:${pc(p)}">${ava(m, 22, true)}${esc(m.HG_NM)}<small>${esc(m.ORIG_NM)}</small></a>`).join('')}</div></details></li>`;
     }).join('')}</ul></details></li>`;
   }).join('');
   fill(hid, `<p class="how">정당을 펼치면 위원회가, 위원회를 펼치면 의원이 나옵니다. 위원회는 의원의 첫 번째 상임위 기준입니다.</p>
