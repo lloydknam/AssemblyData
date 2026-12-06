@@ -1038,7 +1038,7 @@ function memSections(t) {
 }
 async function viewMembers(sub = 'list', qp) {
   const ms = await members();
-  const SEC = [['obs', '국회 관계 그래프'], ['list', '목록'], ['rank', '랭킹'], ['region', '지역별'], ['regionvl', '지역 분포 차트'], ['mix', '구성 분석'], ['seat', '의석'], ['network', '관계망']];
+  const SEC = [['obs', '국회 관계 그래프'], ['list', '목록'], ['rank', '랭킹'], ['region', '지역별'], ['regionvl', '지역 분포 차트'], ['mix', '구성 분석'], ['seat', '의석'], ['network', '관계망'], ['activity', '의원 활동지표']];
   app.innerHTML = `<div class="fade-in">${crumb([{ l: '국회', n: '22대', h: '#/' }, { l: '의원', n: `${ms.length}명` }])}
     <h2 class="page-h">국회의원</h2>
     ${SEC.map(([k, n]) => `<section class="mpage-sec" id="msec-${k}" aria-labelledby="mh-${k}" style="margin-top:22px"><h2 class="sec-h" id="mh-${k}" style="font-size:var(--fs-lg)">${n}</h2><div id="mb-${k}"></div></section>`).join('')}</div>`;
@@ -1050,6 +1050,7 @@ async function viewMembers(sub = 'list', qp) {
   membersSeat(ms, 'mb-seat');
   fill('mb-network', '<div id="mnetvl"></div>');
   import('./visual-lab.js?v=20261206-oc20').then(m => m.renderMemberNetworkBox(document.getElementById('mnetvl'))).catch(() => {});
+  import('./deep-insights.js?v=20261206-act1').then(m => m.renderMemberActivity(document.getElementById('mb-activity'))).catch(() => fill('mb-activity', '<p class="sub">의원 활동지표를 불러오지 못했습니다.</p>'));
   const scrollTo = () => { if (sub !== 'list') document.getElementById('msec-' + sub)?.scrollIntoView({ block: 'start' }); };
   const by = {};
   ms.forEach(m => by[m.POLY_NM] = (by[m.POLY_NM] || 0) + 1);
@@ -1692,10 +1693,10 @@ function posterUrl(r, PM = {}) {
   if (!m || !r.url.startsWith('https://ampos.nanet.go.kr')) return '';
   if (Object.prototype.hasOwnProperty.call(PM, m[1])) {
     const v = PM[m[1]] || '';
-    return v.startsWith('https://ampos.nanet.go.kr') ? v : '';
+    return v.startsWith('https://ampos.nanet.go.kr') ? `assets/posters/${m[1]}.webp` : '';
   }
   const d = m[1].slice(4);
-  return `https://ampos.nanet.go.kr:7443/repo-link/apos/COVER/DLIB/PAMP/${d.slice(0, 4)}/${d.slice(4, 8)}/PAMP${d}/PAMP${d}.jpg`;
+  return `assets/posters/PAMP${d}.webp`;
 }
 // 의원 화면: 22대(2024-05-30~)에 의원실 이름으로 낸 정책자료. 동명이인을 피하려고 22대 기간만 센다.
 // 의원 레이더: 출석률·당 다수 의견과 같은 선택·대표발의·반영·가결률·정책자료를 현직 의원 가운데 백분위로
