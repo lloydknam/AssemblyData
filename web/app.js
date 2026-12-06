@@ -803,6 +803,88 @@ function renderHomePulse(B) {
   host.onclick=e=>{const b=e.target.closest('[data-hp-day]');if(!b)return;selected=b.dataset.hpDay;draw();};
   draw();
 }
+/* ---------- 안건 공지 팝업 (원문 사이트로 넘어가지 않는다) ---------- */
+const NOTICE = new Map();
+const SCH_COLOR = { 본회의: '#28cc95', 전체회의: '#55a8ff', 소위원회: '#ff8a3d', 공청회: '#c084fc', 세미나: '#e0457b' };
+function ensureNoticeDialog() {
+  let dlg = document.getElementById('nodlg');
+  if (!dlg) {
+    dlg = document.createElement('dialog');
+    dlg.id = 'nodlg';
+    dlg.className = 'nodlg';
+    dlg.setAttribute('aria-labelledby', 'nodlg-t');
+    dlg.innerHTML = '<div class="nodlg-in"><div class="nodlg-h"><h3 id="nodlg-t"></h3><button type="button" class="btn nodlg-x">닫기</button></div><div id="nodlg-b"></div></div>';
+    document.body.appendChild(dlg);
+    dlg.querySelector('.nodlg-x').onclick = () => dlg.close();
+    dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+  }
+  return dlg;
+}
+function openNotice(key) {
+  const n = NOTICE.get(key);
+  if (!n) return;
+  const dlg = ensureNoticeDialog();
+  dlg.querySelector('#nodlg-t').textContent = n.title || (n.src + ' 일정');
+  const meta = [n.date + (n.time ? ' ' + n.time : ''), n.src, n.cmit, n.place].filter(Boolean).map(esc).join(' · ');
+  const body = n.agenda && n.agenda.length
+    ? '<ol class="nodlg-ag">' + n.agenda.map(t => '<li>' + esc(t) + '</li>').join('') + '</ol>'
+    : '<p class="sub">안건 목록은 아직 공지되지 않았습니다.</p>';
+  dlg.querySelector('#nodlg-b').innerHTML = '<p class="sub">' + meta + '</p>' + body;
+  if (!dlg.open) dlg.showModal();
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-notice]');
+  if (b) openNotice(b.dataset.notice);
+});
+
+/* ---------- 국회 일정 캘린더 (달력 + 다가오는 일정) ---------- */
+let CAL_YM = null, CAL_SEL = null;
+async function homeCalendar(fill) {
+  let S;
+  try { S = await loadGz('schedule'); }
+  catch (e) { fill('hcal', fail('일정 자료를 불러오지 못했습니다. 매일 새벽 갱신됩니다.')); return; }
+  const today = todayKST();
+  const items = S.items || [];
+  const byDay = {};
+  items.forEach((it, i) => {
+    NOTICE.set('s' + i, it);
+    (byDay[it.date] = byDay[it.date] || []).push({ it, i });
+  });
+  const upcoming = items.map((it, i) => ({ it, i })).filter(x => x.it.date >= today);
+  if (!CAL_YM) CAL_YM = today.slice(0, 7);
+  if (!CAL_SEL) CAL_SEL = upcoming[0] ? upcoming[0].it.date : today;
+  const [Y, M] = CAL_YM.split('-').map(Number);
+  const lead = new Date(Date.UTC(Y, M - 1, 1)).getUTCDay();
+  const last = new Date(Date.UTC(Y, M, 0)).getUTCDate();
+  const cells = [];
+  for (let k = 0; k < lead; k++) cells.push('<span class="cal-blank" aria-hidden="true"></span>');
+  for (let d = 1; d <= last; d++) {
+    const ds = `${CAL_YM}-${String(d).padStart(2, '0')}`;
+    const list = byDay[ds] || [];
+    const kinds = [...new Set(list.map(x => x.it.src))].slice(0, 4);
+    cells.push(`<button type="button" class="cal-day${ds === today ? ' today' : ''}${ds === CAL_SEL ? ' sel' : ''}" data-day="${ds}" aria-label="${ds} 일정 ${list.length}건"${ds === CAL_SEL ? ' aria-pressed="true"' : ''}><span>${d}</span><i>${kinds.map(k => `<em style="background:${SCH_COLOR[k] || '#8a909c'}"></em>`).join('')}</i></button>`);
+  }
+  const selList = (byDay[CAL_SEL] || []);
+  const rowOf = x => `<button type="button" class="cal-it" data-notice="s${x.i}"><b>${esc(x.it.time || '시간 미정')}</b><i style="background:${SCH_COLOR[x.it.src] || '#8a909c'}"></i><span>${esc(x.it.src)} · ${esc(x.it.title || x.it.cmit || '')}${x.it.cmit && x.it.title ? ' <small>' + esc(x.it.cmit) + '</small>' : ''}</span></button>`;
+  const next = upcoming.slice(0, 8);
+  const meta = S.updated ? `<p class="sub">${esc(S.updated)} 갱신 · 열린국회정보 공개 일정</p>` : '';
+  const errs = S.errors && Object.keys(S.errors).length ? `<p class="sub">일부 일정 자료를 받지 못했습니다(${Object.keys(S.errors).length}종).</p>` : '';
+  const empty = !items.length ? '<p class="sub">아직 수집된 일정이 없습니다. 매일 새벽 갱신됩니다.</p>' : '';
+  fill('hcal', `${meta}${errs}${empty}
+    <div class="cal-head"><button type="button" class="btn" data-cal="-1" aria-label="이전 달">‹</button><b>${Y}년 ${M}월</b><button type="button" class="btn" data-cal="1" aria-label="다음 달">›</button></div>
+    <div class="cal-grid" role="group" aria-label="${Y}년 ${M}월 일정">${['일', '월', '화', '수', '목', '금', '토'].map(w => `<span class="cal-wd">${w}</span>`).join('')}${cells.join('')}</div>
+    <h3 class="h3" style="margin-top:14px">${esc(CAL_SEL)} 일정</h3>
+    ${selList.length ? selList.map(rowOf).join('') : '<p class="sub">이 날짜에 공개된 일정이 없습니다.</p>'}
+    <h3 class="h3" style="margin-top:14px">다가오는 일정</h3>
+    ${next.length ? next.map(rowOf).join('') : '<p class="sub">예정된 일정이 아직 없습니다.</p>'}`);
+  const host = document.getElementById('hcal');
+  host.onclick = e => {
+    const c = e.target.closest('[data-cal]');
+    if (c) { const [yy, mm] = CAL_YM.split('-').map(Number); const t = new Date(Date.UTC(yy, mm - 1 + Number(c.dataset.cal), 1)); CAL_YM = t.toISOString().slice(0, 7); CAL_SEL = CAL_YM + '-01'; homeCalendar(fill); return; }
+    const dd = e.target.closest('[data-day]');
+    if (dd) { CAL_SEL = dd.dataset.day; homeCalendar(fill); }
+  };
+}
 async function homePolicyFlow(fill) {
   try {
     const [D, PM] = await Promise.all([loadGz('policy'), loadGz('poster_map').then(x => x.map || {}, () => ({}))]);
@@ -830,6 +912,7 @@ async function viewHome() {
       <section class="card lead"><h2 class="sec-h">최근 본회의 표결<a class="more" href="#/votes">전체 표결 ›</a></h2><div id="hvotes">${skel(4)}</div></section>
       <section class="card"><h2 class="sec-h">다음 본회의</h2><div id="sched">${skel(3)}</div></section>
     </div>
+    <section class="card" style="margin-top:14px"><h2 class="sec-h">국회 일정 캘린더<small>본회의·전체회의·소위·공청회·세미나 · 날짜를 누르면 그날 일정</small></h2><div id="hcal">${skel(4)}</div></section>
     <div class="grid2" style="margin-top:14px">
       <section class="card"><h2 class="sec-h">의석 분포<a class="more" href="#/members/seat">의석 ›</a></h2><div id="seats">${skel(4)}</div></section>
       <section class="card"><h2 class="sec-h">계류 법안이 많은 위원회<a class="more" href="#/cmits">위원회 ›</a></h2><div id="hcmit">${skel(5)}</div></section>
@@ -840,6 +923,7 @@ async function viewHome() {
     <section class="card" style="margin-top:14px"><h2 class="sec-h">의원별 활동분포<a class="more" href="#/members">의원 ›</a></h2><div id="hact">${skel(4)}</div></section>
     <section class="card"><h2 class="sec-h">새로 발의된 법안<a class="more" href="#/bills">법안 찾기 ›</a></h2><div id="hbills">${skel(5)}</div></section></div>`;
   homePolicyFlow(fill);
+  homeCalendar(fill);
   import('./visual-lab.js?v=20261206-oc19').then(async m => { await m.renderBillFlowBox(document.getElementById('hflowvl')); await m.renderActivityBox(document.getElementById('hact')); }).catch(() => {});
 
   members().then(ms => {
@@ -873,7 +957,8 @@ async function viewHome() {
     fill('sched', `<div class="dday"><b>${dd === 0 ? '오늘' : 'D-' + dd}</b><span>${esc(n.MEETTING_DATE)} ${esc(n.MEETTING_TIME)} · ${esc(n.MEETINGSESSION)}</span></div>
       <div class="t" style="font-weight:700">${esc(n.TITLE)}</div>
       ${items.slice(0, 5).map(t => `<div class="m sub">· ${esc(t.replace(/^\d+\.\s*/, '').slice(0, 70))}</div>`).join('')}
-      <p class="sub">안건 ${items.length ? items.length + '건' : '공지 전'} · <a href="${esc(n.LINK_URL)}" target="_blank" rel="noopener" style="color:var(--accent)">국회 공지 원문</a></p>`);
+      <p class="sub">안건 ${items.length ? items.length + '건' : '공지 전'} · <button type="button" class="linkbtn" data-notice="next">안건 전체 보기</button></p>`);
+    NOTICE.set('next', { title: n.TITLE, date: n.MEETTING_DATE, time: n.MEETTING_TIME, src: '본회의', agenda: items });
   }).catch(() => fill('sched', fail('일정을 불러오지 못했습니다.')));
 
   api('ncocpgfiaoituanbr', { AGE: 22, pSize: 3, pIndex: 1 }).then(({ rows }) => fill('hvotes', rows.map(voteItem).join('') || '<p class="sub">표결 자료가 없습니다.</p>'))

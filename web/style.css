@@ -880,3 +880,35 @@ nav#tabs{gap:12px;padding:2px 16px 3px;margin:0 auto 0}
 }
 button.g{min-height:24px;padding:2px 4px}
 @media (max-width:719px){a.more{display:inline-block;padding:8px 0}}
+
+/* 안건 공지 팝업 */
+.nodlg{border:1px solid var(--line2);border-radius:16px;background:#0e1217;color:var(--ink);padding:0;width:min(560px,calc(100vw - 24px));max-height:min(78vh,640px)}
+.nodlg::backdrop{background:rgba(0,0,0,.6)}
+.nodlg-in{padding:18px 20px}
+.nodlg-h{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+.nodlg-h h3{margin:0;font-size:18px;line-height:1.35;letter-spacing:-.03em}
+.nodlg-x{flex:0 0 auto}
+#nodlg-b{overflow:auto;max-height:calc(min(78vh,640px) - 90px)}
+.nodlg-ag{margin:8px 0 0;padding-left:20px;line-height:1.6;font-size:14px}
+.nodlg-ag li{margin:4px 0}
+.linkbtn{background:none;border:0;padding:4px 0;color:var(--accent);font:inherit;text-decoration:underline;cursor:pointer;min-height:32px}
+
+/* 국회 일정 캘린더 */
+.cal-head{display:flex;align-items:center;justify-content:center;gap:12px;margin:6px 0 8px}
+.cal-head b{min-width:110px;text-align:center}
+.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cal-wd{text-align:center;font-size:12px;color:var(--sub);padding:4px 0}
+.cal-blank{min-height:48px}
+.cal-day{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:48px;border:1px solid var(--line);border-radius:10px;background:var(--card-raised,#131922);color:var(--ink);font:inherit;cursor:pointer;padding:4px 0}
+.cal-day span{font-size:14px;font-weight:600}
+.cal-day i{display:flex;gap:3px;min-height:6px}
+.cal-day em{display:block;width:6px;height:6px;border-radius:50%}
+.cal-day.today{border-color:var(--accent)}
+.cal-day.sel{background:rgba(40,204,149,.14);border:2px solid var(--accent);padding:3px 0}
+.cal-day.sel span{color:var(--accent)}
+.cal-it{display:grid;grid-template-columns:52px 8px 1fr;align-items:center;gap:8px;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:inherit;padding:10px 4px;cursor:pointer;min-height:40px}
+.cal-it b{font-variant-numeric:tabular-nums;font-size:13px;color:var(--sub)}
+.cal-it i{width:8px;height:8px;border-radius:50%;display:block}
+.cal-it span{font-size:14px;line-height:1.4}
+.cal-it small{color:var(--sub);font-size:12px}
+@media (max-width:719px){.cal-day{min-height:44px}.cal-grid{gap:3px}}
