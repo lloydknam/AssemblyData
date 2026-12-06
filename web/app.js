@@ -1193,7 +1193,7 @@ function dmapHTML(ms, L) {
     return `<a class="hx" href="#/member/${E(mona)}" aria-label="${esc(m.ORIG_NM)} ${esc(m.HG_NM)} (${esc(m.POLY_NM)})" title="${esc(m.ORIG_NM)} · ${esc(m.HG_NM)} (${esc(m.POLY_NM)})" style="${cell(k)};--pc:${pc(m.POLY_NM)}"><em aria-hidden="true">${esc(nz(m.HG_NM).slice(0, 1))}</em><img src="assets/members/${E(mona)}.webp" alt="" loading="lazy" decoding="async" onerror="this.remove()"></a>`;
   }).join('');
   const vac = L.map.vacant.map(k => `<span class="hx vac" style="${cell(k)}" title="${esc(k.split('-')[1])} 공석"><em>공석</em></span>`).join('');
-  return `<section class="card dmap" aria-labelledby="dmh"><h2 class="sec-h" id="dmh">지역구 의원 먼저 고르기 <small>얼굴을 누르면 의원 카드</small></h2><div class="hmap" style="padding-top:${(Hu / Wu * 100).toFixed(3)}%"><div class="hmap-in">${hexes}${vac}</div></div><p class="how">육각형 하나가 지역구 하나입니다. 위치는 지도를 육각형으로 옮긴 것이라 실제 경계와는 다릅니다. 테두리 색은 정당이고, 회색은 공석입니다. 비례대표와 정당별 목록은 아래에 그대로 있습니다.</p></section>`;
+  return `<section class="card dmap" aria-labelledby="dmh"><h2 class="sec-h" id="dmh">지역구 의원 먼저 고르기 <small>얼굴을 누르면 의원 카드</small></h2><div class="hmap" style="aspect-ratio:${Wu.toFixed(4)} / ${Hu.toFixed(4)}"><div class="hmap-in">${hexes}${vac}</div></div><p class="how">육각형 하나가 지역구 하나입니다. 위치는 지도를 육각형으로 옮긴 것이라 실제 경계와는 다릅니다. 테두리 색은 정당이고, 회색은 공석입니다. 비례대표와 정당별 목록은 아래에 그대로 있습니다.</p></section>`;
 }
 function membersRegion(ms, pickR, hid = 'mb-region') {
   const by = {};
