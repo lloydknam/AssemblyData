@@ -1014,3 +1014,9 @@ button.g{min-height:24px;padding:2px 4px}
 .ob-graph-card.ob-fallback-fullscreen .ob-canvas{height:calc(100vh - 260px);min-height:360px}
 body.ob-no-scroll{overflow:hidden}
 @media(max-width:640px){.ob-graph-card:fullscreen,.ob-graph-card.ob-fallback-fullscreen{padding:12px}.ob-graph-card:fullscreen .ob-canvas,.ob-graph-card.ob-fallback-fullscreen .ob-canvas{height:calc(100vh - 300px);min-height:300px}.ob-headtools{gap:5px}.ob-headtools .vl-cardmark{display:none}}
+
+/* 회의록 안건별 공식 의안 원문 링크 */
+.agenda-row-main{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0}
+.agenda-row-main>.t{min-width:0;flex:1}
+.agenda-source-link{flex:0 0 auto;white-space:nowrap;padding:6px 10px;font-size:12px;line-height:1.25}
+@media(max-width:560px){.agenda-row-main{align-items:flex-start;gap:8px}.agenda-source-link{padding:5px 8px;font-size:11px}}
