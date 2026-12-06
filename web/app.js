@@ -741,20 +741,6 @@ function cohesion0(V) {
   const labels = Object.keys(acc).sort();
   return { labels, series: parties.map(p => ({ name: p, color: pc(p), area: false, values: labels.map(l => acc[l][p] ? Math.round(acc[l][p][0] / acc[l][p][1] * 1000) / 10 : 0) })) };
 }
-/* ---------- 표결 달력: 본회의 표결이 있던 날, 칸이 진할수록 표결이 많고 테두리는 이견 ---------- */
-function voteCalendar(V) {
-  const day = {};
-  V.all.forEach(b => { const d = day[b.dt] = day[b.dt] || { n: 0, split: 0 }; d.n++; if (b.n + b.a >= 30) d.split++; });
-  const end = todayKST(), start = addDays(end, -363);
-  const st = new Date(start + 'T00:00:00Z'); const pad = st.getUTCDay();
-  const cells = []; for (let i = -pad; i <= 363; i++) cells.push(i < 0 ? null : addDays(start, i));
-  const mx = Math.max(1, ...Object.values(day).map(d => d.n));
-  const months = [];
-  for (let w = 0; w * 7 < cells.length; w++) { const d = cells[w * 7] || cells[w * 7 + 6]; if (d && d.slice(8) <= '07') months.push(`<span style="grid-column:${w + 1} / span 3">${+d.slice(5, 7)}월</span>`); }
-  return `<div class="cal-wrap"><div class="cal-m" style="grid-template-columns:repeat(${Math.ceil(cells.length / 7)},1fr)">${months.join('')}</div>
-    <div class="cal" style="grid-template-columns:repeat(${Math.ceil(cells.length / 7)},1fr)">${cells.map(d => { if (!d) return '<i class="e"></i>'; const v = day[d];
-      return v ? `<a href="#/votes?d=${d}" class="${v.split ? 'sp' : ''}" style="--a:${(.25 + .75 * v.n / mx).toFixed(2)}" title="${d} · 표결 ${v.n}건${v.split ? ` · 이견 ${v.split}건` : ''}" aria-label="${d} 표결 ${v.n}건"></a>` : `<i title="${d}"></i>`; }).join('')}</div></div>`;
-}
 
 /* ================= 1. 오늘 ================= */
 async function billStats() {
@@ -924,7 +910,8 @@ async function viewHome() {
     <section class="pflow" aria-labelledby="pfh"><div class="pflow-h"><h2 class="sec-h" id="pfh">최신 정책 자료 <small>의정보고서·정책세미나가 흐릅니다</small></h2><a class="more" href="#/policy">전체 ›</a></div><div class="pflow-vp" id="pflow">${skel(2)}</div></section>
     ${rec.length ? `<div class="recent"><span>최근 본 것</span>${rec.map(r => `<a class="tag" href="${esc(r.h)}" style="text-decoration:none">${esc(r.n)}</a>`).join('')}</div>` : ''}
     <div class="grid2 lead2">
-      <section class="card lead"><h2 class="sec-h">최근 본회의 표결<a class="more" href="#/votes">전체 표결 ›</a></h2><div id="hvotes">${skel(4)}</div></section>
+      <section class="card lead"><h2 class="sec-h">최근 본회의 표결</h2><div id="hvotes">${skel(4)}</div></section>
+      <section class="card" style="margin-top:14px"><h2 class="sec-h">본회의 표결 <small>22대 전체 표결 분포 · 점을 누르면 법안</small></h2><p class="how">가로는 날짜, 세로는 찬성 비율입니다. 아래로 갈수록 반대·기권이 많았던 표결입니다. 큰 점은 이견이 큰 표결입니다.</p><div id="today-vsc">${skel(5)}</div><div class="legend" id="today-vleg"></div></section>
       <section class="card"><h2 class="sec-h">다음 본회의</h2><div id="sched">${skel(3)}</div></section>
     </div>
     <section class="card" style="margin-top:14px"><h2 class="sec-h">국회 일정 캘린더<small>본회의·상임위원회 일정 · 날짜를 누르면 팝업 차트</small></h2><div id="hcal">${skel(4)}</div></section>
@@ -939,6 +926,7 @@ async function viewHome() {
     <section class="card"><h2 class="sec-h">새로 발의된 법안<a class="more" href="#/bills">법안 찾기 ›</a></h2><div id="hbills">${skel(5)}</div></section></div>`;
   homePolicyFlow(fill);
   homeCalendar(fill);
+  votesData().then(V => { g2VoteScatter('today-vsc', V.all, r => /부결|폐기/.test(r) ? 'var(--no)' : /가결/.test(r) ? 'var(--yes)' : 'var(--abs)'); fill('today-vleg', `범례를 눌러 결과를 켜고 끌 수 있습니다 · 아래 막대로 기간 확대 · 갱신 ${esc(V.updated)}`); }).catch(() => fill('today-vsc','<p class="sub">표결 분포 집계를 준비하고 있습니다. 매일 새벽 갱신됩니다.</p>'));
   import('./visual-lab.js?v=20261206-oc20').then(async m => { await m.renderBillFlowBox(document.getElementById('hflowvl')); await m.renderActivityBox(document.getElementById('hact')); }).catch(() => {});
 
   members().then(ms => {
@@ -1038,10 +1026,10 @@ function memSections(t) {
 }
 async function viewMembers(sub = 'list', qp) {
   const ms = await members();
-  const SEC = [['obs', '국회 관계 그래프'], ['list', '목록'], ['rank', '랭킹'], ['region', '지역별'], ['regionvl', '지역 분포 차트'], ['mix', '구성 분석'], ['seat', '의석'], ['network', '관계망'], ['activity', '의원 활동지표']];
+  const SEC = [['obs', '국회 관계 그래프'], ['list', '목록'], ['rank', '랭킹'], ['region', '지역별'], ['regionvl', '지역 분포 차트'], ['mix', '구성 분석'], ['seat', '의석'], ['network', '관계망'], ['activity', '의원 활동지표'], ['cohesion', '정당결속도'], ['vmap', '투표지도'], ['split', '갈린 표결']];
   app.innerHTML = `<div class="fade-in">${crumb([{ l: '국회', n: '22대', h: '#/' }, { l: '의원', n: `${ms.length}명` }])}
     <h2 class="page-h">국회의원</h2>
-    ${SEC.map(([k, n]) => `<section class="mpage-sec" id="msec-${k}" aria-labelledby="mh-${k}" style="margin-top:22px"><h2 class="sec-h" id="mh-${k}" style="font-size:var(--fs-lg)">${n}</h2><div id="mb-${k}"></div></section>`).join('')}</div>`;
+    ${SEC.map(([k, n]) => `<section class="mpage-sec" id="msec-${k}" aria-labelledby="mh-${k}" style="margin-top:22px"><h2 class="sec-h" id="mh-${k}" style="font-size:var(--fs-lg)">${n}</h2><div id="mb-${k}"></div>${k === 'split' ? '<p class="how" id="mb-split-note"></p>' : ''} </section>`).join('')}</div>`;
   import('./visual-lab.js?v=20261206-oc20').then(m => m.renderObsidianBox(document.getElementById('mb-obs'))).catch(() => {});
   membersRank(ms, 'mb-rank');
   membersRegion(ms, qp.get('r') || '', 'mb-region');
@@ -1051,6 +1039,14 @@ async function viewMembers(sub = 'list', qp) {
   fill('mb-network', '<div id="mnetvl"></div>');
   import('./visual-lab.js?v=20261206-oc20').then(m => m.renderMemberNetworkBox(document.getElementById('mnetvl'))).catch(() => {});
   import('./deep-insights.js?v=20261206-act1').then(m => m.renderMemberActivity(document.getElementById('mb-activity'))).catch(() => fill('mb-activity', '<p class="sub">의원 활동지표를 불러오지 못했습니다.</p>'));
+  votesData().then(V => {
+    const ch=cohesion(V), cmin=Math.max(0,Math.floor((Math.min(...ch.series.flatMap(x=>x.values))-5)/10)*10);
+    if(cmin)document.getElementById('mb-cohesion')?.insertAdjacentHTML('beforebegin',`<p class="sub axis-note">세로축은 ${cmin}%부터 그렸습니다 (차이를 잘 보이게).</p>`);
+    lineChart('mb-cohesion',ch.labels,ch.series,{h:190,min:cmin,max:100,label:'정당결속도',fmtX:(l,full)=>full?`${l.slice(0,4)}년 ${+l.slice(5)}월`:`${l.slice(2,4)}.${l.slice(5)}`});
+    g2PartyChord('mb-split',V).then(c=>{const el=document.getElementById('mb-split-note');if(el)el.textContent=c?`서로 다른 선택을 한 표결 ${fmt(c.__contested)}건을 대상으로 집계했습니다. 띠가 굵을수록 두 정당이 같은 선택을 한 횟수가 많습니다.`:'갈린 표결이 아직 없습니다.';});
+  }).catch(()=>{['mb-cohesion','mb-split'].forEach(id=>fill(id,'<p class="sub">표결 집계를 불러오지 못했습니다.</p>'));});
+  voteMapBox('mb-vmap');
+
   const scrollTo = () => { if (sub !== 'list') document.getElementById('msec-' + sub)?.scrollIntoView({ block: 'start' }); };
   const by = {};
   ms.forEach(m => by[m.POLY_NM] = (by[m.POLY_NM] || 0) + 1);
@@ -1534,67 +1530,6 @@ async function voteMapBox(id) {
     const by = {}; vm.pts.forEach(p => { const k = ms.find(m => m.MONA_CD === p.m.c)?.POLY_NM || p.m.p; by[k] = (by[k] || 0) + 1; });
     document.getElementById('vmn').innerHTML = `<span class="legend" style="display:inline-flex">${Object.keys(by).sort((a, b) => by[b] - by[a]).map(k => `<span><i style="background:${pc(k)}"></i>${esc(k)} ${by[k]}</span>`).join('')}</span><br>점 하나가 의원 한 명이고, 본회의 표결 ${fmt(vm.bills)}건에서 선택이 비슷할수록 가까이 놓였습니다. 가로축은 표결이 가장 크게 갈리는 방향(대체로 여야)이고, 세로축은 그다음으로 갈리는 방향입니다. 축 자체에 정치적 의미를 붙이지는 않습니다. 표결에 100번 이상 참여한 현직 의원만 표시합니다. 갱신 ${esc(vm.updated)}`;
   } catch (e) { box.innerHTML = fail('표결 집계를 불러오지 못했습니다.'); }
-}
-async function viewVotes(qp) {
-  const fill = guardFill();
-  const page = Math.max(1, +(qp.get('page') || 1));
-  const f = qp.get('f') || '';
-  app.innerHTML = `<div class="fade-in">${crumb([{ l: '국회', n: '22대', h: '#/' }, { l: '표결', n: '본회의' }])}
-    <h2 class="page-h">본회의 표결</h2><p class="page-sub">점 하나가 표결 하나입니다. 아래로 갈수록 반대·기권이 많았던 표결이고, 누르면 의원 한 명 한 명의 선택을 볼 수 있습니다.</p>
-    <section class="card"><p class="how"><b>읽는 법</b> 가로는 날짜, 세로는 찬성 비율입니다. 아래로 갈수록 반대·기권이 많았던 표결입니다. 점에 손가락을 대면 법안 이름이 나옵니다.</p><div id="vsc">${skel(5)}</div><div class="legend" id="vleg"></div></section>
-    <div class="grid2"><section class="card"><h2 class="sec-h">표결 달력 <small>지난 1년</small></h2><p class="how">칸이 진할수록 그날 표결이 많았고, 주황 테두리는 ${g('이견')}이 있던 날입니다. 누르면 그날 표결만 봅니다.</p><div id="vcal">${skel(3)}</div></section>
-      <section class="card"><h2 class="sec-h">정당 결속도 <small>달마다</small></h2><p class="how">그달 표결에서 의원들이 ${g('당 다수 의견')}과 같은 선택을 한 비율입니다.</p><div id="vcoh">${skel(3)}</div></section></div>
-    <section class="card"><h2 class="sec-h">투표 지도 <small>의원끼리 표결 선택이 비슷할수록 가까이 · 누르면 의원</small></h2><div id="vmbox">${skel(4)}</div></section>
-    <section class="card"><h2 class="sec-h">갈린 표결에서 누가 같은 편이었나 <small>정당 사이 띠 = 같은 선택을 한 횟수</small></h2><div id="vchord">${skel(4)}</div><p class="how" id="vchordn"></p></section>
-    <div class="chips scrollx" id="vf">${[['', '전체'], ['split', '이견 (반대·기권 30표 이상)'], ['fail', '부결·폐기']].map(([k, n]) => `<a href="#/votes${k ? '?f=' + k : ''}" class="${f === k ? 'on' : ''}">${n}</a>`).join('')}</div>
-    <div class="toolbar">${dlBtn('votes', '표결 목록 CSV')}</div>
-    <section class="card" style="padding-top:6px"><h2 class="sec-h" style="margin-top:10px"><span id="vn">불러오는 중…</span></h2><div id="vlist">${skel(8)}</div><div class="pager" id="vpg"></div></section></div>`;
-  const pager = (total, per) => { const pages = Math.max(1, Math.ceil(total / per)); const h = k => `#/votes?${new URLSearchParams({ ...(f && { f }), page: k })}`;
-    return `<a class="btn" href="${h(page - 1)}" ${page <= 1 ? 'style="visibility:hidden"' : ''}>이전</a><span class="sub num">${page} / ${fmt(pages)}</span><a class="btn" href="${h(page + 1)}" ${page >= pages ? 'style="visibility:hidden"' : ''}>다음</a>`; };
-  const resColor = r => /부결|폐기/.test(r) ? 'var(--no)' : /가결/.test(r) ? 'var(--yes)' : 'var(--abs)';
-  try {
-    const V = await votesData();
-    const all = V.all;
-    g2VoteScatter('vsc', all, resColor);
-    fill('vleg', `<span>위 범례를 누르면 그 결과만 켜고 끕니다 · 아래 막대로 기간 확대 · 큰 점 = 이견 · 점을 누르면 법안 · 갱신 ${esc(V.updated)}</span>`);
-    g2PartyChord('vchord', V).then(c => { if (c) fill('vchordn', `정당이 서로 다른 선택을 한 표결 ${fmt(c.__contested)}건만 셌습니다. 띠가 굵을수록 두 정당의 ${g('당 다수 의견')}이 자주 같았다는 뜻입니다.`); else fill('vchord', '<p class="sub">갈린 표결이 아직 없습니다.</p>'); });
-    const day = qp.get('d') || '';
-    fill('vcal', voteCalendar(V));
-    const ch = cohesion(V);
-    const cmin = Math.max(0, Math.floor((Math.min(...ch.series.flatMap(x => x.values)) - 5) / 10) * 10);
-    if (cmin) document.querySelector('#vcoh')?.insertAdjacentHTML('beforebegin', `<p class="sub axis-note">세로축은 ${cmin}%부터 그렸습니다 (차이를 잘 보이게).</p>`);
-    voteMapBox('vmbox');
-    lineChart('vcoh', ch.labels, ch.series, { h: 190, min: cmin, max: 100, label: '정당 결속도', fmtX: (l, full) => full ? `${l.slice(0, 4)}년 ${+l.slice(5)}월` : `${l.slice(2, 4)}.${l.slice(5)}` });
-    const list = all.filter(b => (!day || b.dt === day) && (f === 'split' ? b.n + b.a >= 30 : f === 'fail' ? /부결|폐기/.test(b.res) : true));
-    if (day) fill('vn', '');
-    fill('vn', `${day ? `${esc(day)} · ` : ''}${fmt(list.length)}건${day ? ' <a class="more" href="#/votes">날짜 해제</a>' : ''}`);
-    const items = list.slice((page - 1) * 20, page * 20);
-    const SHOW = 5;
-    const rowsHtml = items.map((b, i) => {
-      const h = voteItem({ BILL_ID: b.id, BILL_NAME: b.nm, PROC_RESULT_CD: b.res, YES_TCNT: b.y, NO_TCNT: b.n, BLANK_TCNT: b.a, MEMBER_TCNT: b.t, VOTE_TCNT: b.y + b.n + b.a, PROC_DT: b.dt, CURR_COMMITTEE: b.cm });
-      return i >= SHOW ? h.replace(/^<(\w+)/, '<$1 hidden data-more') : h;
-    }).join('') || '<p class="sub">조건에 맞는 표결이 없습니다.</p>';
-    fill('vlist', rowsHtml + (items.length > SHOW ? `<button type="button" class="btn" id="vmore" aria-expanded="false" style="margin-top:10px">나머지 ${items.length - SHOW}건 펼쳐보기</button>` : ''));
-    const vmore = document.getElementById('vmore');
-    if (vmore) vmore.onclick = () => {
-      const open = vmore.getAttribute('aria-expanded') !== 'true';
-      document.querySelectorAll('#vlist [data-more]').forEach(el => { el.hidden = !open; });
-      vmore.setAttribute('aria-expanded', String(open));
-      vmore.textContent = open ? '접기' : `나머지 ${items.length - SHOW}건 펼쳐보기`;
-    };
-    fill('vpg', pager(list.length, 20));
-    DL.votes = () => downloadCSV('22대_본회의_표결' + (f ? '_' + f : ''), ['처리일', '의안명', '의안종류', '소관위', '결과', '찬성', '반대', '기권', '재적', 'BILL_ID'], list.map(b => [b.dt, b.nm, b.kind, b.cm, b.res, b.y, b.n, b.a, b.t, b.id]));
-  } catch (e) {
-    // 집계 자료가 없으면 실시간 목록으로
-    fill('vsc', '<p class="sub">표결 분포 집계를 준비하고 있습니다. 매일 새벽 갱신됩니다.</p>');
-    try {
-      const { total, rows } = await api('ncocpgfiaoituanbr', { AGE: 22, pSize: 20, pIndex: page });
-      fill('vn', `${fmt(total)}건`);
-      fill('vlist', rows.map(voteItem).join(''));
-      fill('vpg', pager(total, 20));
-      DL.votes = () => downloadCSV('22대_본회의_표결_' + page + '쪽', ['처리일', '의안명', '결과', '찬성', '반대', '기권', 'BILL_ID'], rows.map(v => [v.PROC_DT, v.BILL_NAME, v.PROC_RESULT_CD, v.YES_TCNT, v.NO_TCNT, v.BLANK_TCNT, v.BILL_ID]));
-    } catch (e2) { fill('vlist', fail('표결 자료를 불러오지 못했습니다.')); }
-  }
 }
 
 /* ================= 5. 회의 ================= */
@@ -2113,7 +2048,7 @@ gres.addEventListener('click', e => { if (e.target.closest('a')) setTimeout(() =
 
 /* ---------- 라우터 ---------- */
 function notFound(what = '페이지') { app.innerHTML = `<h2 class="page-h">${esc(what)}를 찾을 수 없습니다</h2><p class="page-sub">주소가 바뀌었거나 22대 국회 자료에 없는 항목일 수 있습니다. 위 검색창에서 이름이나 법안명으로 찾아보세요.</p><p><a class="btn go" href="#/">오늘의 국회로</a> <a class="btn" href="#/members">의원 목록</a> <a class="btn" href="#/bills">법안 찾기</a></p>`; }
-const NAV = { civic: 'civic', visual: 'members', member: 'members', members: 'members', bill: 'bills', bills: 'bills', votes: 'votes', meetings: 'meetings', conf: 'meetings', cmits: 'cmits', cmit: 'cmits', policy: 'policy', prism: 'prism', ai: 'ai' };
+const NAV = { civic: 'civic', visual: 'members', member: 'members', members: 'members', bill: 'bills', bills: 'bills', meetings: 'meetings', conf: 'meetings', cmits: 'cmits', cmit: 'cmits', policy: 'policy', prism: 'prism', ai: 'ai' };
 function route() {
   const raw = location.hash.replace(/^#\/?/, '');
   const [path, qs] = raw.split('?');
@@ -2140,7 +2075,7 @@ function route() {
     if (a === 'member') return viewMember(b);
     if (a === 'bills') return viewBills(qp);
     if (a === 'bill') return viewBill(b);
-    if (a === 'votes') return viewVotes(qp);
+    if (a === 'votes') { location.replace('#/'); return; }
     if (a === 'vote') return viewBill(b);
     if (a === 'meetings') return viewMeetings(parts, qp);
     if (a === 'conf') return viewConf(b);
