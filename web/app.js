@@ -1150,7 +1150,7 @@ function dmapHTML(ms, L) {
   const by = Object.fromEntries(ms.map(m => [m.MONA_CD, m]));
   const pos = L.pos, keys = Object.keys(pos);
   // 육각형 한 칸 = 가로 1 단위 (뾰족한 위 모양). 짝수·홀수 줄은 반 칸 어긋난다.
-  const X = k => pos[k][0] + (pos[k][1] & 1) * 0.5, Y = k => pos[k][1] * Math.sqrt(3) / 2;
+  const X = k => pos[k][0] + (pos[k][1] & 1) * 0.5, Y = k => pos[k][1] * Math.sqrt(3) / 2 * 0.75;
   const xs = keys.map(X), ys = keys.map(Y);
   const x0 = Math.min(...xs), y0 = Math.min(...ys);
   const Wu = Math.max(...xs) - x0 + 1, Hu = Math.max(...ys) - y0 + 2 / Math.sqrt(3);
