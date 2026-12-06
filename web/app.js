@@ -173,7 +173,7 @@ function hemicycle(seats, opt = {}) {
     if (opt.photo && s.img) {
       // 원 모양 경로는 .hemi circle 애니메이션 규칙을 받지 않도록 path로 그린다
       const disc = `M${(p.x - dot).toFixed(1)} ${y}a${d} ${d} 0 1 0 ${(2 * dot).toFixed(1)} 0a${d} ${d} 0 1 0 ${(-2 * dot).toFixed(1)} 0z`;
-      c = `<g style="animation:seat .5s cubic-bezier(0.16,1,0.3,1) backwards;animation-delay:${delay}ms"><title>${esc(s.t)}</title><clipPath id="${uid}-${i}"><path d="${disc}"/></clipPath><path d="${disc}" fill="${s.c}"/><image href="${esc(s.img)}" x="${(p.x - dot).toFixed(1)}" y="${(p.y - dot).toFixed(1)}" width="${(2 * dot).toFixed(1)}" height="${(2 * dot).toFixed(1)}" preserveAspectRatio="xMidYMin slice" clip-path="url(#${uid}-${i})" loading="lazy" onerror="this.remove()"/></g>`;
+      c = `<g style="animation:seat .5s cubic-bezier(0.16,1,0.3,1) backwards;animation-delay:${delay}ms"><title>${esc(s.t)}</title><clipPath id="${uid}-${i}"><path d="${disc}"/></clipPath><path d="${disc}" fill="${s.c}"/><image href="${esc(s.img)}" x="${(p.x - dot).toFixed(1)}" y="${(p.y - dot).toFixed(1)}" width="${(2 * dot).toFixed(1)}" height="${(2 * dot).toFixed(1)}" preserveAspectRatio="xMidYMin slice" clip-path="url(#${uid}-${i})" loading="lazy" onerror="this.remove()"/><path d="${disc}" fill="none" stroke="${s.c}" stroke-width="${(dot * .32).toFixed(1)}"/></g>`;
     } else {
       c = `<circle cx="${x}" cy="${y}" r="${d}" fill="${s.c}" style="animation-delay:${delay}ms"><title>${esc(s.t)}</title></circle>`;
     }
