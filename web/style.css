@@ -768,7 +768,7 @@ footer .vcount .hits{display:inline-block;line-height:0}
 .pf:hover{border-color:var(--accent)}
 .pf-img{display:block;aspect-ratio:3/4;border-radius:8px;overflow:hidden;background:var(--card2)}
 .pf-img img{width:100%;height:100%;object-fit:cover;display:block}
-.pf-img.none{background:linear-gradient(160deg,var(--card2),var(--card))}
+.pf-img.none{display:none}
 .pf-k{font-size:11px;font-weight:800;color:var(--accent)}
 .pf b{font-size:13px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .pf small{font-size:11px;color:var(--sub)}
@@ -837,3 +837,6 @@ details.dfold .dfold-in{padding-bottom:8px}
 /* 개발자 메뉴 오른쪽 위 첨자: 로고의 아이콘 부분만 잘라 보여준다 */
 nav#tabs a sup.nav-lab{display:inline-block;vertical-align:super;font-size:0;line-height:0;margin-left:2px}
 nav#tabs a sup.nav-lab img{display:block;width:14px;height:14px;object-fit:cover;object-position:0 50%;border-radius:3px}
+
+/* 모바일 헤더 검색창: placeholder가 잘리지 않도록 글자 크기를 줄인다 */
+@media(max-width:480px){#gq::placeholder{font-size:13px}}
