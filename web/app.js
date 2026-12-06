@@ -1229,18 +1229,20 @@ function membersMix(ms, hid = 'mb-mix') {
   fill(hid, `<section class="card"><h2>구성 분석 <small>두 기준으로 299명을 나눠 봅니다</small></h2>
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${sel('rd', rowD)}<span class="sub">별로</span>${sel('cd', colD)}<span class="sub">비율</span></div>
     <div id="mix" style="margin-top:12px"></div></section>`);
-  const palette = ['#28cc95', '#4c8dff', '#f0527f', '#facc15', '#b56cf0', '#ff8a3d', '#2dd4bf', '#8a909c', '#e0457b', '#a3e635'];
+  // 파스텔 팔레트: 정당은 파스텔 정당색, 그 밖의 구분은 파스텔 순환색
+  const PASTEL_P = {'더불어민주당':'#8ebcff','국민의힘':'#ff9ca5','조국혁신당':'#8de0e8','개혁신당':'#ffc18f','진보당':'#f4a2c0','기본소득당':'#91e6d5','사회민주당':'#f6d987','무소속':'#c4cad4'};
+  const palette = ['#8ebcff', '#91e6d5', '#f6d987', '#f4a2c0', '#c9a7ff', '#ffc27a', '#8de0e8', '#c4cad4', '#ff9ca5', '#d4f1a0'];
   const draw = () => {
     const rf = DIMS[rowD], cf = DIMS[colD];
     const cols = [...new Set(ms.map(cf))].sort((a, b) => colD === '정당' ? pord(a) - pord(b) : String(a).localeCompare(String(b), 'ko'));
-    const color = (c, i) => colD === '정당' ? pc(c) : palette[i % palette.length];
+    const color = (c, i) => colD === '정당' ? (PASTEL_P[c] || '#c9a7ff') : palette[i % palette.length];
     const rows = {};
     ms.forEach(m => { const r = rf(m); (rows[r] = rows[r] || []).push(m); });
     const rk = Object.keys(rows).sort((a, b) => rows[b].length - rows[a].length);
     fill('mix', `<div class="legend" style="margin-bottom:8px">${cols.map((c, i) => `<span><i style="background:${color(c, i)}"></i>${esc(c)}</span>`).join('')}</div>` +
       rk.map(r => {
         const list = rows[r];
-        return `<div class="brow" style="align-items:center"><span class="l" title="${esc(r)}">${esc(r)}</span><div class="stack" style="flex:1;margin:0;height:14px">${cols.map((c, i) => {
+        return `<div class="brow mix-row" style="align-items:center"><span class="l" title="${esc(r)}">${esc(r)}</span><div class="stack" style="flex:1;margin:0;height:14px">${cols.map((c, i) => {
           const n = list.filter(m => cf(m) === c).length;
           return n ? `<i data-w="${(n / list.length * 100).toFixed(1)}" style="background:${color(c, i)}" title="${esc(c)} ${n}명"></i>` : '';
         }).join('')}</div><b>${list.length}</b></div>`;
