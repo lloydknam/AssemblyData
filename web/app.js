@@ -863,7 +863,7 @@ async function viewHome() {
 
   api('ncocpgfiaoituanbr', { AGE: 22, pSize: 3, pIndex: 1 }).then(({ rows }) => fill('hvotes', rows.map(voteItem).join('') || '<p class="sub">표결 자료가 없습니다.</p>'))
     .catch(() => fill('hvotes', fail('표결 자료를 불러오지 못했습니다.')));
-  api('TVBPMBILL11', { AGE: 22, pSize: 6, pIndex: 1 }).then(({ rows }) => fill('hbills', rows.map(billItem).join('')))
+  api('TVBPMBILL11', { AGE: 22, pSize: 6, pIndex: 1 }).then(({ rows }) => fill('hbills', `<div class="bgrid2">${rows.map(billItem).join('')}</div>`))
     .catch(() => fill('hbills', fail('법안 자료를 불러오지 못했습니다.')));
   billsLite().then(B => {
     fill('tupd', `갱신 ${esc(B.updated)}`);
