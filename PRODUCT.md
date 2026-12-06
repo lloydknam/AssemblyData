@@ -35,7 +35,7 @@ web (GitHub Pages 정적 사이트, 모바일 우선)
 
 ## Brand Commitments
 
-- 머리글: 클사무관 원형 사진 + 「클사무관의 **국회터미널**」, 초록 테두리 검색창, 그라데이션 글자 메뉴(예산 프리즘과 같음).
+- 머리글: 클사무관 원형 사진 + 「클사무관의 **국회프리즘**」, 초록 테두리 검색창, 그라데이션 글자 메뉴(예산 프리즘과 같음).
 - 바닥글: LLOYD'S BALCONY LAB* 로고(+ "*아직 실험 중"), with claude · GitHub(@lloydknam).
 
 ## Product Principles

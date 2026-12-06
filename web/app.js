@@ -1,4 +1,4 @@
-// 클사무관의 국회터미널 — 국민이 찾는 순서(의원 → 위원회 → 법안 → 표결 → 회의)로 엮은 드릴다운 화면.
+// 클사무관의 국회프리즘 — 국민이 찾는 순서(의원 → 위원회 → 법안 → 표결 → 회의)로 엮은 드릴다운 화면.
 // 키는 브라우저에 없다. 실시간 자료는 Worker(assembly-terminal)가 열린국회정보에 대신 묻고 6시간 캐시한다.
 const W = 'https://assembly-terminal.lloydnam.workers.dev';
 const AI_API = 'https://aibudget-ai.lloydnam.workers.dev/ask';
@@ -1987,7 +1987,7 @@ function route() {
   // 화면 제목을 창 제목에도, 키보드·화면낭독기 사용자는 새 화면의 처음으로
   setTimeout(() => {
     const h = app.querySelector('.page-h');
-    document.title = (h ? h.textContent.replace(/\s*LIVE\s*$/, '').trim() + ' · ' : '') + '클사무관의 국회터미널';
+    document.title = (h ? h.textContent.replace(/\s*LIVE\s*$/, '').trim() + ' · ' : '') + '클사무관의 국회프리즘';
     if (!first) app.focus({ preventScroll: true });
   }, 60);
   try {
