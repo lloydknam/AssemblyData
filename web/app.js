@@ -1859,12 +1859,13 @@ const badge = p => !p ? '' : p.ok ? `<span class="tag g">정상${p.n ? ' · ' + 
 async function viewData(q = '') {
   const [c, pr] = await Promise.all([catalog(), probe()]);
   app.innerHTML = `<div class="fade-in">${crumb([{ l: '국회', n: '22대', h: '#/' }, { l: '원자료', n: `${c.apis.length}종` }])}
-    <h2 class="page-h">자료 내려받기</h2>
+    <h2 class="page-h">개발자</h2>
     <h2 class="page-h" style="font-size:20px">원자료 API ${c.apis.length}종 <small class="sub">개발자용</small></h2><p class="page-sub">열린국회정보 Open API 전체 목록을 메뉴별로 나눴습니다. 메뉴를 누르면 그 안의 API가 펼쳐집니다.</p>
     <input class="f" id="dq" placeholder="API 이름·메뉴로 찾기" value="${esc(q)}"><div id="dl" style="margin-top:12px"></div>
     <section class="card"><h2>한 번에 내려받기 <small>엑셀에서 바로 열리는 CSV</small></h2>
       <div class="chips">${dlBtn('d-mem', '국회의원 299명')}${dlBtn('d-bill', '22대 의안 전체')}${dlBtn('d-vote', '본회의 표결 전체')}${dlBtn('d-mstat', '의원별 표결 통계')}${dlBtn('d-cmit', '위원회별 처리 통계')}</div>
       <p class="sub" style="margin-bottom:4px">원본 JSON (gzip)</p><div class="chips"><a href="data/nwvrqwxyaytdsfvhu.json.gz">의원</a><a href="data/bills_lite.json.gz">의안</a><a href="data/votes.json.gz">표결 행렬</a></div></section></div>`;
+  { const host = document.createElement('section'); host.id = 'civic-in-data'; app.querySelector('.fade-in').appendChild(host); import('./civic-intelligence.js').then(({ renderCivicIntel }) => renderCivicIntel(host)).catch(() => {}); }
   const draw = () => {
     const w = document.getElementById('dq').value.trim();
     fill('dl', `<div class="dgrid4">` + c.menus.map(m => {
@@ -2008,7 +2009,7 @@ function route() {
     if (a === 'insights') return import('./deep-insights.js').then(({ renderDeepInsights }) => renderDeepInsights(app));
     if (a === 'visual') return import('./visual-lab.js?v=20261206-oc8').then(({ renderVisualLab }) => renderVisualLab(app));
     if (a === 'advanced') return import('./advanced-lab.js').then(({ renderAdvancedLab }) => renderAdvancedLab(app));
-    if (a === 'civic') return import('./civic-intelligence.js').then(({ renderCivicIntel }) => renderCivicIntel(app));
+    if (a === 'civic') { location.replace('#/data'); return; } // 의정추적은 자료(개발자) 메뉴로 옮겼다
     if (a === 'data' || a === 'all') return viewData();
     if (a === 'api') return viewApi(b);
     // 예전 주소

@@ -832,3 +832,8 @@ details.dfold .dfold-in{padding-bottom:8px}
 .mgrid .mmore{grid-column:1/-1;justify-self:center;margin-top:6px;padding:10px 18px;border:1px solid var(--line);border-radius:999px;background:none;color:inherit;cursor:pointer;font:inherit}
 
 .rq-ai{color:var(--accent)}.rq-ai small{color:var(--sub)}
+
+/* 실험실 로고: 출처 문장 끝에 붙는 첨자 */
+sup.lab-sup{vertical-align:super;font-size:inherit;line-height:0}
+footer .lab{display:inline-block;padding:0;border-radius:0;vertical-align:super}
+footer .lab img{height:16px}
