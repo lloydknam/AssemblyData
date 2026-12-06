@@ -275,6 +275,8 @@ function renderObsidianGraph(el,d) {
     const hub=focus?nodes.find(n=>n.id===focus):null;
     const CW=chartEl.clientWidth||800,CH=chartEl.clientHeight||520;
     if(hub)nodes=nodes.map(n=>n===hub?{...n,x:CW/2,y:CH/2,fixed:true}:n);
+    // 좁은 화면(모바일)에서는 의원 이름이 서로 겹치므로 기본은 숨기고, 누르거나 가리킨 의원만 이름을 보인다
+    if(CW<600)nodes=nodes.map(n=>n.kind==='의원'&&n.id!==focus?{...n,label:{show:false},emphasis:{label:{show:true}}}:n);
     const chart=window.echarts.getInstanceByDom(chartEl)||window.echarts.init(chartEl);
     chart.setOption(base({tooltip:{formatter:p=>p.dataType==='node'?'<b>'+esc(p.data.name)+'</b><br>'+esc(p.data.kind)+(p.data.party?'<br>'+esc(p.data.party):'')+(p.data.committee&&p.data.committee!=='위원회 미상'?'<br>'+esc(p.data.committee):'')+(p.data.billId?'<br>의안번호 '+esc(p.data.billId):''):'관계: '+esc(p.data.kind||'연결')+(p.data.cos!=null?' · 공동발의 '+fmt(p.data.cos)+'건 · 공동 정책세미나 '+fmt(p.data.sem)+'건':(p.data.value?' · 공동발의 '+fmt(p.data.value)+'건':''))},animationDuration:650,series:[{type:'graph',layout:'force',roam:true,draggable:true,scaleLimit:{min:.25,max:4},data:nodes,links,categories:[{name:'의원'},{name:'정당'},{name:'위원회'},{name:'법안'}],force:{repulsion:260,gravity:.06,edgeLength:[40,150],layoutAnimation:true},edgeSymbol:['none','none'],lineStyle:{color:'source',opacity:.35,curveness:.12,type:'solid'},label:{show:true,position:'right',color:'#dce3ed',fontSize:11,formatter:p=>p.data.kind==='대표발의 법안'?(p.data.name.length>28?p.data.name.slice(0,28)+'…':p.data.name):p.data.name},emphasis:{focus:'adjacency',lineStyle:{width:2,opacity:.85},label:{show:true,fontSize:13}}}]}),true);
     
