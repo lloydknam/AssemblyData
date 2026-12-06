@@ -841,10 +841,11 @@ async function viewHome() {
     </div>
     <section class="card" style="margin-top:14px"><h2 class="sec-h">의안 흐름 <small>달마다 발의된 의안(누가 냈나)과 처리된 의안</small><span class="more" id="tupd"></span></h2>
       <p class="how">점에 손가락을 대면 그달 숫자가 나옵니다. 아래 막대 양끝을 끌면 기간을 넓히거나 좁힐 수 있습니다.</p><div id="trend">${skel(4)}</div></section>
+    <section class="card" style="margin-top:14px"><h2 class="sec-h">발의·소관위·처리결과 흐름<small>차트마다 기간·위원회·정당 필터가 따로 있습니다</small></h2><div id="hflowvl">${skel(3)}</div></section>
     <section class="card" style="margin-top:14px"><h2 class="sec-h">의원별 활동분포<a class="more" href="#/members">의원 ›</a></h2><div id="hact">${skel(4)}</div></section>
     <section class="card"><h2 class="sec-h">새로 발의된 법안<a class="more" href="#/bills">법안 찾기 ›</a></h2><div id="hbills">${skel(5)}</div></section></div>`;
   homePolicyFlow(fill);
-  import('./visual-lab.js?v=20261206-oc16').then(m => m.renderActivityBox(document.getElementById('hact'))).catch(() => {});
+  import('./visual-lab.js?v=20261206-oc17').then(async m => { await m.renderBillFlowBox(document.getElementById('hflowvl')); await m.renderActivityBox(document.getElementById('hact')); }).catch(() => {});
   document.getElementById('ehide')?.addEventListener('click', e => { store.set('entryHide', true); e.target.closest('section').remove(); });
   document.getElementById('eform')?.addEventListener('submit', e => { e.preventDefault(); const v = document.getElementById('eq').value.trim(); location.hash = '#/members' + (v ? '?q=' + E(v) : ''); });
 
@@ -948,14 +949,14 @@ async function viewMembers(sub = 'list', qp) {
   app.innerHTML = `<div class="fade-in">${crumb([{ l: '국회', n: '22대', h: '#/' }, { l: '의원', n: `${ms.length}명` }])}
     <h2 class="page-h">국회의원</h2>
     ${SEC.map(([k, n]) => `<section class="mpage-sec" id="msec-${k}" aria-labelledby="mh-${k}" style="margin-top:22px"><h2 class="sec-h" id="mh-${k}" style="font-size:var(--fs-lg)">${n}</h2><div id="mb-${k}"></div></section>`).join('')}</div>`;
-  import('./visual-lab.js?v=20261206-oc16').then(m => m.renderObsidianBox(document.getElementById('mb-obs'))).catch(() => {});
+  import('./visual-lab.js?v=20261206-oc17').then(m => m.renderObsidianBox(document.getElementById('mb-obs'))).catch(() => {});
   membersRank(ms, 'mb-rank');
   membersRegion(ms, qp.get('r') || '', 'mb-region');
-  import('./visual-lab.js?v=20261206-oc16').then(m => m.renderRegionBox(document.getElementById('mb-regionvl'))).catch(() => {});
+  import('./visual-lab.js?v=20261206-oc17').then(m => m.renderRegionBox(document.getElementById('mb-regionvl'))).catch(() => {});
   membersMix(ms, 'mb-mix');
   membersSeat(ms, 'mb-seat');
   fill('mb-network', '<div id="mnetvl"></div>');
-  import('./visual-lab.js?v=20261206-oc16').then(m => m.renderMemberNetworkBox(document.getElementById('mnetvl'))).catch(() => {});
+  import('./visual-lab.js?v=20261206-oc17').then(m => m.renderMemberNetworkBox(document.getElementById('mnetvl'))).catch(() => {});
   const scrollTo = () => { if (sub !== 'list') document.getElementById('msec-' + sub)?.scrollIntoView({ block: 'start' }); };
   const by = {};
   ms.forEach(m => by[m.POLY_NM] = (by[m.POLY_NM] || 0) + 1);
@@ -1228,7 +1229,6 @@ async function viewBills(qp) {
     <section class="card bflow"><h2 class="sec-h">법안 흐름<small>단계를 누르면 아래 목록이 그 단계의 법안으로 바뀝니다</small></h2><div class="steps s5" id="bflow">${skel(1)}</div><p class="sub bflow-note" id="bflown"></p></section>
     <section class="card"><h2 class="sec-h">처리기간 차트<small>발의부터 처리까지 걸린 날짜 · 차트마다 필터가 따로 있습니다</small></h2><div id="bdurvl">${skel(3)}</div></section>
     <section class="card"><h2 class="sec-h">법안 흐름 차트<small>월별 발의·소관위원회·발의주체→위원회→처리결과 · 차트마다 필터가 따로 있습니다</small></h2><div id="btrendvl">${skel(3)}</div></section>
-    <section class="card"><h2 class="sec-h">발의·소관위·처리결과 흐름<small>차트마다 기간·위원회·정당 필터가 따로 있습니다</small></h2><div id="bflowvl">${skel(3)}</div></section>
     <section class="card"><h2 class="sec-h">정책 키워드 <small>법안명에 키워드가 든 건수 · 차트마다 필터가 따로 있습니다</small></h2><div id="bkeyvl">${skel(3)}</div></section>
     <form id="bf"><input class="f" id="bq" placeholder="법안 이름 (예: 연금, 기후)" value="${esc(q)}" enterkeyhint="search"></form>
     <details class="bfold" id="bfold"${cm || mn ? ' open' : ''}><summary>상임위·소관부처로 좁히기${cm || mn ? ' <span class="tag g">적용 중</span>' : ''}</summary><div class="bfilt"><div id="bc">${skel(1)}</div><div id="bm">${skel(1)}</div></div></details>
@@ -1236,7 +1236,7 @@ async function viewBills(qp) {
     <section class="card"><h2 class="sec-h">22대 법안은 어떻게 되었나 <small>지금까지 들어온 의안 전체</small></h2><div id="bfate">${skel(3)}</div><h3 class="h3">누가 내서, 어느 위원회를 거쳐, 어떻게 끝났나</h3><p class="how">띠 굵기는 법안 수입니다. 띠나 막대에 손가락을 대면 숫자가 나옵니다.</p><div id="bsankey">${skel(4)}</div></section></div>`;
   { const f = document.getElementById('bfold'); if (f && matchMedia('(min-width: 720px)').matches) f.open = true; }
   billFlow(st.k, hrefOf);
-  import('./visual-lab.js?v=20261206-oc16').then(async m => { await m.renderBillTrendBox(document.getElementById('btrendvl')); await m.renderDurationBox(document.getElementById('bdurvl')); await m.renderBillFlowBox(document.getElementById('bflowvl')); await m.renderBillKeywordBox(document.getElementById('bkeyvl')); }).catch(() => {});
+  import('./visual-lab.js?v=20261206-oc17').then(async m => { await m.renderBillTrendBox(document.getElementById('btrendvl')); await m.renderDurationBox(document.getElementById('bdurvl')); await m.renderBillKeywordBox(document.getElementById('bkeyvl')); }).catch(() => {});
   billsLite().then(B => {
     const t = {}; B.rows.forEach(r => { const k = r.res || '계류'; t[k] = (t[k] || 0) + 1; });
     const order = Object.entries(t).sort((a, b) => b[1] - a[1]);
