@@ -1693,7 +1693,7 @@ function posterUrl(r, PM = {}) {
   if (!m || !r.url.startsWith('https://ampos.nanet.go.kr')) return '';
   if (Object.prototype.hasOwnProperty.call(PM, m[1])) {
     const v = PM[m[1]] || '';
-    return v.startsWith('https://ampos.nanet.go.kr') ? `assets/posters/${m[1]}.webp` : '';
+    return `assets/posters/${m[1]}.webp`;
   }
   const d = m[1].slice(4);
   return `assets/posters/PAMP${d}.webp`;
