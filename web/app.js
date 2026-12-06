@@ -627,13 +627,25 @@ function g2VoteMap(id, vm, ms, q = '') {
 function g2PolicyPartition(id, D) {
   const tree = {};
   D.rows.forEach(r => { const k = r.kind, c = r.cat || '기타'; (tree[k] = tree[k] || {})[c] = (tree[k][c] || 0) + 1; });
-  const kids = Object.entries(tree).map(([k, cs]) => ({ name: k, value: Object.values(cs).reduce((a, b) => a + b, 0), children: Object.entries(cs).sort((a, b) => b[1] - a[1]).map(([c, v]) => ({ name: c, value: v })) })).sort((a, b) => b.value - a.value);
+  // 종류는 많아도 색은 4개까지만 고정한다. 나머지는 '기타 자료' 한 덩이로 묶어 색이 반복되지 않게 한다.
+  const KIND_COLORS = ['#28cc95', '#4c8dff', '#b56cf0', '#e0a84e'], OTHER = '기타 자료', OTHER_COLOR = '#7d8796';
+  const all = Object.entries(tree).map(([k, cs]) => ({ name: k, value: Object.values(cs).reduce((a, b) => a + b, 0), cs })).sort((a, b) => b.value - a.value);
+  const top = all.slice(0, KIND_COLORS.length), rest = all.slice(KIND_COLORS.length);
+  const toKid = (name, cs) => ({ name, value: Object.values(cs).reduce((a, b) => a + b, 0), children: Object.entries(cs).sort((a, b) => b[1] - a[1]).map(([c, v]) => ({ name: c, value: v })) });
+  const kids = top.map(t => toKid(t.name, t.cs));
+  if (rest.length) {
+    const merged = {}; rest.forEach(t => Object.entries(t.cs).forEach(([c, v]) => { merged[c] = (merged[c] || 0) + v; }));
+    kids.push(toKid(OTHER, merged));
+  }
   const root = [{ name: '정책자료 전체', value: kids.reduce((a, b) => a + b.value, 0), children: kids }];
+  const domain = [...top.map(t => t.name), ...(rest.length ? [OTHER] : [])];
+  const range = [...KIND_COLORS.slice(0, top.length), ...(rest.length ? [OTHER_COLOR] : [])];
   return g2(id, {
     type: 'partition', data: root,
-    encode: { value: 'value', name: 'name' },
     legend: false,
-    scale: { color: { range: ['#28cc95', '#4c8dff', '#b56cf0', '#d8c28e', '#ff8a3d', '#f0527f'] } },
+    // 색은 자료 종류(첫 단계)로 정하고, 그 아래 분야 칸은 같은 색을 이어 받는다
+    encode: { value: 'value', name: 'name', color: d => (d.depth === 0 ? '#22303f' : d.depth >= 2 && d.path ? d.path[1] : d.name) },
+    scale: { color: { domain, range } },
     axis: { x: false, y: false },
     labels: [{ text: d => `${d.name} ${fmt(d.value)}`, position: 'inside', fill: '#06121f', fontSize: 11, fontWeight: 600, fontFamily: G2FONT, transform: [{ type: 'overflowHide' }] }],
     style: { inset: .8, radius: 3, fillOpacity: .92 },
