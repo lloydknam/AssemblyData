@@ -823,7 +823,7 @@ async function viewHome() {
     <section class="card" style="margin-top:14px"><h2 class="sec-h">의원별 활동분포<a class="more" href="#/members">의원 ›</a></h2><div id="hact">${skel(4)}</div></section>
     <section class="card"><h2 class="sec-h">새로 발의된 법안<a class="more" href="#/bills">법안 찾기 ›</a></h2><div id="hbills">${skel(5)}</div></section></div>`;
   homePolicyFlow(fill);
-  import('./visual-lab.js?v=20261206-oc7').then(m => m.renderActivityBox(document.getElementById('hact'))).catch(() => {});
+  import('./visual-lab.js?v=20261206-oc8').then(m => m.renderActivityBox(document.getElementById('hact'))).catch(() => {});
   document.getElementById('ehide')?.addEventListener('click', e => { store.set('entryHide', true); e.target.closest('section').remove(); });
   document.getElementById('eform')?.addEventListener('submit', e => { e.preventDefault(); const v = document.getElementById('eq').value.trim(); location.hash = '#/members' + (v ? '?q=' + E(v) : ''); });
 
@@ -923,16 +923,17 @@ function memSections(t) {
 }
 async function viewMembers(sub = 'list', qp) {
   const ms = await members();
-  const SEC = [['list', '목록'], ['rank', '랭킹'], ['region', '지역별'], ['mix', '구성 분석'], ['seat', '의석'], ['network', '관계망']];
+  const SEC = [['list', '목록'], ['rank', '랭킹'], ['region', '지역별'], ['regionvl', '지역 분포 차트'], ['mix', '구성 분석'], ['seat', '의석'], ['network', '관계망']];
   app.innerHTML = `<div class="fade-in">${crumb([{ l: '국회', n: '22대', h: '#/' }, { l: '의원', n: `${ms.length}명` }])}
     <h2 class="page-h">국회의원</h2>
     ${SEC.map(([k, n]) => `<section class="mpage-sec" id="msec-${k}" aria-labelledby="mh-${k}" style="margin-top:22px"><h2 class="sec-h" id="mh-${k}" style="font-size:var(--fs-lg)">${n}</h2><div id="mb-${k}"></div></section>`).join('')}</div>`;
   membersRank(ms, 'mb-rank');
   membersRegion(ms, qp.get('r') || '', 'mb-region');
+  import('./visual-lab.js?v=20261206-oc8').then(m => m.renderRegionBox(document.getElementById('mb-regionvl'))).catch(() => {});
   membersMix(ms, 'mb-mix');
   membersSeat(ms, 'mb-seat');
   fill('mb-network', '<div id="mnetvl"></div>');
-  import('./visual-lab.js?v=20261206-oc7').then(m => m.renderMemberNetworkBox(document.getElementById('mnetvl'))).catch(() => {});
+  import('./visual-lab.js?v=20261206-oc8').then(m => m.renderMemberNetworkBox(document.getElementById('mnetvl'))).catch(() => {});
   const scrollTo = () => { if (sub !== 'list') document.getElementById('msec-' + sub)?.scrollIntoView({ block: 'start' }); };
   const by = {};
   ms.forEach(m => by[m.POLY_NM] = (by[m.POLY_NM] || 0) + 1);
@@ -945,6 +946,7 @@ async function viewMembers(sub = 'list', qp) {
     <div class="toolbar tb-end">${dlBtn('members', '의원 목록 CSV')}</div>`);
   DL.members = () => downloadCSV('22대_국회의원', ['이름', '한자', '정당', '지역구', '선수', '선거구 구분', '위원회', '성별', '생년월일', 'MONA_CD'],
     ms.filter(m => (!party || m.POLY_NM === party) && (!q || [m.HG_NM, m.ORIG_NM, m.CMIT_NM, m.POLY_NM].join(' ').includes(q))).map(m => [m.HG_NM, m.HJ_NM, m.POLY_NM, m.ORIG_NM, m.REELE_GBN_NM, m.ELECT_GBN_NM, m.CMIT_LIST.join(' / '), m.SEX_GBN_NM, m.BTH_DATE, m.MONA_CD]));
+  let showAll = false;
   const draw = () => {
     const hits = ms.filter(m => (!party || m.POLY_NM === party) && (!q || [m.HG_NM, m.ORIG_NM, m.CMIT_NM, m.POLY_NM].join(' ').includes(q)))
       .sort((a, b) => a.HG_NM.localeCompare(b.HG_NM, 'ko'));
@@ -953,12 +955,14 @@ async function viewMembers(sub = 'list', qp) {
     const cho = n => { const c = n.charCodeAt(0) - 0xAC00; return c >= 0 && c < 11172 ? CHO[Math.floor(c / 588)] : '#'; };
     const seen = new Set(hits.map(m => cho(m.HG_NM)));
     fill('mix', hits.length > 30 ? [...seen].map(k => `<a href="#ix-${k}" data-ix="${k}">${k}</a>`).join('') : '');
+    const cols = matchMedia('(min-width: 720px)').matches ? 6 : 4, LIM = cols * 4;
+    const shown = showAll ? hits : hits.slice(0, LIM);
     let prev = '';
-    fill('mlist', hits.length ? hits.map(m => { const k = cho(m.HG_NM), h = k !== prev && hits.length > 30 ? `<h3 class="ixh" id="ix-${k}">${k}</h3>` : ''; prev = k; return h + `<a class="item" href="#/member/${E(m.MONA_CD)}" style="display:flex;gap:12px;align-items:center">${ava(m, 38)}
-      <div style="min-width:0;flex:1"><div class="t">${esc(m.HG_NM)} <span class="sub">${esc(m.REELE_GBN_NM)}</span></div>
-      <div class="m"><span style="color:${pc(m.POLY_NM)}">${esc(m.POLY_NM)}</span><span>${esc(m.ORIG_NM)}</span><span>${esc(m.CMIT_LIST[0] || '')}</span></div></div></a>`; }).join('')
-      : '<p class="sub">조건에 맞는 의원이 없습니다.</p>');
-    document.querySelectorAll('#mix a').forEach(a => a.onclick = e => { e.preventDefault(); document.getElementById('ix-' + a.dataset.ix)?.scrollIntoView({ behavior: REDUCE ? 'auto' : 'smooth', block: 'start' }); });
+    const body = shown.map(m => { const k = cho(m.HG_NM), h = k !== prev && hits.length > 30 ? `<h3 class="ixh" id="ix-${k}">${k}</h3>` : ''; prev = k; return h + `<a class="item" href="#/member/${E(m.MONA_CD)}">${ava(m, 44)}<span class="mn"><b>${esc(m.HG_NM)}</b><small style="color:${pc(m.POLY_NM)}">${esc(m.POLY_NM)}</small></span></a>`; }).join('');
+    const more = hits.length > LIM ? `<button type="button" class="mmore" id="mmore" aria-expanded="${showAll}">${showAll ? '접기' : '더 펼쳐보기 (' + fmt(hits.length - LIM) + '명)'}</button>` : '';
+    fill('mlist', hits.length ? `<div class="mgrid">${body}${more}</div>` : '<p class="sub">조건에 맞는 의원이 없습니다.</p>');
+    const mb = document.getElementById('mmore'); if (mb) mb.onclick = () => { showAll = !showAll; draw(); };
+    document.querySelectorAll('#mix a').forEach(a => a.onclick = e => { e.preventDefault(); const id = 'ix-' + a.dataset.ix; if (!document.getElementById(id) && !showAll) { showAll = true; draw(); } document.getElementById(id)?.scrollIntoView({ behavior: REDUCE ? 'auto' : 'smooth', block: 'start' }); });
   };
   document.getElementById('mq').oninput = e => { q = e.target.value.trim(); draw(); };
   document.querySelectorAll('#pch button').forEach(b => b.onclick = () => { party = b.dataset.p; document.querySelectorAll('#pch button').forEach(x => x.classList.toggle('on', x === b)); draw(); });
@@ -1200,6 +1204,7 @@ async function viewBills(qp) {
   app.innerHTML = `<div class="fade-in">${crumb([{ l: '국회', n: '22대', h: '#/' }, { l: '법안', n: '찾기', h: q || cm || mn || st.k !== 'all' ? '#/bills' : '' }, ...(st.k !== 'all' ? [{ l: '단계', n: st.label }] : []), ...(cm ? [{ l: '위원회', n: shortCmit(cm) }] : []), ...(mn ? [{ l: '소관부처', n: mn }] : []), ...(q ? [{ l: '검색', n: q }] : [])])}
     <h2 class="page-h">법안 찾기</h2>
     <section class="card bflow"><h2 class="sec-h">법안 흐름<small>단계를 누르면 아래 목록이 그 단계의 법안으로 바뀝니다</small></h2><div class="steps s5" id="bflow">${skel(1)}</div><p class="sub bflow-note" id="bflown"></p></section>
+    <section class="card"><h2 class="sec-h">처리기간 차트<small>발의부터 처리까지 걸린 날짜 · 차트마다 필터가 따로 있습니다</small></h2><div id="bdurvl">${skel(3)}</div></section>
     <section class="card"><h2 class="sec-h">법안 흐름 차트<small>월별 발의·소관위원회·발의주체→위원회→처리결과 · 차트마다 필터가 따로 있습니다</small></h2><div id="btrendvl">${skel(3)}</div></section>
     <section class="card"><h2 class="sec-h">발의·소관위·처리결과 흐름<small>차트마다 기간·위원회·정당 필터가 따로 있습니다</small></h2><div id="bflowvl">${skel(3)}</div></section>
     <section class="card"><h2 class="sec-h">정책 키워드 <small>법안명에 키워드가 든 건수 · 차트마다 필터가 따로 있습니다</small></h2><div id="bkeyvl">${skel(3)}</div></section>
@@ -1209,7 +1214,7 @@ async function viewBills(qp) {
     <section class="card"><h2 class="sec-h">22대 법안은 어떻게 되었나 <small>지금까지 들어온 의안 전체</small></h2><div id="bfate">${skel(3)}</div><h3 class="h3">누가 내서, 어느 위원회를 거쳐, 어떻게 끝났나</h3><p class="how">띠 굵기는 법안 수입니다. 띠나 막대에 손가락을 대면 숫자가 나옵니다.</p><div id="bsankey">${skel(4)}</div></section></div>`;
   { const f = document.getElementById('bfold'); if (f && matchMedia('(min-width: 720px)').matches) f.open = true; }
   billFlow(st.k, hrefOf);
-  import('./visual-lab.js?v=20261206-oc7').then(async m => { await m.renderBillTrendBox(document.getElementById('btrendvl')); await m.renderBillFlowBox(document.getElementById('bflowvl')); await m.renderBillKeywordBox(document.getElementById('bkeyvl')); }).catch(() => {});
+  import('./visual-lab.js?v=20261206-oc8').then(async m => { await m.renderBillTrendBox(document.getElementById('btrendvl')); await m.renderDurationBox(document.getElementById('bdurvl')); await m.renderBillFlowBox(document.getElementById('bflowvl')); await m.renderBillKeywordBox(document.getElementById('bkeyvl')); }).catch(() => {});
   billsLite().then(B => {
     const t = {}; B.rows.forEach(r => { const k = r.res || '계류'; t[k] = (t[k] || 0) + 1; });
     const order = Object.entries(t).sort((a, b) => b[1] - a[1]);
@@ -1988,7 +1993,7 @@ function route() {
     if (a === 'ai') return viewAi();
     if (a === 'analysis') return import('./analysis.js').then(({ renderAnalysis }) => renderAnalysis(app));
     if (a === 'insights') return import('./deep-insights.js').then(({ renderDeepInsights }) => renderDeepInsights(app));
-    if (a === 'visual') return import('./visual-lab.js?v=20261206-oc7').then(({ renderVisualLab }) => renderVisualLab(app));
+    if (a === 'visual') return import('./visual-lab.js?v=20261206-oc8').then(({ renderVisualLab }) => renderVisualLab(app));
     if (a === 'advanced') return import('./advanced-lab.js').then(({ renderAdvancedLab }) => renderAdvancedLab(app));
     if (a === 'civic') return import('./civic-intelligence.js').then(({ renderCivicIntel }) => renderCivicIntel(app));
     if (a === 'data' || a === 'all') return viewData();
