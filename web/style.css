@@ -1023,3 +1023,9 @@ body.ob-no-scroll{overflow:hidden}
 
 @media(min-width:900px){.cmit-viz-pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:stretch}.cmit-viz-pair>.card,.cmit-viz-pair>#cmit-duration-median{min-width:0}.cmit-viz-pair #cmit-duration-median>.vl-card{height:100%;margin:0}.cmit-viz-pair .vl-chart{min-height:360px}}
 @media(max-width:899px){.cmit-viz-pair{display:grid;grid-template-columns:1fr;gap:14px}}
+
+/* 위원회 메뉴: 상임위별 실적 4열 (파스텔 막대) */
+.cmit-grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:stretch}
+.cmit-grid4>.card{margin:0}
+@media (max-width:1099px){.cmit-grid4{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:719px){.cmit-grid4{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}

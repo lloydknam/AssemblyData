@@ -33,7 +33,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/policy.json.gz data/poster_map.json.gz catalog/policy_schema.json assets/posters/
+          git add data/policy.json.gz data/poster_map.json.gz catalog/policy_schema.json web/assets/posters/
           git diff --cached --quiet && exit 0
           git commit -m "data: 국회의원 정책자료 목록 갱신 $(date -u +%F)"
           for i in 1 2 3; do git pull --rebase origin main && git push && break; sleep 5; done

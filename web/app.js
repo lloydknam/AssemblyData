@@ -927,7 +927,7 @@ async function viewHome() {
   homePolicyFlow(fill);
   homeCalendar(fill);
   votesData().then(V => { g2VoteScatter('today-vsc', V.all, r => /부결|폐기/.test(r) ? 'var(--no)' : /가결/.test(r) ? 'var(--yes)' : 'var(--abs)'); fill('today-vleg', `범례를 눌러 결과를 켜고 끌 수 있습니다 · 아래 막대로 기간 확대 · 갱신 ${esc(V.updated)}`); }).catch(() => fill('today-vsc','<p class="sub">표결 분포 집계를 준비하고 있습니다. 매일 새벽 갱신됩니다.</p>'));
-  import('./visual-lab.js?v=20261206-duration-fullwidth').then(async m => { await m.renderBillFlowBox(document.getElementById('hflowvl')); await m.renderActivityBox(document.getElementById('hact')); }).catch(() => {});
+  import('./visual-lab.js?v=20261206-vfs1').then(async m => { await m.renderBillFlowBox(document.getElementById('hflowvl')); await m.renderActivityBox(document.getElementById('hact')); }).catch(() => {});
 
   members().then(ms => {
     const by = {};
@@ -1030,14 +1030,14 @@ async function viewMembers(sub = 'list', qp) {
   app.innerHTML = `<div class="fade-in">${crumb([{ l: '국회', n: '22대', h: '#/' }, { l: '의원', n: `${ms.length}명` }])}
     <h2 class="page-h">국회의원</h2>
     ${SEC.map(([k, n]) => `<section class="mpage-sec" id="msec-${k}" aria-labelledby="mh-${k}" style="margin-top:22px"><h2 class="sec-h" id="mh-${k}" style="font-size:var(--fs-lg)">${n}</h2><div id="mb-${k}"></div>${k === 'split' ? '<p class="how" id="mb-split-note"></p>' : ''} </section>`).join('')}</div>`;
-  import('./visual-lab.js?v=20261206-duration-fullwidth').then(m => m.renderObsidianBox(document.getElementById('mb-obs'))).catch(() => {});
+  import('./visual-lab.js?v=20261206-vfs1').then(m => m.renderObsidianBox(document.getElementById('mb-obs'))).catch(() => {});
   membersRank(ms, 'mb-rank');
   membersRegion(ms, qp.get('r') || '', 'mb-region');
-  import('./visual-lab.js?v=20261206-duration-fullwidth').then(m => m.renderRegionBox(document.getElementById('mb-regionvl'))).catch(() => {});
+  import('./visual-lab.js?v=20261206-vfs1').then(m => m.renderRegionBox(document.getElementById('mb-regionvl'))).catch(() => {});
   membersMix(ms, 'mb-mix');
   membersSeat(ms, 'mb-seat');
   fill('mb-network', '<div id="mnetvl"></div>');
-  import('./visual-lab.js?v=20261206-duration-fullwidth').then(m => m.renderMemberNetworkBox(document.getElementById('mnetvl'))).catch(() => {});
+  import('./visual-lab.js?v=20261206-vfs1').then(m => m.renderMemberNetworkBox(document.getElementById('mnetvl'))).catch(() => {});
   import('./deep-insights.js?v=20261206-act1').then(m => m.renderMemberActivity(document.getElementById('mb-activity'))).catch(() => fill('mb-activity', '<p class="sub">의원 활동지표를 불러오지 못했습니다.</p>'));
   votesData().then(V => {
     const ch=cohesion(V), cmin=Math.max(0,Math.floor((Math.min(...ch.series.flatMap(x=>x.values))-5)/10)*10);
@@ -1332,7 +1332,7 @@ async function viewBills(qp) {
     <section class="card"><h2 class="sec-h">22대 법안은 어떻게 되었나 <small>지금까지 들어온 의안 전체</small></h2><div id="bfate">${skel(3)}</div><h3 class="h3">누가 내서, 어느 위원회를 거쳐, 어떻게 끝났나</h3><p class="how">띠 굵기는 법안 수입니다. 띠나 막대에 손가락을 대면 숫자가 나옵니다.</p><div id="bsankey">${skel(4)}</div></section><section class="bill-extras" id="bill-extras"><h2 class="sec-h">관심 의제 · 국회 분석보고서</h2><div id="bill-extras-body"><p class="sub">추가 분석 기능을 불러오는 중입니다…</p></div></section></div>`;
   { const f = document.getElementById('bfold'); if (f && matchMedia('(min-width: 720px)').matches) f.open = true; }
   billFlow(st.k, hrefOf);
-  import('./visual-lab.js?v=20261206-duration-fullwidth').then(async m => { await m.renderBillTrendBox(document.getElementById('btrendvl')); await m.renderDurationBox(document.getElementById('bdurvl')); await m.renderBillKeywordBox(document.getElementById('bkeyvl')); }).catch(() => {});
+  import('./visual-lab.js?v=20261206-vfs1').then(async m => { await m.renderBillTrendBox(document.getElementById('btrendvl')); await m.renderDurationBox(document.getElementById('bdurvl')); await m.renderBillKeywordBox(document.getElementById('bkeyvl')); }).catch(() => {});
   import('./deep-insights.js?v=20261206-billx1').then(m => m.renderBillExtras(document.getElementById('bill-extras-body'))).catch(() => {});
   billsLite().then(B => {
     const total=B.rows.length, processed=B.rows.filter(r=>r.pdt).length, pending=total-processed;
@@ -1795,20 +1795,19 @@ async function viewCmits() {
     const [cs, ms] = await Promise.all([cmitStats(), members()]);
     const list = cs.filter(c => c.rsvt > 0 || ms.some(m => m.CMIT_LIST.includes(c.name))).sort((a, b) => b.rcp - a.rcp);
     const byRate = list.slice().sort((a, b) => pct(b.proc, b.rcp) - pct(a.proc, a.rcp));
-    const cmp = `<section class="card"><h2 class="sec-h">처리율 비교 <small>접수된 의안 가운데 처리한 비율 · 오른쪽 숫자는 계류</small></h2>${byRate.map(c => `<a class="brow" href="#/cmit/${E(c.name)}"><span class="l">${esc(c.short)}</span><div class="bar"><i data-w="${pct(c.proc, c.rcp)}"></i></div><b>${pct(c.proc, c.rcp)}%</b><small class="sub num" style="flex:0 0 52px;text-align:right">${fmt(c.rsvt)}</small></a>`).join('')}</section>`;
-    const pendBox = `<section class="card"><h2 class="sec-h">계류 법안 <small>위원회에 계류 중인 의안 수 · 진할수록 처리율이 낮음 · 누르면 위원회</small></h2><div class="stage" id="cpendmap">${skel(3)}</div></section>`;
-    const viz = `<div class="grid2 cmit-viz-pair"><section class="card"><h2 class="sec-h">언제 어느 위원회에 법안이 몰렸나 <small>달마다 발의 건수 · 진할수록 많음 · 누르면 그 위원회 법안</small></h2><div id="cheat">${skel(4)}</div></section><div id="cmit-duration-median"></div></div>
-      <section class="card"><h2 class="sec-h">처리까지 걸린 날 <small>처리된 법안 기준 · 상자는 가운데 절반, 가운데 선은 중앙값</small></h2><div id="cbox">${skel(4)}</div></section>`;
-    fill('cl', cmp + pendBox + viz + `<div class="grid2">${list.map(c => {
+    const cmp = `<section class="card"><h2 class="sec-h">처리율 비교 <small>접수된 의안 가운데 처리한 비율 · 오른쪽 숫자는 계류</small></h2>${byRate.map(c => `<a class="brow" href="#/cmit/${E(c.name)}"><span class="l">${esc(c.short)}</span><div class="bar"><i data-w="${pct(c.proc, c.rcp)}"></i></div><b>${pct(c.proc, c.rcp)}%</b><small class="sub num" style="flex:0 0 190px;text-align:right">처리 ${fmt(c.proc)} / 접수 ${fmt(c.rcp)} · 계류 ${fmt(c.rsvt)}</small></a>`).join('')}</section>`;
+    const viz = `<div class="grid2 cmit-viz-pair"><section class="card"><h2 class="sec-h">언제 어느 위원회에 법안이 몰렸나 <small>달마다 발의 건수 · 진할수록 많음 · 누르면 그 위원회 법안</small></h2><div id="cheat">${skel(4)}</div></section><section class="card"><h2 class="sec-h">처리까지 걸린 날 <small>처리된 법안 기준 · 상자는 가운데 절반, 가운데 선은 중앙값</small></h2><div id="cbox">${skel(4)}</div></section></div>
+      <div id="cmit-duration-median"></div>`;
+    const PASTEL = ['#f6b8a6', '#f9d3a4', '#f5c2cf', '#fbe2a6', '#f8c9b8', '#f4d1e0', '#fde6b8', '#f2b9b2'];
+    fill('cl', cmp + viz + `<div class="cmit-grid4">${list.map((c, ci) => {
       const mem = ms.filter(m => m.CMIT_LIST.includes(c.name));
       return `<a class="card" href="#/cmit/${E(c.name)}" style="text-decoration:none;display:block;margin:0"><h2 style="font-size:17px">${esc(c.name)}<small>${mem.length ? `위원 ${mem.length}명` : ''}</small></h2>
-        <div class="brow"><span class="l sub">처리율 ${pct(c.proc, c.rcp)}%</span><div class="bar"><i data-w="${pct(c.proc, c.rcp)}"></i></div></div>
+        <div class="brow"><span class="l sub">처리율 ${pct(c.proc, c.rcp)}%</span><div class="bar"><i data-w="${pct(c.proc, c.rcp)}" style="background:${PASTEL[ci % PASTEL.length]}"></i></div></div>
         <div class="m sub" style="display:flex;gap:12px"><span>접수 <b class="num" style="color:var(--ink)">${fmt(c.rcp)}</b></span><span>처리 ${fmt(c.proc)}</span><span style="color:var(--warn)">계류 ${fmt(c.rsvt)}</span></div>
         ${mem.length ? voteStackParty(mem) : ''}</a>`;
     }).join('')}</div><p class="notice">출처: 열린국회정보 처리 의안통계(위원회별) · 국회의원 인적사항(소속 위원회) · 의안 목록(매일 갱신)</p>`);
-    pendTreemap('cpendmap').catch(() => fill('cpendmap', '<p class="sub">계류 법안 집계를 불러오지 못했습니다.</p>'));
     billsLite().then(B => { g2CmitHeat('cheat', B); g2ProcBox('cbox', B); }).catch(() => { fill('cheat', '<p class="sub">집계를 준비하고 있습니다.</p>'); fill('cbox', ''); });
-    import('./visual-lab.js?v=20261206-cmit-duration').then(m => m.renderCommitteeDurationBox(document.getElementById('cmit-duration-median'))).catch(() => fill('cmit-duration-median', '<p class="sub">위원회별 처리기간 차트를 불러오지 못했습니다.</p>'));
+    import('./visual-lab.js?v=20261206-vfs1').then(m => m.renderCommitteeDurationBox(document.getElementById('cmit-duration-median'))).catch(() => fill('cmit-duration-median', '<p class="sub">위원회별 처리기간 차트를 불러오지 못했습니다.</p>'));
   } catch (e) { fill('cl', fail('위원회 자료를 불러오지 못했습니다.')); }
 }
 async function viewCmit(name) {

@@ -4,7 +4,7 @@ from PIL import Image, ImageOps
 
 MAP = "data/poster_map.json.gz"
 POLICY = "data/policy.json.gz"
-OUT = "assets/posters"
+OUT = "web/assets/posters"
 UA = {"User-Agent": "Mozilla/5.0 (compatible; AssemblyData/1.0)"}
 
 def poster_url(row, mapping):
