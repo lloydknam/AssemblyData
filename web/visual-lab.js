@@ -247,6 +247,13 @@ function renderObsidianGraph(el,d) {
   const scopeLevel=()=>depth.value.startsWith('1')?'1':'2';
   const billsOn=()=>depth.value.endsWith('b');
   const setBills=on=>{depth.value=scopeLevel()+(on?'b':'');draw();};
+  // 선택한 의원을 가운데에 고정하고, 그 노드를 반짝이게 한다 (데이터만 바꿔 레이아웃 위치는 유지)
+  let blinkTimer=null;
+  const stopBlink=()=>{if(blinkTimer){clearInterval(blinkTimer);blinkTimer=null;}};
+  const startBlink=(chart,id,nodeList)=>{
+    stopBlink();let on=false;
+    blinkTimer=setInterval(()=>{on=!on;const arr=nodeList.map(n=>n.id!==id?n:{...n,symbolSize:on?(n.symbolSize||16)*1.35:(n.symbolSize||16),itemStyle:{...n.itemStyle,shadowBlur:on?46:6,shadowColor:'#ffe27a',borderColor:on?'#ffffff':'rgba(255,255,255,.55)',borderWidth:on?3:1}});chart.setOption({series:[{data:arr}]});},650);
+  };
   const makeOption=(focus='',local=false)=>{
     let nodes=allNodes,links=allLinks;
     if(local&&focus){
@@ -260,8 +267,12 @@ function renderObsidianGraph(el,d) {
     const q=search.value.trim().toLocaleLowerCase();
     if(q){const found=nodes.filter(n=>n.name.toLocaleLowerCase().includes(q));const ids=new Set(found.map(n=>n.id));found.forEach(n=>{allLinks.forEach(l=>{if(l.source===n.id)ids.add(l.target);if(l.target===n.id)ids.add(l.source);});});nodes=nodes.filter(n=>ids.has(n.id));links=links.filter(l=>ids.has(l.source)&&ids.has(l.target));}
     $('#ob-count').textContent='노드 '+fmt(nodes.length)+'개 · 연결 '+fmt(links.length)+'개';
+    const hub=focus?nodes.find(n=>n.id===focus):null;
+    const CW=chartEl.clientWidth||800,CH=chartEl.clientHeight||520;
+    if(hub)nodes=nodes.map(n=>n===hub?{...n,x:CW/2,y:CH/2,fixed:true}:n);
     const chart=window.echarts.getInstanceByDom(chartEl)||window.echarts.init(chartEl);
     chart.setOption(base({tooltip:{formatter:p=>p.dataType==='node'?'<b>'+esc(p.data.name)+'</b><br>'+esc(p.data.kind)+(p.data.party?'<br>'+esc(p.data.party):'')+(p.data.committee&&p.data.committee!=='위원회 미상'?'<br>'+esc(p.data.committee):'')+(p.data.billId?'<br>의안번호 '+esc(p.data.billId):''):'관계: '+esc(p.data.kind||'연결')+(p.data.cos!=null?' · 공동발의 '+fmt(p.data.cos)+'건 · 공동 정책세미나 '+fmt(p.data.sem)+'건':(p.data.value?' · 공동발의 '+fmt(p.data.value)+'건':''))},animationDuration:650,series:[{type:'graph',layout:'force',roam:true,draggable:true,scaleLimit:{min:.25,max:4},data:nodes,links,categories:[{name:'의원'},{name:'정당'},{name:'위원회'},{name:'법안'}],force:{repulsion:260,gravity:.06,edgeLength:[40,150],layoutAnimation:true},edgeSymbol:['none','none'],lineStyle:{color:'source',opacity:.35,curveness:.12,type:'solid'},label:{show:true,position:'right',color:'#dce3ed',fontSize:11,formatter:p=>p.data.kind==='대표발의 법안'?(p.data.name.length>28?p.data.name.slice(0,28)+'…':p.data.name):p.data.name},emphasis:{focus:'adjacency',lineStyle:{width:2,opacity:.85},label:{show:true,fontSize:13}}}]}),true);
+    if(hub)startBlink(chart,hub.id,nodes);else stopBlink();
     chart.off('click');
     chart.on('click',p=>{
       if(p.dataType!=='node')return;
