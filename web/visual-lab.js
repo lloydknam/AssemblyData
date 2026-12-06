@@ -313,7 +313,7 @@ function renderRegion(el,d) {
   const regions={};d.members.forEach(m=>{const r=m.ORIG_NM||'지역 미상';regions[r]=(regions[r]||0)+1;});
   const arr=Object.entries(regions).sort((a,b)=>b[1]-a[1]);
   const byKey={};d.members.forEach(m=>{const k=regionKey(m.ORIG_NM);(byKey[k]||(byKey[k]=[])).push(m);});
-  el.innerHTML='<div class="vl-grid">'+card('vl-region-map','제22대 국회의원 지역구 지도','254개 선거구 경계 · 현역 의원 정당별 색상',true)+card('vl-region-bars','지역별 의원 수','의원 인적사항의 선거구 표기 기준')+card('vl-region-tree','지역구별 의원 분포 Treemap','지역구 표기별 의원 수')+'</div><div class="vl-note">지도 경계: 오마이뉴스 「2024년 제22대 총선 254개 지역구 GeoJSON」(MIT 라이선스). 의원 정보는 국회 공개자료의 지역구 표기를 정규화해 연결했습니다. 경계는 2024년 총선 기준이며, 지역구 통합·분할 등 이후 변경을 자동 반영하지 않습니다. 비례대표와 지역구 명칭이 일치하지 않는 경우는 미연결로 표시될 수 있습니다.</div>';
+  el.innerHTML='<div class="vl-grid">'+card('vl-region-map','제22대 국회의원 지역구 지도','254개 선거구 경계 · 현역 의원 정당별 색상',true)+'</div><div class="vl-note">지도 경계: 오마이뉴스 「2024년 제22대 총선 254개 지역구 GeoJSON」(MIT 라이선스). 의원 정보는 국회 공개자료의 지역구 표기를 정규화해 연결했습니다. 경계는 2024년 총선 기준이며, 지역구 통합·분할 등 이후 변경을 자동 반영하지 않습니다. 비례대표와 지역구 명칭이 일치하지 않는 경우는 미연결로 표시될 수 있습니다.</div>';
   const loadMap=async()=>{
     try{
       const response=await fetch('data/2024_22_Elec_simplify.json',{cache:'force-cache'});
@@ -335,8 +335,6 @@ function renderRegion(el,d) {
     }
   };
   loadMap();
-  mountChart('vl-region-bars',base({grid:{left:135,right:30,top:15,bottom:20},xAxis:{type:'value',splitLine:{lineStyle:{color:'#252e3a'}}},yAxis:{type:'category',inverse:true,data:arr.slice(0,18).reverse().map(x=>x[0]),axisLabel:{width:125,overflow:'truncate'}},series:[{type:'bar',data:arr.slice(0,18).reverse().map((x,i)=>({value:x[1],itemStyle:{color:palette[i%palette.length],borderRadius:[0,5,5,0]}})),label:{show:true,position:'right',color:'#dce3ed'}}]}));
-  mountChart('vl-region-tree',base({tooltip:{formatter:p=>esc(p.name)+'<br><b>'+fmt(p.value)+'명</b>'},series:[{type:'treemap',data:arr.map((x,i)=>({name:x[0],value:x[1],itemStyle:{color:palette[i%palette.length]}})),roam:true,breadcrumb:{show:true},label:{show:true,color:'#101820',fontWeight:700,formatter:'{b}\\n{c}명'},upperLabel:{show:false},itemStyle:{borderColor:'#0b1017',borderWidth:2,gapWidth:2},levels:[{itemStyle:{borderWidth:2,gapWidth:2}}]}]}));
 }
 function renderDuration(el,d) {
   const days=d.bills.filter(x=>/^\d{8}$/.test(x.date.replaceAll('-',''))&&/^\d{8}$/.test(x.processed.replaceAll('-',''))).map(x=>{
