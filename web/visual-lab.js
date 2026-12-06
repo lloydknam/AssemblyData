@@ -340,7 +340,7 @@ async function ensureEcharts() {
   return window.__assemblyEchartsPromise;
 }
 const RENDER={billflow:renderFlow,overview:renderOverview,flow:renderFlow,keywords:renderKeywords,network:renderNetwork,obsidian:renderObsidianGraph,activity:renderActivity,region:renderRegion,duration:renderDuration};
-const SECTIONS=[['overview','종합'],['obsidian','옵시디언 그래프'],['activity','의정활동'],['region','지역 분포'],['duration','처리기간']];
+const SECTIONS=[['overview','종합'],['obsidian','옵시디언 그래프'],['region','지역 분포'],['duration','처리기간']];
 const FST={};
 const renderTok={};
 async function show(tab,d) {
@@ -412,6 +412,7 @@ export async function renderBillBox(host,tab) {
 export const renderBillFlowBox=h=>renderBillBox(h,'billflow');
 export const renderBillKeywordBox=h=>renderBillBox(h,'keywords');
 export const renderMemberNetworkBox=h=>renderBillBox(h,'network');
+export const renderActivityBox=h=>renderBillBox(h,'activity');
 export async function renderVisualLab(app) {
   dispose();app.innerHTML=shell();
   const host=$('#vl-stage',app);
