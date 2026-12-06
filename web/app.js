@@ -1441,7 +1441,20 @@ async function viewVotes(qp) {
     const list = all.filter(b => (!day || b.dt === day) && (f === 'split' ? b.n + b.a >= 30 : f === 'fail' ? /부결|폐기/.test(b.res) : true));
     if (day) fill('vn', '');
     fill('vn', `${day ? `${esc(day)} · ` : ''}${fmt(list.length)}건${day ? ' <a class="more" href="#/votes">날짜 해제</a>' : ''}`);
-    fill('vlist', list.slice((page - 1) * 20, page * 20).map(b => voteItem({ BILL_ID: b.id, BILL_NAME: b.nm, PROC_RESULT_CD: b.res, YES_TCNT: b.y, NO_TCNT: b.n, BLANK_TCNT: b.a, MEMBER_TCNT: b.t, VOTE_TCNT: b.y + b.n + b.a, PROC_DT: b.dt, CURR_COMMITTEE: b.cm })).join('') || '<p class="sub">조건에 맞는 표결이 없습니다.</p>');
+    const items = list.slice((page - 1) * 20, page * 20);
+    const SHOW = 5;
+    const rowsHtml = items.map((b, i) => {
+      const h = voteItem({ BILL_ID: b.id, BILL_NAME: b.nm, PROC_RESULT_CD: b.res, YES_TCNT: b.y, NO_TCNT: b.n, BLANK_TCNT: b.a, MEMBER_TCNT: b.t, VOTE_TCNT: b.y + b.n + b.a, PROC_DT: b.dt, CURR_COMMITTEE: b.cm });
+      return i >= SHOW ? h.replace(/^<(\w+)/, '<$1 hidden data-more') : h;
+    }).join('') || '<p class="sub">조건에 맞는 표결이 없습니다.</p>';
+    fill('vlist', rowsHtml + (items.length > SHOW ? `<button type="button" class="btn" id="vmore" aria-expanded="false" style="margin-top:10px">나머지 ${items.length - SHOW}건 펼쳐보기</button>` : ''));
+    const vmore = document.getElementById('vmore');
+    if (vmore) vmore.onclick = () => {
+      const open = vmore.getAttribute('aria-expanded') !== 'true';
+      document.querySelectorAll('#vlist [data-more]').forEach(el => { el.hidden = !open; });
+      vmore.setAttribute('aria-expanded', String(open));
+      vmore.textContent = open ? '접기' : `나머지 ${items.length - SHOW}건 펼쳐보기`;
+    };
     fill('vpg', pager(list.length, 20));
     DL.votes = () => downloadCSV('22대_본회의_표결' + (f ? '_' + f : ''), ['처리일', '의안명', '의안종류', '소관위', '결과', '찬성', '반대', '기권', '재적', 'BILL_ID'], list.map(b => [b.dt, b.nm, b.kind, b.cm, b.res, b.y, b.n, b.a, b.t, b.id]));
   } catch (e) {
