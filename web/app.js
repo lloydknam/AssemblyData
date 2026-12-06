@@ -837,8 +837,39 @@ document.addEventListener('click', e => {
   if (b) openNotice(b.dataset.notice);
 });
 
-/* ---------- 국회 일정 캘린더 (달력 + 다가오는 일정) ---------- */
-let CAL_YM = null, CAL_SEL = null;
+/* ---------- 국회 일정 캘린더 (달력 중심 + 날짜별 차트 팝업) ---------- */
+let CAL_YM = null;
+function scheduleKind(it) {
+  return /본회의/.test(it.src || '') ? '본회의' : '상임위';
+}
+function openCalendarDay(date, list) {
+  let dlg = document.getElementById('caldlg');
+  if (!dlg) {
+    dlg = document.createElement('dialog');
+    dlg.id = 'caldlg'; dlg.className = 'nodlg caldlg';
+    dlg.setAttribute('aria-labelledby', 'caldlg-t');
+    dlg.innerHTML = '<div class="nodlg-in"><div class="nodlg-h"><h3 id="caldlg-t"></h3><button type="button" class="btn nodlg-x">닫기</button></div><div id="caldlg-b"></div></div>';
+    document.body.appendChild(dlg);
+    dlg.querySelector('.nodlg-x').onclick = () => dlg.close();
+    dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+  }
+  const plenary = list.filter(x => scheduleKind(x.it) === '본회의').length;
+  const committee = list.length - plenary;
+  const max = Math.max(1, plenary, committee);
+  const bar = (label, count, color) => `<div class="cal-chart-row"><b>${label}</b><div class="cal-chart-track"><i style="width:${count / max * 100}%;background:${color}"></i></div><strong>${count}건</strong></div>`;
+  const rows = list.length ? list.slice().sort((a,b)=>(a.it.time||'').localeCompare(b.it.time||'')).map(x => {
+    const it=x.it, key='s'+x.i;
+    return `<button type="button" class="cal-pop-item" data-notice="${key}"><span class="cal-pop-time">${esc(it.time || '시간 미정')}</span><i style="background:${SCH_COLOR[it.src] || '#8a909c'}"></i><span><b>${esc(it.src || '국회 일정')}</b><small>${esc(it.title || it.cmit || '')}${it.cmit && it.title ? ' · '+esc(it.cmit) : ''}</small></span><span class="cal-pop-arrow">›</span></button>`;
+  }).join('') : '<p class="sub">이 날짜에 공개된 본회의·상임위원회 일정이 없습니다.</p>';
+  dlg.querySelector('#caldlg-t').textContent = date + ' 국회 일정';
+  dlg.querySelector('#caldlg-b').innerHTML = `
+    <div class="cal-chart-total"><b>${list.length}</b><span>건의 회의 일정</span></div>
+    <div class="cal-chart" role="img" aria-label="본회의 ${plenary}건, 상임위원회 ${committee}건">${bar('본회의',plenary,'#28cc95')}${bar('상임위원회',committee,'#55a8ff')}</div>
+    <div class="cal-pop-legend"><span><i style="background:#28cc95"></i>본회의</span><span><i style="background:#55a8ff"></i>상임위원회</span></div>
+    <h4 class="cal-pop-subhead">당일 회의 일정 <small>${list.length}건</small></h4>
+    ${rows}`;
+  if (!dlg.open) dlg.showModal();
+}
 async function homeCalendar(fill) {
   let S;
   try { S = await loadGz('schedule'); }
@@ -850,9 +881,7 @@ async function homeCalendar(fill) {
     NOTICE.set('s' + i, it);
     (byDay[it.date] = byDay[it.date] || []).push({ it, i });
   });
-  const upcoming = items.map((it, i) => ({ it, i })).filter(x => x.it.date >= today);
   if (!CAL_YM) CAL_YM = today.slice(0, 7);
-  if (!CAL_SEL) CAL_SEL = upcoming[0] ? upcoming[0].it.date : today;
   const [Y, M] = CAL_YM.split('-').map(Number);
   const lead = new Date(Date.UTC(Y, M - 1, 1)).getUTCDay();
   const last = new Date(Date.UTC(Y, M, 0)).getUTCDate();
@@ -861,28 +890,26 @@ async function homeCalendar(fill) {
   for (let d = 1; d <= last; d++) {
     const ds = `${CAL_YM}-${String(d).padStart(2, '0')}`;
     const list = byDay[ds] || [];
-    const kinds = [...new Set(list.map(x => x.it.src))].slice(0, 4);
-    cells.push(`<button type="button" class="cal-day${ds === today ? ' today' : ''}${ds === CAL_SEL ? ' sel' : ''}" data-day="${ds}" aria-label="${ds} 일정 ${list.length}건"${ds === CAL_SEL ? ' aria-pressed="true"' : ''}><span>${d}</span><i>${kinds.map(k => `<em style="background:${SCH_COLOR[k] || '#8a909c'}"></em>`).join('')}</i></button>`);
+    const plenary = list.filter(x => scheduleKind(x.it) === '본회의').length;
+    const committee = list.length - plenary;
+    cells.push(`<button type="button" class="cal-day cal-day-rich${ds === today ? ' today' : ''}${list.length ? ' has-event' : ''}" data-day="${ds}" aria-label="${ds} 본회의 ${plenary}건, 상임위원회 ${committee}건">
+      <span class="cal-date">${d}</span>
+      <span class="cal-labels">${plenary ? `<em class="plenary">본회의</em>` : ''}${committee ? `<em class="committee">상임위 ${committee}</em>` : ''}</span>
+    </button>`);
   }
-  const selList = (byDay[CAL_SEL] || []);
-  const rowOf = x => `<button type="button" class="cal-it" data-notice="s${x.i}"><b>${esc(x.it.time || '시간 미정')}</b><i style="background:${SCH_COLOR[x.it.src] || '#8a909c'}"></i><span>${esc(x.it.src)} · ${esc(x.it.title || x.it.cmit || '')}${x.it.cmit && x.it.title ? ' <small>' + esc(x.it.cmit) + '</small>' : ''}</span></button>`;
-  const next = upcoming.slice(0, 8);
   const meta = S.updated ? `<p class="sub">${esc(S.updated)} 갱신 · 열린국회정보 공개 일정</p>` : '';
   const errs = S.errors && Object.keys(S.errors).length ? `<p class="sub">일부 일정 자료를 받지 못했습니다(${Object.keys(S.errors).length}종).</p>` : '';
   const empty = !items.length ? '<p class="sub">아직 수집된 일정이 없습니다. 매일 새벽 갱신됩니다.</p>' : '';
   fill('hcal', `${meta}${errs}${empty}
+    <div class="cal-legend"><span><i class="plenary"></i>본회의</span><span><i class="committee"></i>상임위원회</span><small>날짜를 누르면 일정 차트와 회의 세부정보가 열립니다</small></div>
     <div class="cal-head"><button type="button" class="btn" data-cal="-1" aria-label="이전 달">‹</button><b>${Y}년 ${M}월</b><button type="button" class="btn" data-cal="1" aria-label="다음 달">›</button></div>
-    <div class="cal-grid" role="group" aria-label="${Y}년 ${M}월 일정">${['일', '월', '화', '수', '목', '금', '토'].map(w => `<span class="cal-wd">${w}</span>`).join('')}${cells.join('')}</div>
-    <h3 class="h3" style="margin-top:14px">${esc(CAL_SEL)} 일정</h3>
-    ${selList.length ? selList.map(rowOf).join('') : '<p class="sub">이 날짜에 공개된 일정이 없습니다.</p>'}
-    <h3 class="h3" style="margin-top:14px">다가오는 일정</h3>
-    ${next.length ? next.map(rowOf).join('') : '<p class="sub">예정된 일정이 아직 없습니다.</p>'}`);
+    <div class="cal-grid" role="group" aria-label="${Y}년 ${M}월 일정">${['일', '월', '화', '수', '목', '금', '토'].map(w => `<span class="cal-wd">${w}</span>`).join('')}${cells.join('')}</div>`);
   const host = document.getElementById('hcal');
   host.onclick = e => {
     const c = e.target.closest('[data-cal]');
-    if (c) { const [yy, mm] = CAL_YM.split('-').map(Number); const t = new Date(Date.UTC(yy, mm - 1 + Number(c.dataset.cal), 1)); CAL_YM = t.toISOString().slice(0, 7); CAL_SEL = CAL_YM + '-01'; homeCalendar(fill); return; }
+    if (c) { const [yy, mm] = CAL_YM.split('-').map(Number); const t = new Date(Date.UTC(yy, mm - 1 + Number(c.dataset.cal), 1)); CAL_YM = t.toISOString().slice(0, 7); homeCalendar(fill); return; }
     const dd = e.target.closest('[data-day]');
-    if (dd) { CAL_SEL = dd.dataset.day; homeCalendar(fill); }
+    if (dd) { openCalendarDay(dd.dataset.day, (byDay[dd.dataset.day] || [])); }
   };
 }
 async function homePolicyFlow(fill) {
@@ -912,7 +939,7 @@ async function viewHome() {
       <section class="card lead"><h2 class="sec-h">최근 본회의 표결<a class="more" href="#/votes">전체 표결 ›</a></h2><div id="hvotes">${skel(4)}</div></section>
       <section class="card"><h2 class="sec-h">다음 본회의</h2><div id="sched">${skel(3)}</div></section>
     </div>
-    <section class="card" style="margin-top:14px"><h2 class="sec-h">국회 일정 캘린더<small>본회의·전체회의·소위·공청회·세미나 · 날짜를 누르면 그날 일정</small></h2><div id="hcal">${skel(4)}</div></section>
+    <section class="card" style="margin-top:14px"><h2 class="sec-h">국회 일정 캘린더<small>본회의·상임위원회 일정 · 날짜를 누르면 팝업 차트</small></h2><div id="hcal">${skel(4)}</div></section>
     <div class="grid2" style="margin-top:14px">
       <section class="card"><h2 class="sec-h">의석 분포<a class="more" href="#/members/seat">의석 ›</a></h2><div id="seats">${skel(4)}</div></section>
       <section class="card"><h2 class="sec-h">계류 법안이 많은 위원회<a class="more" href="#/cmits">위원회 ›</a></h2><div id="hcmit">${skel(5)}</div></section>
