@@ -812,3 +812,11 @@ details.dfold .dfold-in{padding-bottom:8px}
 .vl-block .vl-filterbar select{min-width:110px;padding:6px 8px;font-size:12px}
 .vl-block .vl-filterbar .vl-tool{align-self:end;padding:6px 10px;min-height:32px}
 .vl-filterbar .vl-fcount{margin-left:auto;color:var(--accent);font-size:12px;font-weight:700}
+
+/* 법안 찾기: 2열 목록, 4건만 보이고 더 보기 */
+.bl2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.bl2>.item{margin:0;min-width:0}
+.bl2>.item.hid{display:none}
+.bl2.open>.item.hid{display:block}
+.bl2-more{margin:10px auto 4px;display:block}
+@media (max-width:560px){.bl2{gap:6px}}

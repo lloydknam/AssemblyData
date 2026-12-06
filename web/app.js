@@ -1264,7 +1264,14 @@ async function viewBills(qp) {
         downloadCSV('22대_법안' + (st.k !== 'all' ? '_' + st.label : '') + (cm ? '_' + cm : '') + (q ? '_' + q : ''), ['발의일', '의안명', '제안자', '발의주체', '소관위', '처리결과', '처리일', 'BILL_ID'], all.map(b => [nz(b.PROPOSE_DT), nz(b.BILL_NAME), nz(b.PROPOSER), nz(b.PROPOSER_KIND), nz(b.CURR_COMMITTEE), nz(b.PROC_RESULT_CD), nz(b.PROC_DT), nz(b.BILL_ID)])); };
     }
     fill('bn', `${fmt(total)}건`);
-    fill('blist', rows.map(billItem).join('') || '<p class="sub">조건에 맞는 법안이 없습니다.</p>');
+    // 2열로 4건만 보여 주고, 더 보기를 누르면 이 쪽 목록이 펼쳐진다
+    const LIM = 4;
+    fill('blist', rows.length ? `<div class="bl2" id="bl2">${rows.map(billItem).join('')}</div>${rows.length > LIM ? `<button type="button" class="btn bl2-more" id="blmore" aria-expanded="false">더 보기 (${rows.length - LIM}건)</button>` : ''}` : '<p class="sub">조건에 맞는 법안이 없습니다.</p>');
+    if (rows.length > LIM) {
+      const g = document.getElementById('bl2');
+      [...g.children].slice(LIM).forEach(x => x.classList.add('hid'));
+      document.getElementById('blmore').onclick = e => { const o = g.classList.toggle('open'); e.currentTarget.textContent = o ? '접기' : `더 보기 (${rows.length - LIM}건)`; e.currentTarget.setAttribute('aria-expanded', o); };
+    }
     const pages = Math.max(1, Math.ceil(total / 20));
     fill('bpg', `<button class="btn" id="pp" ${page <= 1 ? 'disabled' : ''}>‹ 이전</button><span class="sub num">${page} / ${fmt(pages)}</span><button class="btn" id="pn" ${page >= pages ? 'disabled' : ''}>다음 ›</button>`);
     document.getElementById('pp').onclick = () => { location.hash = hrefOf({ page: page - 1 }); };
