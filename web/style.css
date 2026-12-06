@@ -983,3 +983,8 @@ button.g{min-height:24px;padding:2px 4px}
  .hpulse .hp-ecg{height:112px;max-height:112px}
  .hpulse .hp-actions{margin:4px 0}
 }
+
+/* PC 메뉴: 전체 메뉴 항목을 가로 중앙에 정렬 */
+@media(min-width:721px){
+  nav#tabs{justify-content:center!important;margin-left:auto;margin-right:auto}
+}
