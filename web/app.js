@@ -892,9 +892,20 @@ async function homeCalendar(fill) {
     const list = byDay[ds] || [];
     const plenary = list.filter(x => scheduleKind(x.it) === '본회의').length;
     const committee = list.length - plenary;
-    cells.push(`<button type="button" class="cal-day cal-day-rich${ds === today ? ' today' : ''}${list.length ? ' has-event' : ''}" data-day="${ds}" aria-label="${ds} 본회의 ${plenary}건, 상임위원회 ${committee}건">
+    const eventLines = list.slice().sort((a, b) => (a.it.time || '99:99').localeCompare(b.it.time || '99:99')).slice(0, 3).map(x => {
+      const it = x.it, isPlenary = scheduleKind(it) === '본회의';
+      const label = isPlenary ? '본회의' : (it.cmit || '상임위');
+      const line = (it.time ? it.time + ' ' : '') + label;
+      return `<em class="${isPlenary ? 'plenary' : 'committee'}" title="${esc(line)}">${esc(line)}</em>`;
+    }).join('');
+    const more = list.length > 3 ? `<small class="cal-more">+${list.length - 3}건 더보기</small>` : '';
+    const ariaEvents = list.map(x => {
+      const it = x.it, label = scheduleKind(it) === '본회의' ? '본회의' : (it.cmit || '상임위');
+      return (it.time ? it.time + ' ' : '') + label;
+    }).join(', ');
+    cells.push(`<button type="button" class="cal-day cal-day-rich${ds === today ? ' today' : ''}${list.length ? ' has-event' : ''}" data-day="${ds}" aria-label="${ds} ${ariaEvents || '일정 없음'}">
       <span class="cal-date">${d}</span>
-      <span class="cal-labels">${plenary ? `<em class="plenary">본회의</em>` : ''}${committee ? `<em class="committee">상임위 ${committee}</em>` : ''}</span>
+      <span class="cal-labels">${eventLines}${more}</span>
     </button>`);
   }
   const meta = S.updated ? `<p class="sub">${esc(S.updated)} 갱신 · 열린국회정보 공개 일정</p>` : '';
