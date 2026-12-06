@@ -5,6 +5,16 @@ const fmt = n => Number(n || 0).toLocaleString('ko-KR');
 const pct = (a,b) => b ? Math.round(a/b*1000)/10 : 0;
 const palette = ['#39d6a0','#55a8ff','#ffb454','#b38cff','#ff7188','#58d5d1','#a5d66f','#f28cda','#8ca6ff'];
 const PARTY = {'더불어민주당':'#3b82f6','국민의힘':'#ef4444','조국혁신당':'#22b8d8','개혁신당':'#ff8a3d','진보당':'#e0457b','기본소득당':'#2dd4bf','사회민주당':'#f5b400','무소속':'#8a909c'};
+const PASTEL_PARTY = {'더불어민주당':'#8ebcff','국민의힘':'#ff9ca5','조국혁신당':'#8de0e8','개혁신당':'#ffc18f','진보당':'#f4a2c0','기본소득당':'#91e6d5','사회민주당':'#f6d987','무소속':'#c4cad4'};
+const sphereFill = (party, fallback='#a9c8df') => {
+  const base=PASTEL_PARTY[party]||fallback;
+  return new window.echarts.graphic.RadialGradient(0.28,0.22,0.92,[
+    {offset:0,color:'#ffffff'},
+    {offset:0.2,color:base},
+    {offset:0.72,color:base},
+    {offset:1,color:'#526579'}
+  ]);
+};
 let charts = [], active = 'overview', loaded = null, resizeObserver = null;
 const $ = (s, root=document) => root.querySelector(s);
 function shell() {
@@ -163,11 +173,11 @@ function renderObsidianGraph(el,d) {
     const id=resolvedCode?'m:'+resolvedCode:'mn:'+name;
     const party=person.party||known?.party||'정당 미상';
     const committee=known?.committee||'위원회 미상';
-    addNode({id,name,kind:'의원',category:0,symbolSize:known?Math.max(9,Math.min(20,9+Math.sqrt(known.bills))):11,itemStyle:{color:PARTY[party]||palette[0]},party,committee,code:code||undefined});
+    addNode({id,name,kind:'의원',category:0,symbolSize:known?Math.max(9,Math.min(20,9+Math.sqrt(known.bills))):11,itemStyle:{color:sphereFill(party),borderColor:'rgba(255,255,255,.58)',borderWidth:0.8,shadowBlur:9,shadowColor:'rgba(130,170,210,.24)'},party,committee,code:code||undefined});
     if(!allLinks.some(l=>l.source===id&&l.target==='p:'+party))allLinks.push({source:id,target:'p:'+party,kind:'소속 정당'});
-    addNode({id:'p:'+party,name:party,kind:'정당',category:1,symbolSize:30,itemStyle:{color:PARTY[party]||'#8b8df8'}});
+    addNode({id:'p:'+party,name:party,kind:'정당',category:1,symbolSize:30,itemStyle:{color:sphereFill(party,'#c5b5ec'),borderColor:'rgba(255,255,255,.72)',borderWidth:1.1,shadowBlur:16,shadowColor:'rgba(180,190,235,.34)'}});
     if(known){
-      addNode({id:'c:'+committee,name:committee,kind:'위원회',category:2,symbolSize:23,itemStyle:{color:'#42b8c5'}});
+      addNode({id:'c:'+committee,name:committee,kind:'위원회',category:2,symbolSize:23,itemStyle:{color:sphereFill('','#9be0df'),borderColor:'rgba(255,255,255,.62)',borderWidth:0.8,shadowBlur:10,shadowColor:'rgba(110,210,210,.28)'}});
       if(!allLinks.some(l=>l.source===id&&l.target==='c:'+committee))allLinks.push({source:id,target:'c:'+committee,kind:'소속 위원회'});
     }
     memberMap.set(id,{...person,code:resolvedCode,name,party,committee});
@@ -178,7 +188,7 @@ function renderObsidianGraph(el,d) {
     const mid='m:'+m.code;
     (billByMember.get(m.code)||[]).slice(0,2).forEach((b,i)=>{
       const bid='b:'+m.code+':'+i;
-      addNode({id:bid,name:b.title,kind:'대표발의 법안',category:3,symbolSize:17,itemStyle:{color:'#d5a85d',borderColor:'#fff1cf',borderWidth:1},billId:b.id,proposer:m.name,result:b.result,committee:b.committee,date:b.date});
+      addNode({id:bid,name:b.title,kind:'대표발의 법안',category:3,symbolSize:17,itemStyle:{color:sphereFill('','#f4d39a'),borderColor:'rgba(255,255,255,.7)',borderWidth:1,shadowBlur:10,shadowColor:'rgba(245,205,140,.28)'},billId:b.id,proposer:m.name,result:b.result,committee:b.committee,date:b.date});
       allLinks.push({source:mid,target:bid,kind:'대표발의'});
     });
   });
@@ -272,7 +282,7 @@ function renderObsidianGraph(el,d) {
   };
   let coPairs=null,coAddedGlobal=false;
   const loadCo=async()=>{try{const r=await fetch('data/cosponsor_pairs.json.gz',{cache:'no-cache'});if(!r.ok)throw 0;coPairs=JSON.parse(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).text());}catch(e){coPairs=false;}return coPairs;};
-  const addCoLink=(a,b,cos0,sem0)=>{if(a===b)return;const cos=Number(cos0)||0,sem=Number(sem0)||0;if(!allLinks.some(l=>l.kind==='공동 관계'&&((l.source===a&&l.target===b)||(l.source===b&&l.target===a))))allLinks.push({source:a,target:b,kind:'공동 관계',value:cos+sem,cos,sem,lineStyle:{width:Math.min(1+(cos+sem)*.35,4.5),color:'#7fd1ff',opacity:.72,type:'dashed'}});};
+  const addCoLink=(a,b,cos0,sem0)=>{if(a===b)return;const cos=Number(cos0)||0,sem=Number(sem0)||0;if(!allLinks.some(l=>l.kind==='공동 관계'&&((l.source===a&&l.target===b)||(l.source===b&&l.target===a))))allLinks.push({source:a,target:b,kind:'공동 관계',value:cos+sem,cos,sem,lineStyle:{width:Math.min(1.15+(cos+sem)*.22,2.8),color:'#a9c9d9',opacity:.34,type:'solid'}});};
   const coMember=code=>{const pm=coPairs.members[code]||{};return addMember({code,name:pm.name||code,party:pm.party||''});};
   const expandCo=code=>{if(!coPairs||!coPairs.members[code])return;const rid=coMember(code);coPairs.members[code].partners.slice(0,10).forEach(([pc,c,sm])=>addCoLink(rid,coMember(pc),c,sm));};
   const expandCoGlobal=()=>{if(!coPairs||coAddedGlobal)return;coAddedGlobal=true;coPairs.pairs_top.slice(0,60).forEach(([a,b,c,sm])=>addCoLink(coMember(a),coMember(b),c,sm));};
