@@ -111,7 +111,7 @@ function renderKeywords(el,d) {
   const months=monthCounts(d.bills).map(x=>x[0]);
   const series=terms.map((term,i)=>({name:term,type:'line',smooth:true,symbol:'none',lineStyle:{width:2},data:months.map(m=>d.bills.filter(x=>monthKey(x.date)===m&&String(x.title).includes(term)).length),itemStyle:{color:palette[i%palette.length]}}));
   const totals=terms.map(t=>({name:t,value:d.bills.filter(x=>String(x.title).includes(t)).length})).sort((a,b)=>b.value-a.value);
-  el.innerHTML='<div class="vl-grid">'+card('vl-keytrend','정책 키워드 월별 추이','법안명에 키워드가 포함된 건수 · 여러 키워드 중복 집계',true)+card('vl-keyrank','법안명 키워드 언급량','검색 대상은 현재 수집된 법안명입니다.')+'</div><div class="vl-note">키워드 포함 여부를 기준으로 한 단순 문자열 집계입니다. 법안 본문 전체의 의미 분석이나 정책 중요도·예산 규모를 뜻하지 않습니다. 표기 방식이 다른 유사어는 별도로 집계됩니다.</div>';
+  el.innerHTML='<div class="vl-grid">'+card('vl-keytrend','정책 키워드 월별 추이','법안명에 키워드가 포함된 건수 · 여러 키워드 중복 집계',true)+card('vl-keyrank','법안명 키워드 언급량','검색 대상은 현재 수집된 법안명입니다.',true)+'</div><div class="vl-note">키워드 포함 여부를 기준으로 한 단순 문자열 집계입니다. 법안 본문 전체의 의미 분석이나 정책 중요도·예산 규모를 뜻하지 않습니다. 표기 방식이 다른 유사어는 별도로 집계됩니다.</div>';
   mountChart('vl-keytrend',base({legend:{type:'scroll',bottom:0,textStyle:{color:'#aeb8c6'}},grid:{left:48,right:20,top:30,bottom:68},xAxis:{type:'category',data:months,axisLabel:{rotate:35}},yAxis:{type:'value',minInterval:1,splitLine:{lineStyle:{color:'#252e3a'}}},series}));
   mountChart('vl-keyrank',base({grid:{left:95,right:35,top:15,bottom:20},xAxis:{type:'value',splitLine:{lineStyle:{color:'#252e3a'}}},yAxis:{type:'category',inverse:true,data:totals.map(x=>x.name)},series:[{type:'bar',data:totals.map((x,i)=>({value:x.value,itemStyle:{color:palette[i%palette.length],borderRadius:[0,5,5,0]}})),label:{show:true,position:'right',color:'#dce3ed'}}]}));
 }
