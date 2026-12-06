@@ -766,20 +766,41 @@ async function billStats() {
 function renderHomePulse(B) {
   const host=document.getElementById('hpulse-chart'),detail=document.getElementById('hpulse-detail');
   if(!host)return;
-  const parse=s=>{const v=String(s||'').replace(/[^0-9]/g,'');return /^\d{6}/.test(v)?v.slice(0,4)+'-'+v.slice(4,6):'';};
+  const ymd=s=>{const v=String(s||'').replace(/[^0-9]/g,'');return /^\d{8}/.test(v)?v.slice(0,4)+'-'+v.slice(4,6)+'-'+v.slice(6,8):'';};
   const proposals={},processed={};
-  B.rows.forEach(r=>{const p=parse(r.dt),q=parse(r.pdt);if(p)proposals[p]=(proposals[p]||0)+1;if(q)processed[q]=(processed[q]||0)+1;});
-  const all=[...new Set([...Object.keys(proposals),...Object.keys(processed)])].sort();
-  let period=12,selected='';
+  B.rows.forEach(r=>{const p=ymd(r.dt),q=ymd(r.pdt);if(p)proposals[p]=(proposals[p]||0)+1;if(q)processed[q]=(processed[q]||0)+1;});
+  const dates=[...new Set([...Object.keys(proposals),...Object.keys(processed)])].sort();
+  if(!dates.length){host.innerHTML='<p class="sub">일별 집계를 준비하고 있습니다. 매일 새벽 갱신됩니다.</p>';return;}
+  const last=new Date(dates[dates.length-1]+'T00:00:00Z').getTime();
+  const dayStr=t=>new Date(t).toISOString().slice(0,10);
+  let period=30,selected='';
+  const W=640,H=200,PAD=16,MID=H/2;
   const draw=()=>{
-    const months=all.slice(-period),max=Math.max(1,...months.flatMap(m=>[proposals[m]||0,processed[m]||0]));
-    host.innerHTML=months.length?'<div class="hp-chart" style="grid-template-columns:repeat('+months.length+',minmax(0,1fr))" role="group" aria-label="월별 의안 발의 및 처리 건수">'+months.map(m=>{const p=proposals[m]||0,q=processed[m]||0;return '<button type="button" class="hp-col'+(selected===m?' on':'')+'" data-hp-month="'+m+'" aria-label="'+m+' 발의 '+p+'건, 처리 '+q+'건" title="'+m+' · 발의 '+fmt(p)+'건 · 처리 '+fmt(q)+'건"><span class="hp-bars"><i class="hp-prop" style="height:'+Math.max(2,p/max*100)+'%"></i><i class="hp-done" style="height:'+Math.max(2,q/max*100)+'%"></i></span><small>'+m.slice(2)+'</small></button>';}).join('')+'</div>':'<p class="sub">집계할 월별 자료가 없습니다.</p>';
+    const days=[];for(let i=period-1;i>=0;i--)days.push(dayStr(last-i*864e5));
+    const max=Math.max(1,...days.flatMap(d=>[proposals[d]||0,processed[d]||0]));
+    const step=days.length>1?W/(days.length-1):0;
+    const up=days.map((d,i)=>[i*step,MID-((proposals[d]||0)/max)*(MID-PAD)]);
+    const dn=days.map((d,i)=>[i*step,MID+((processed[d]||0)/max)*(MID-PAD)]);
+    const path=pts=>pts.map((q,i)=>(i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)).join(' ');
+    const lu=up[up.length-1],ld=dn[dn.length-1];
+    const hits=days.map((d,i)=>{const x=Math.max(0,i*step-step/2);const w=step||W;return '<rect class="hp-hit" data-hp-day="'+d+'" x="'+x.toFixed(1)+'" y="0" width="'+w.toFixed(1)+'" height="'+H+'"><title>'+d+' · 발의 '+fmt(proposals[d]||0)+'건 · 처리 '+fmt(processed[d]||0)+'건</title></rect>';}).join('');
+    const si=selected?days.indexOf(selected):-1;
+    const marker=si>=0?'<line class="hp-sel" x1="'+(si*step).toFixed(1)+'" x2="'+(si*step).toFixed(1)+'" y1="0" y2="'+H+'" stroke="var(--accent)" stroke-dasharray="3 3"/>':'';
+    host.innerHTML='<svg class="hp-ecg" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="최근 '+period+'일 발의(위)와 처리(아래) 건수 파형">'
+      +'<line x1="0" x2="'+W+'" y1="'+MID+'" y2="'+MID+'" stroke="var(--line)" stroke-dasharray="2 4"/>'
+      +marker
+      +'<path class="hp-line hp-up" pathLength="1" d="'+path(up)+'" fill="none" stroke="#39d6a0" stroke-width="2" stroke-linejoin="round"/>'
+      +'<path class="hp-line hp-dn" pathLength="1" d="'+path(dn)+'" fill="none" stroke="#55a8ff" stroke-width="2" stroke-linejoin="round"/>'
+      +'<circle class="hp-ring" cx="'+lu[0].toFixed(1)+'" cy="'+lu[1].toFixed(1)+'" r="5" fill="#39d6a0"/>'
+      +'<circle class="hp-dot" cx="'+lu[0].toFixed(1)+'" cy="'+lu[1].toFixed(1)+'" r="4" fill="#39d6a0"/>'
+      +'<circle class="hp-dot" cx="'+ld[0].toFixed(1)+'" cy="'+ld[1].toFixed(1)+'" r="4" fill="#55a8ff"/>'
+      +hits+'</svg>';
     if(selected){const p=proposals[selected]||0,q=processed[selected]||0;detail.innerHTML='<b>'+selected+'</b> · 발의 <strong>'+fmt(p)+'</strong>건 · 처리 <strong>'+fmt(q)+'</strong>건';}
-    else detail.textContent='막대를 선택하면 해당 월의 발의·처리 건수를 확인할 수 있습니다.';
-    DL.homepulse=()=>downloadCSV('국회_월별_발의_처리_추이',['월','발의','처리'],months.map(m=>[m,proposals[m]||0,processed[m]||0]));
+    else detail.textContent='선을 누르면 그날의 발의·처리 건수를 확인할 수 있습니다. 최근 '+period+'일 기준.';
+    DL.homepulse=()=>downloadCSV('국회_일별_발의_처리_추이',['날짜','발의','처리'],days.map(d=>[d,proposals[d]||0,processed[d]||0]));
   };
   document.querySelectorAll('[data-hp-period]').forEach(b=>b.onclick=()=>{period=+b.dataset.hpPeriod;selected='';document.querySelectorAll('[data-hp-period]').forEach(x=>x.classList.toggle('on',x===b));draw();});
-  host.onclick=e=>{const b=e.target.closest('[data-hp-month]');if(!b)return;selected=b.dataset.hpMonth;draw();};
+  host.onclick=e=>{const b=e.target.closest('[data-hp-day]');if(!b)return;selected=b.dataset.hpDay;draw();};
   draw();
 }
 async function homePolicyFlow(fill) {
@@ -806,7 +827,7 @@ async function viewHome() {
     <h2 class="page-h">오늘의 국회 <span class="live" title="열린국회정보에서 6시간마다 새로 받아 옵니다"><i></i>LIVE</span></h2>
     <p class="page-sub">${esc(d)} 기준 · 22대 국회 · 숫자와 줄을 누르면 자세히 볼 수 있습니다</p>
     <div class="kpis" id="kpis">${skel(1)}</div>
-    <section class="card hpulse" id="home-pulse" style="margin-top:14px"><div class="hp-head"><div><h2 class="sec-h">국회 활동 펄스 <small>월별 발의·처리 추이</small></h2><p class="sub">공개 의안 집계자료 기준 · 발의일과 처리일을 각각 월별 집계</p></div><div class="hp-actions">${dlBtn('homepulse', 'CSV')}<div class="hp-period" role="group" aria-label="조회 기간"><button type="button" data-hp-period="6">6개월</button><button type="button" data-hp-period="12" class="on">1년</button><button type="button" data-hp-period="24">2년</button></div></div></div><div id="hpulse-chart"><div class="skel"></div></div><div id="hpulse-detail" class="hp-detail" aria-live="polite">막대를 선택하면 해당 월의 발의·처리 건수를 확인할 수 있습니다.</div><div class="legend"><span><i style="background:#39d6a0"></i>발의</span><span><i style="background:#55a8ff"></i>처리</span></div></section>
+    <section class="card hpulse" id="home-pulse" style="margin-top:14px"><div class="hp-head"><div><h2 class="sec-h">국회 활동 펄스 <small>날짜별 발의·처리 파형</small></h2><p class="sub">공개 의안 집계자료 기준 · 발의일과 처리일을 각각 날짜별 집계</p></div><div class="hp-actions">${dlBtn('homepulse', 'CSV')}<div class="hp-period" role="group" aria-label="조회 기간"><button type="button" data-hp-period="30" class="on">30일</button><button type="button" data-hp-period="90">90일</button><button type="button" data-hp-period="365">1년</button></div></div></div><div id="hpulse-chart"><div class="skel"></div></div><div id="hpulse-detail" class="hp-detail" aria-live="polite">선을 누르면 그날의 발의·처리 건수를 확인할 수 있습니다.</div><div class="legend"><span><i style="background:#39d6a0"></i>발의</span><span><i style="background:#55a8ff"></i>처리</span></div></section>
     <section class="pflow" aria-labelledby="pfh"><div class="pflow-h"><h2 class="sec-h" id="pfh">최신 정책 자료 <small>의정보고서·정책세미나가 흐릅니다</small></h2><a class="more" href="#/policy">전체 ›</a></div><div class="pflow-vp" id="pflow">${skel(2)}</div></section>
     ${rec.length ? `<div class="recent"><span>최근 본 것</span>${rec.map(r => `<a class="tag" href="${esc(r.h)}" style="text-decoration:none">${esc(r.n)}</a>`).join('')}</div>` : ''}
     <div class="grid2 lead2">

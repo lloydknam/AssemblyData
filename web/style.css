@@ -855,3 +855,16 @@ nav#tabs{gap:12px;padding:2px 16px 3px;margin:0 auto 0}
 .bgrid2>*{min-width:0}
 
 #vlist [data-more][hidden]{display:none!important}
+
+/* 국회 활동 펄스: 발의(위)·처리(아래) 심전도 파형 */
+.hp-ecg{display:block;width:100%;height:auto;overflow:visible;margin-top:6px}
+.hp-line{stroke-dasharray:1;stroke-dashoffset:1;animation:hp-draw 1.4s ease-out forwards}
+.hp-line.hp-dn{animation-delay:.2s}
+@keyframes hp-draw{to{stroke-dashoffset:0}}
+.hp-dot{transform-box:fill-box;transform-origin:center;animation:hp-beat 1.6s ease-in-out infinite}
+.hp-ring{transform-box:fill-box;transform-origin:center;animation:hp-ring 1.6s ease-out infinite}
+@keyframes hp-beat{0%,100%{transform:scale(1)}15%{transform:scale(1.35)}30%{transform:scale(1)}45%{transform:scale(1.2)}60%{transform:scale(1)}}
+@keyframes hp-ring{0%{transform:scale(1);opacity:.7}100%{transform:scale(3.2);opacity:0}}
+.hp-hit{fill:transparent;cursor:pointer}
+.hp-hit:hover{fill:rgba(255,255,255,.05)}
+@media (prefers-reduced-motion: reduce){.hp-line,.hp-dot,.hp-ring{animation:none!important;stroke-dashoffset:0}.hp-ring{display:none}}
