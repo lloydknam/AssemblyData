@@ -7,7 +7,7 @@
 의안별 공동발의자는 국회 공개 API(BILLINFOPPSR)에서 한 건씩 받는다.
 한 번 받은 의안은 다시 받지 않으므로(증분), 최신 의안부터 여러 주에 걸쳐 채워진다.
 
-사용: ASSEMBLY_KEY=... python collector/cosponsor.py
+사용: ASSEMBLY_KEY=... python collector/cosponsor.py  (병렬: MODE=fetch SHARD=0..4 NSHARDS=5, 이후 MODE=build)
 """
 import gzip, itertools, json, os, sys, time, urllib.parse, urllib.request
 from datetime import datetime, timezone
@@ -19,6 +19,7 @@ KEY = os.environ.get("ASSEMBLY_KEY", "").strip()
 OUT = "data"
 T0 = time.time()
 BUDGET = float(os.environ.get("BUDGET_MIN", "38")) * 60  # 이 시간이 지나면 나머지는 다음 실행으로 미룬다
+MODE = os.environ.get("MODE", "all")  # fetch: 샤드 수집 · build: 병합·집계 · all: 한 번에
 TOP_PARTNERS = 30
 TOP_PAIRS = 400
 
@@ -107,9 +108,7 @@ def build_pairs(cache, bill_ids):
     return bills_used, {"members": out_members, "pairs_top": top_pairs}
 
 
-def main():
-    if not KEY:
-        sys.exit("ASSEMBLY_KEY가 없습니다.")
+def ordered_bill_ids():
     bills = load_gz("bills_lite.json.gz", {"rows": []})["rows"]
     # 최신 의안부터 수집 (대표·공동발의자 모두 공동발의자 조회 결과에 들어 있다)
     ordered = sorted(
@@ -117,26 +116,43 @@ def main():
         key=lambda x: x[0],
         reverse=True,
     )
-    bill_ids = [bid for _, bid in ordered]
+    return [bid for _, bid in ordered]
 
+
+def fetch_shard(shard, nshards):
+    """병렬 수집: 미수집 의안을 nshards등분해 shard번째 몫만 받아 shards/ 에 저장한다 (병합은 build 단계)."""
+    bill_ids = ordered_bill_ids()
     cache = load_gz("cosponsor_cache.json.gz", {})
-    todo = [bid for bid in bill_ids if bid not in cache]
-    print(f"의안 {len(bill_ids)}건 · 수집 완료 {len(bill_ids) - len(todo)}건 · 이번 대상 {len(todo)}건")
-
-    done = 0
+    todo = [bid for i, bid in enumerate(bill_ids) if bid not in cache and i % nshards == shard]
+    print(f"[샤드 {shard}/{nshards}] 이번 대상 {len(todo)}건 (전체 미수집 {sum(1 for b in bill_ids if b not in cache)}건)")
+    got = {}
     for bid in todo:
         if time.time() - T0 > BUDGET:
             print("시간 예산을 채워 나머지는 다음 실행으로 미룹니다.")
             break
         try:
-            cache[bid] = fetch_bill(bid)
-            done += 1
+            got[bid] = fetch_bill(bid)
         except Exception as e:
             print("건너뜀:", bid, str(e).replace(KEY, "***")[:120])
-        if done % 500 == 0 and done:
-            save_gz("cosponsor_cache.json.gz", cache)
         time.sleep(0.4)
+    os.makedirs("shards", exist_ok=True)
+    with gzip.open(f"shards/shard_{shard}.json.gz", "wt", encoding="utf-8") as f:
+        json.dump(got, f, ensure_ascii=False, separators=(",", ":"))
+    print(f"[샤드 {shard}] {len(got)}건 저장")
 
+
+def build():
+    """샤드 결과를 합쳐 누적 캐시를 갱신하고 통계 파일을 만든다 (API 호출 없음)."""
+    bill_ids = ordered_bill_ids()
+    cache = load_gz("cosponsor_cache.json.gz", {})
+    merged = 0
+    for name in sorted(os.listdir("shards") if os.path.isdir("shards") else []):
+        with gzip.open(os.path.join("shards", name), "rt", encoding="utf-8") as f:
+            part = json.load(f)
+        for bid, people in part.items():
+            cache[bid] = people
+            merged += 1
+    print(f"샤드 병합 {merged}건 · 누적 캐시 {len(cache)}건")
     save_gz("cosponsor_cache.json.gz", cache)
     bills_used, pairs = build_pairs(cache, bill_ids)
     stamp = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M")
@@ -148,6 +164,17 @@ def main():
         **pairs,
     })
     print(f"공동발의 통계 저장: 의안 {bills_used}건 반영, 의원 {len(pairs['members'])}명")
+
+
+def main():
+    if not KEY and MODE != "build":
+        sys.exit("ASSEMBLY_KEY가 없습니다.")
+    if MODE == "build":
+        return build()
+    if MODE == "fetch":
+        return fetch_shard(int(os.environ.get("SHARD", "0")), int(os.environ.get("NSHARDS", "1")))
+    fetch_shard(0, 1)
+    build()
 
 
 if __name__ == "__main__":
