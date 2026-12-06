@@ -173,11 +173,11 @@ function renderObsidianGraph(el,d) {
     const id=resolvedCode?'m:'+resolvedCode:'mn:'+name;
     const party=person.party||known?.party||'정당 미상';
     const committee=known?.committee||'위원회 미상';
-    addNode({id,name,kind:'의원',category:0,symbolSize:known?Math.max(9,Math.min(20,9+Math.sqrt(known.bills))):11,itemStyle:{color:sphereFill(party),borderColor:'rgba(255,255,255,.58)',borderWidth:0.8,shadowBlur:9,shadowColor:'rgba(130,170,210,.24)'},party,committee,code:code||undefined});
+    addNode({id,name,kind:'의원',category:0,symbolSize:known?Math.max(12,Math.min(26,12+Math.sqrt(known.bills))):14,itemStyle:{color:sphereFill(party),borderColor:'rgba(255,255,255,.58)',borderWidth:0.8,shadowBlur:9,shadowColor:'rgba(130,170,210,.24)'},party,committee,code:code||undefined});
     if(!allLinks.some(l=>l.source===id&&l.target==='p:'+party))allLinks.push({source:id,target:'p:'+party,kind:'소속 정당'});
-    addNode({id:'p:'+party,name:party,kind:'정당',category:1,symbolSize:30,itemStyle:{color:sphereFill(party,'#c5b5ec'),borderColor:'rgba(255,255,255,.72)',borderWidth:1.1,shadowBlur:16,shadowColor:'rgba(180,190,235,.34)'}});
+    addNode({id:'p:'+party,name:party,kind:'정당',category:1,symbolSize:42,label:{show:true,fontSize:17,fontWeight:700,color:'#f2f5fa'},itemStyle:{color:sphereFill(party,'#c5b5ec'),borderColor:'rgba(255,255,255,.72)',borderWidth:1.1,shadowBlur:16,shadowColor:'rgba(180,190,235,.34)'}});
     if(known){
-      addNode({id:'c:'+committee,name:committee,kind:'위원회',category:2,symbolSize:23,itemStyle:{color:sphereFill('','#9be0df'),borderColor:'rgba(255,255,255,.62)',borderWidth:0.8,shadowBlur:10,shadowColor:'rgba(110,210,210,.28)'}});
+      addNode({id:'c:'+committee,name:committee,kind:'위원회',category:2,symbolSize:32,label:{show:true,fontSize:14,fontWeight:600,color:'#e4f7f6'},itemStyle:{color:sphereFill('','#9be0df'),borderColor:'rgba(255,255,255,.62)',borderWidth:0.8,shadowBlur:10,shadowColor:'rgba(110,210,210,.28)'}});
       if(!allLinks.some(l=>l.source===id&&l.target==='c:'+committee))allLinks.push({source:id,target:'c:'+committee,kind:'소속 위원회'});
     }
     memberMap.set(id,{...person,code:resolvedCode,name,party,committee});
@@ -188,7 +188,7 @@ function renderObsidianGraph(el,d) {
     const mid='m:'+m.code;
     (billByMember.get(m.code)||[]).slice(0,2).forEach((b,i)=>{
       const bid='b:'+m.code+':'+i;
-      addNode({id:bid,name:b.title,kind:'대표발의 법안',category:3,symbolSize:17,itemStyle:{color:sphereFill('','#f4d39a'),borderColor:'rgba(255,255,255,.7)',borderWidth:1,shadowBlur:10,shadowColor:'rgba(245,205,140,.28)'},billId:b.id,proposer:m.name,result:b.result,committee:b.committee,date:b.date});
+      addNode({id:bid,name:b.title,kind:'대표발의 법안',category:3,symbolSize:20,itemStyle:{color:sphereFill('','#f4d39a'),borderColor:'rgba(255,255,255,.7)',borderWidth:1,shadowBlur:10,shadowColor:'rgba(245,205,140,.28)'},billId:b.id,proposer:m.name,result:b.result,committee:b.committee,date:b.date});
       allLinks.push({source:mid,target:bid,kind:'대표발의'});
     });
   });
@@ -261,7 +261,7 @@ function renderObsidianGraph(el,d) {
     if(q){const found=nodes.filter(n=>n.name.toLocaleLowerCase().includes(q));const ids=new Set(found.map(n=>n.id));found.forEach(n=>{allLinks.forEach(l=>{if(l.source===n.id)ids.add(l.target);if(l.target===n.id)ids.add(l.source);});});nodes=nodes.filter(n=>ids.has(n.id));links=links.filter(l=>ids.has(l.source)&&ids.has(l.target));}
     $('#ob-count').textContent='노드 '+fmt(nodes.length)+'개 · 연결 '+fmt(links.length)+'개';
     const chart=window.echarts.getInstanceByDom(chartEl)||window.echarts.init(chartEl);
-    chart.setOption(base({tooltip:{formatter:p=>p.dataType==='node'?'<b>'+esc(p.data.name)+'</b><br>'+esc(p.data.kind)+(p.data.party?'<br>'+esc(p.data.party):'')+(p.data.committee&&p.data.committee!=='위원회 미상'?'<br>'+esc(p.data.committee):'')+(p.data.billId?'<br>의안번호 '+esc(p.data.billId):''):'관계: '+esc(p.data.kind||'연결')+(p.data.cos!=null?' · 공동발의 '+fmt(p.data.cos)+'건 · 공동 정책세미나 '+fmt(p.data.sem)+'건':(p.data.value?' · 공동발의 '+fmt(p.data.value)+'건':''))},animationDuration:650,series:[{type:'graph',layout:'force',roam:true,draggable:true,scaleLimit:{min:.25,max:4},data:nodes,links,categories:[{name:'의원'},{name:'정당'},{name:'위원회'},{name:'법안'}],force:{repulsion:260,gravity:.06,edgeLength:[40,150],layoutAnimation:true},edgeSymbol:['none','none'],lineStyle:{color:'source',opacity:.35,curveness:.12},label:{show:true,position:'right',color:'#dce3ed',fontSize:11,formatter:p=>p.data.kind==='대표발의 법안'?(p.data.name.length>28?p.data.name.slice(0,28)+'…':p.data.name):p.data.name},emphasis:{focus:'adjacency',lineStyle:{width:2,opacity:.85},label:{show:true,fontSize:13}}}]}),true);
+    chart.setOption(base({tooltip:{formatter:p=>p.dataType==='node'?'<b>'+esc(p.data.name)+'</b><br>'+esc(p.data.kind)+(p.data.party?'<br>'+esc(p.data.party):'')+(p.data.committee&&p.data.committee!=='위원회 미상'?'<br>'+esc(p.data.committee):'')+(p.data.billId?'<br>의안번호 '+esc(p.data.billId):''):'관계: '+esc(p.data.kind||'연결')+(p.data.cos!=null?' · 공동발의 '+fmt(p.data.cos)+'건 · 공동 정책세미나 '+fmt(p.data.sem)+'건':(p.data.value?' · 공동발의 '+fmt(p.data.value)+'건':''))},animationDuration:650,series:[{type:'graph',layout:'force',roam:true,draggable:true,scaleLimit:{min:.25,max:4},data:nodes,links,categories:[{name:'의원'},{name:'정당'},{name:'위원회'},{name:'법안'}],force:{repulsion:260,gravity:.06,edgeLength:[40,150],layoutAnimation:true},edgeSymbol:['none','none'],lineStyle:{color:'source',opacity:.35,curveness:.12,type:'solid'},label:{show:true,position:'right',color:'#dce3ed',fontSize:11,formatter:p=>p.data.kind==='대표발의 법안'?(p.data.name.length>28?p.data.name.slice(0,28)+'…':p.data.name):p.data.name},emphasis:{focus:'adjacency',lineStyle:{width:2,opacity:.85},label:{show:true,fontSize:13}}}]}),true);
     chart.off('click');
     chart.on('click',p=>{
       if(p.dataType!=='node')return;
@@ -288,7 +288,7 @@ function renderObsidianGraph(el,d) {
   // 색은 예산 프리즘 트리의 파스텔 팔레트(#7cc4ff·#c9a7ff·#ffc27a)를 쓴다: 공동 정책세미나가 적으면 하늘색, 많으면 살구색
   const PASTEL=[[124,196,255],[201,167,255],[255,194,122]];
   const pastelAt=t=>{const seg=t<.5?[0,1,(t)*2]:[1,2,(t-.5)*2];const a=PASTEL[seg[0]],b=PASTEL[seg[1]],u=seg[2];return 'rgb('+a.map((v,i)=>Math.round(v+(b[i]-v)*u)).join(',')+')';};
-  const coStyle=(cos,sem)=>{const t=Math.min(1,Math.log2(1+sem)/6);return {width:+Math.min(0.9+Math.sqrt(cos)*0.35,6).toFixed(2),color:pastelAt(t),opacity:+(0.6+0.3*t).toFixed(2),type:'dashed',dashOffset:0};};
+  const coStyle=(cos,sem)=>{const t=Math.min(1,Math.log2(1+sem)/6);return {width:+Math.min(0.9+Math.sqrt(cos)*0.35,6).toFixed(2),color:pastelAt(t),opacity:+(0.6+0.3*t).toFixed(2),type:'solid'};};
   const addCoLink=(a,b,cos0,sem0)=>{if(a===b)return;const cos=Number(cos0)||0,sem=Number(sem0)||0;if(!allLinks.some(l=>l.kind==='공동 관계'&&((l.source===a&&l.target===b)||(l.source===b&&l.target===a))))allLinks.push({source:a,target:b,kind:'공동 관계',value:Math.log1p(cos+sem),cos,sem,lineStyle:coStyle(cos,sem)});};
   const coMember=code=>{const pm=coPairs.members[code]||{};return addMember({code,name:pm.name||code,party:pm.party||''});};
   const expandCo=code=>{if(!coPairs||!coPairs.members[code])return;const rid=coMember(code);coPairs.members[code].partners.slice(0,10).forEach(([pc,c,sm])=>addCoLink(rid,coMember(pc),c,sm));};
