@@ -861,7 +861,7 @@ async function viewHome() {
       <p class="sub">안건 ${items.length ? items.length + '건' : '공지 전'} · <a href="${esc(n.LINK_URL)}" target="_blank" rel="noopener" style="color:var(--accent)">국회 공지 원문</a></p>`);
   }).catch(() => fill('sched', fail('일정을 불러오지 못했습니다.')));
 
-  api('ncocpgfiaoituanbr', { AGE: 22, pSize: 4, pIndex: 1 }).then(({ rows }) => fill('hvotes', rows.map(voteItem).join('') || '<p class="sub">표결 자료가 없습니다.</p>'))
+  api('ncocpgfiaoituanbr', { AGE: 22, pSize: 3, pIndex: 1 }).then(({ rows }) => fill('hvotes', rows.map(voteItem).join('') || '<p class="sub">표결 자료가 없습니다.</p>'))
     .catch(() => fill('hvotes', fail('표결 자료를 불러오지 못했습니다.')));
   api('TVBPMBILL11', { AGE: 22, pSize: 6, pIndex: 1 }).then(({ rows }) => fill('hbills', rows.map(billItem).join('')))
     .catch(() => fill('hbills', fail('법안 자료를 불러오지 못했습니다.')));
