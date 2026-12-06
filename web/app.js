@@ -1689,6 +1689,7 @@ function posterUrl(r, PM = {}) {
   if (!m || !r.url.startsWith('https://ampos.nanet.go.kr')) return '';
   if (Object.prototype.hasOwnProperty.call(PM, m[1])) {
     const v = PM[m[1]] || '';
+    if (v) return v; // 상세 페이지에서 읽어 둔 표지 원본 주소를 먼저 쓴다
     return `assets/posters/${m[1]}.webp`;
   }
   const d = m[1].slice(4);
