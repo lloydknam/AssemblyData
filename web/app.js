@@ -1844,11 +1844,11 @@ async function viewData(q = '') {
     <input class="f" id="dq" placeholder="API 이름·메뉴로 찾기" value="${esc(q)}"><div id="dl" style="margin-top:12px"></div></div>`;
   const draw = () => {
     const w = document.getElementById('dq').value.trim();
-    fill('dl', c.menus.map(m => {
+    fill('dl', `<div class="dgrid4">` + c.menus.map(m => {
       const items = c.apis.filter(a => a.menu === m.name && (!w || (a.name + a.menu + a.code).includes(w)));
       // 분류별로 접혀 있고, 누르면 그 분류의 API가 펼쳐진다. 검색어가 있으면 맞는 분류는 펼쳐 둔다.
       return items.length ? `<details class="card dfold" ${w ? 'open' : ''}><summary><b>${esc(m.name)}</b><small>${items.length}종</small></summary><div class="dfold-in">${items.map(a => `<a class="item" href="#/api/${E(a.code)}"><span class="r">${badge(pr[a.code])}</span><div class="t" style="font-size:14px">${esc(a.name)}</div><div class="m">${esc(a.code)}</div></a>`).join('')}</div></details>` : '';
-    }).join(''));
+    }).join('') + `</div>`);
   };
   document.getElementById('dq').oninput = draw;
   draw();

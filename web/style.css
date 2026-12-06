@@ -798,3 +798,8 @@ details.dfold>summary::before{content:"";width:7px;height:7px;border-right:2px s
 details.dfold[open]>summary::before{transform:rotate(45deg)}
 details.dfold>summary small{margin-left:auto;color:var(--sub);font-weight:600}
 details.dfold .dfold-in{padding-bottom:8px}
+/* 자료: 분류 4열 (펼친 분류는 한 줄 전체) */
+.dgrid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:start}
+.dgrid4>details.dfold{margin:0}
+.dgrid4>details.dfold[open]{grid-column:1/-1}
+@media (max-width:719px){.dgrid4{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}
