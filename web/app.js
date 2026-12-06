@@ -1124,7 +1124,7 @@ function membersSeat(ms, hid = 'mb-seat') {
   const sw = c => `<i class="sw" style="background:${c}" aria-hidden="true"></i>`;
   const body = parties.map(p => {
     const cs = Object.keys(g[p]).sort((a, b) => g[p][b].length - g[p][a].length);
-    return `<li><details open><summary>${sw(pc(p))}${esc(p)} <small>${cnt(g[p])}석</small></summary><ul>${cs.map(c => {
+    return `<li><details><summary>${sw(pc(p))}${esc(p)} <small>${cnt(g[p])}석</small></summary><ul>${cs.map(c => {
       const list = g[p][c].slice().sort((a, b) => a.HG_NM.localeCompare(b.HG_NM, 'ko'));
       return `<li><details><summary>${esc(shortCmit(c))} <small>${list.length}명</small></summary><div class="mem">${list.map(m => `<a class="chip" href="#/member/${E(m.MONA_CD)}" style="border-color:${pc(p)}">${esc(m.HG_NM)}<small>${esc(m.ORIG_NM)}</small></a>`).join('')}</div></details></li>`;
     }).join('')}</ul></details></li>`;
