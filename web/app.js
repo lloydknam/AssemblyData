@@ -923,21 +923,21 @@ function memSections(t) {
 }
 async function viewMembers(sub = 'list', qp) {
   const ms = await members();
-  const tab = (k, n) => `<button data-t="${k}" class="${sub === k ? 'on' : ''}">${n}</button>`;
+  const SEC = [['list', '목록'], ['rank', '랭킹'], ['region', '지역별'], ['mix', '구성 분석'], ['seat', '의석'], ['network', '관계망']];
   app.innerHTML = `<div class="fade-in">${crumb([{ l: '국회', n: '22대', h: '#/' }, { l: '의원', n: `${ms.length}명` }])}
     <h2 class="page-h">국회의원</h2>
-    <div class="seg" id="mseg">${tab('list', '목록')}${tab('rank', '랭킹')}${tab('region', '지역별')}${tab('mix', '구성 분석')}${tab('seat', '의석')}${tab('network', '관계망')}</div>
-    <div id="mbody"></div></div>`;
-  document.querySelectorAll('#mseg button').forEach(b => b.onclick = () => { location.hash = `#/members/${b.dataset.t}`; });
-  if (sub === 'region') return membersRegion(ms, qp.get('r') || '');
-  if (sub === 'mix') return membersMix(ms);
-  if (sub === 'seat') return membersSeat(ms);
-  if (sub === 'network') { fill('mbody', '<div id="mnetvl"></div>'); import('./visual-lab.js?v=20261206-oc6').then(m => m.renderMemberNetworkBox(document.getElementById('mnetvl'))).catch(() => {}); return; }
-  if (sub === 'rank') return membersRank(ms);
+    ${SEC.map(([k, n]) => `<section class="mpage-sec" id="msec-${k}" aria-labelledby="mh-${k}" style="margin-top:22px"><h2 class="sec-h" id="mh-${k}" style="font-size:var(--fs-lg)">${n}</h2><div id="mb-${k}"></div></section>`).join('')}</div>`;
+  membersRank(ms, 'mb-rank');
+  membersRegion(ms, qp.get('r') || '', 'mb-region');
+  membersMix(ms, 'mb-mix');
+  membersSeat(ms, 'mb-seat');
+  fill('mb-network', '<div id="mnetvl"></div>');
+  import('./visual-lab.js?v=20261206-oc6').then(m => m.renderMemberNetworkBox(document.getElementById('mnetvl'))).catch(() => {});
+  const scrollTo = () => { if (sub !== 'list') document.getElementById('msec-' + sub)?.scrollIntoView({ block: 'start' }); };
   const by = {};
   ms.forEach(m => by[m.POLY_NM] = (by[m.POLY_NM] || 0) + 1);
   let party = qp.get('p') || '', q = qp.get('q') || '';
-  fill('mbody', `${dmapHTML(ms, await hexLayout())}<input class="f" id="mq" placeholder="이름·지역구·위원회로 찾기" value="${esc(q)}">
+  fill('mb-list', `${dmapHTML(ms, await hexLayout())}<input class="f" id="mq" placeholder="이름·지역구·위원회로 찾기" value="${esc(q)}">
     <div class="chips scrollx" id="pch"><button data-p="" class="${party ? '' : 'on'}">전체<small>${ms.length}</small></button>${Object.keys(by).sort((a, b) => by[b] - by[a])
       .map(p => `<button data-p="${esc(p)}" class="${party === p ? 'on' : ''}"><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${pc(p)};margin-right:5px"></i>${esc(p)}<small>${by[p]}</small></button>`).join('')}</div>
     <nav class="ixbar" id="mix" aria-label="이름 첫 글자로 건너뛰기"></nav>
@@ -963,9 +963,10 @@ async function viewMembers(sub = 'list', qp) {
   document.getElementById('mq').oninput = e => { q = e.target.value.trim(); draw(); };
   document.querySelectorAll('#pch button').forEach(b => b.onclick = () => { party = b.dataset.p; document.querySelectorAll('#pch button').forEach(x => x.classList.toggle('on', x === b)); draw(); });
   draw();
+  scrollTo();
 }
 // 의석 트리 (국회지도 '의석'에서 옮김): 22대 국회 → 정당 → 대표 위원회 → 의원. 접었다 펼치는 가지형 트리
-function membersSeat(ms) {
+function membersSeat(ms, hid = 'mb-seat') {
   const g = {};
   ms.forEach(m => { const p = m.POLY_NM, c = m.CMIT_LIST[0] || '미배정'; g[p] = g[p] || {}; (g[p][c] = g[p][c] || []).push(m); });
   const cnt = o => Object.values(o).reduce((s, l) => s + l.length, 0);
@@ -978,12 +979,12 @@ function membersSeat(ms) {
       return `<li><details><summary>${esc(shortCmit(c))} <small>${list.length}명</small></summary><div class="mem">${list.map(m => `<a class="chip" href="#/member/${E(m.MONA_CD)}" style="border-color:${pc(p)}">${esc(m.HG_NM)}<small>${esc(m.ORIG_NM)}</small></a>`).join('')}</div></details></li>`;
     }).join('')}</ul></details></li>`;
   }).join('');
-  fill('mbody', `<p class="how">정당을 펼치면 위원회가, 위원회를 펼치면 의원이 나옵니다. 위원회는 의원의 첫 번째 상임위 기준입니다.</p>
+  fill(hid, `<p class="how">정당을 펼치면 위원회가, 위원회를 펼치면 의원이 나옵니다. 위원회는 의원의 첫 번째 상임위 기준입니다.</p>
     <section class="card ttree" aria-label="22대 국회 의석 트리"><details open><summary>${sw('var(--accent)')}<b>22대 국회</b> <small>${ms.length}석</small></summary><ul>${body}</ul></details></section>
     <p class="notice">출처: 열린국회정보 국회의원 인적사항(소속 정당·상임위)</p>`);
 }
-async function membersRank(ms) {
-  fill('mbody', `<section class="card"><h2 class="sec-h">대표발의 레이스 <small>달이 지날수록 누가 법안을 많이 냈는지</small></h2><div id="race">${skel(6)}</div></section>
+async function membersRank(ms, hid = 'mb-rank') {
+  fill(hid, `<section class="card"><h2 class="sec-h">대표발의 레이스 <small>달이 지날수록 누가 법안을 많이 냈는지</small></h2><div id="race">${skel(6)}</div></section>
     <div class="grid2"><section class="card"><h2>본회의 출석률 <small>낮은 순</small></h2><div id="rk-att">${skel(6)}</div></section>
       <section class="card"><h2>당 다수 의견과 다르게 투표 <small>많은 순</small></h2><div id="rk-dis">${skel(6)}</div></section></div>
     <div class="toolbar">${dlBtn('mstat', '의원별 표결·발의 통계 CSV')}</div>
@@ -1044,12 +1045,12 @@ function dmapHTML(ms, L) {
   const vac = L.map.vacant.map(k => `<span class="hx vac" style="${cell(k)}" title="${esc(k.split('-')[1])} 공석"><em>공석</em></span>`).join('');
   return `<section class="card dmap" aria-labelledby="dmh"><h2 class="sec-h" id="dmh">지역구 의원 먼저 고르기 <small>얼굴을 누르면 의원 카드</small></h2><div class="hmap" style="padding-top:${(Hu / Wu * 100).toFixed(3)}%"><div class="hmap-in">${hexes}${vac}</div></div><p class="how">육각형 하나가 지역구 하나입니다. 위치는 지도를 육각형으로 옮긴 것이라 실제 경계와는 다릅니다. 테두리 색은 정당이고, 회색은 공석입니다. 비례대표와 정당별 목록은 아래에 그대로 있습니다.</p></section>`;
 }
-function membersRegion(ms, pickR) {
+function membersRegion(ms, pickR, hid = 'mb-region') {
   const by = {};
   ms.forEach(m => (by[sidoOf(m.ORIG_NM)] = by[sidoOf(m.ORIG_NM)] || []).push(m));
   const keys = SIDO.filter(s => by[s]).concat(Object.keys(by).filter(k => !SIDO.includes(k)));
   const mx = Math.max(...keys.map(k => by[k].length));
-  fill('mbody', `<div class="tiles">${keys.map(k => {
+  fill(hid, `<div class="tiles">${keys.map(k => {
     const list = by[k];
     const lead = Object.entries(list.reduce((a, m) => (a[m.POLY_NM] = (a[m.POLY_NM] || 0) + 1, a), {})).sort((a, b) => b[1] - a[1])[0][0];
     return `<a class="rtile${pickR === k ? ' on' : ''}" href="#/members/region?r=${E(k)}" style="background:linear-gradient(160deg,${pc(lead)}${Math.round(30 + 50 * list.length / mx).toString(16)},var(--card) 80%)"><b>${esc(k)}</b><span>${list.length}</span></a>`;
@@ -1072,10 +1073,10 @@ const DIMS = {
   정당: m => m.POLY_NM, 선수: m => m.REELE_GBN_NM, 성별: m => m.SEX_GBN_NM === '여' ? '여성' : '남성', 연령대: age,
   선출: m => m.ELECT_GBN_NM, 지역: m => sidoOf(m.ORIG_NM), 위원회: m => shortCmit(m.CMIT_LIST[0] || '미배정'),
 };
-function membersMix(ms) {
+function membersMix(ms, hid = 'mb-mix') {
   let rowD = '위원회', colD = '정당';
   const sel = (id, v) => `<select class="f" id="${id}" style="max-width:160px;display:inline-block">${Object.keys(DIMS).map(k => `<option${k === v ? ' selected' : ''}>${k}</option>`).join('')}</select>`;
-  fill('mbody', `<section class="card"><h2>구성 분석 <small>두 기준으로 299명을 나눠 봅니다</small></h2>
+  fill(hid, `<section class="card"><h2>구성 분석 <small>두 기준으로 299명을 나눠 봅니다</small></h2>
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${sel('rd', rowD)}<span class="sub">별로</span>${sel('cd', colD)}<span class="sub">비율</span></div>
     <div id="mix" style="margin-top:12px"></div></section>`);
   const palette = ['#28cc95', '#4c8dff', '#f0527f', '#facc15', '#b56cf0', '#ff8a3d', '#2dd4bf', '#8a909c', '#e0457b', '#a3e635'];
