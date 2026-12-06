@@ -1797,7 +1797,7 @@ async function viewCmits() {
     const byRate = list.slice().sort((a, b) => pct(b.proc, b.rcp) - pct(a.proc, a.rcp));
     const cmp = `<section class="card"><h2 class="sec-h">처리율 비교 <small>접수된 의안 가운데 처리한 비율 · 오른쪽 숫자는 계류</small></h2>${byRate.map(c => `<a class="brow" href="#/cmit/${E(c.name)}"><span class="l">${esc(c.short)}</span><div class="bar"><i data-w="${pct(c.proc, c.rcp)}"></i></div><b>${pct(c.proc, c.rcp)}%</b><small class="sub num" style="flex:0 0 52px;text-align:right">${fmt(c.rsvt)}</small></a>`).join('')}</section>`;
     const pendBox = `<section class="card"><h2 class="sec-h">계류 법안 <small>위원회에 계류 중인 의안 수 · 진할수록 처리율이 낮음 · 누르면 위원회</small></h2><div class="stage" id="cpendmap">${skel(3)}</div></section>`;
-    const viz = `<section class="card"><h2 class="sec-h">언제 어느 위원회에 법안이 몰렸나 <small>달마다 발의 건수 · 진할수록 많음 · 누르면 그 위원회 법안</small></h2><div id="cheat">${skel(4)}</div></section>
+    const viz = `<div class="grid2 cmit-viz-pair"><section class="card"><h2 class="sec-h">언제 어느 위원회에 법안이 몰렸나 <small>달마다 발의 건수 · 진할수록 많음 · 누르면 그 위원회 법안</small></h2><div id="cheat">${skel(4)}</div></section><div id="cmit-duration-median"></div></div>
       <section class="card"><h2 class="sec-h">처리까지 걸린 날 <small>처리된 법안 기준 · 상자는 가운데 절반, 가운데 선은 중앙값</small></h2><div id="cbox">${skel(4)}</div></section>`;
     fill('cl', cmp + pendBox + viz + `<div class="grid2">${list.map(c => {
       const mem = ms.filter(m => m.CMIT_LIST.includes(c.name));
@@ -1808,6 +1808,7 @@ async function viewCmits() {
     }).join('')}</div><p class="notice">출처: 열린국회정보 처리 의안통계(위원회별) · 국회의원 인적사항(소속 위원회) · 의안 목록(매일 갱신)</p>`);
     pendTreemap('cpendmap').catch(() => fill('cpendmap', '<p class="sub">계류 법안 집계를 불러오지 못했습니다.</p>'));
     billsLite().then(B => { g2CmitHeat('cheat', B); g2ProcBox('cbox', B); }).catch(() => { fill('cheat', '<p class="sub">집계를 준비하고 있습니다.</p>'); fill('cbox', ''); });
+    import('./visual-lab.js?v=20261206-cmit-duration').then(m => m.renderCommitteeDurationBox(document.getElementById('cmit-duration-median'))).catch(() => fill('cmit-duration-median', '<p class="sub">위원회별 처리기간 차트를 불러오지 못했습니다.</p>'));
   } catch (e) { fill('cl', fail('위원회 자료를 불러오지 못했습니다.')); }
 }
 async function viewCmit(name) {
