@@ -924,7 +924,7 @@ async function viewHome() {
     <section class="card"><h2 class="sec-h">새로 발의된 법안<a class="more" href="#/bills">법안 찾기 ›</a></h2><div id="hbills">${skel(5)}</div></section></div>`;
   homePolicyFlow(fill);
   homeCalendar(fill);
-  import('./visual-lab.js?v=20261206-oc19').then(async m => { await m.renderBillFlowBox(document.getElementById('hflowvl')); await m.renderActivityBox(document.getElementById('hact')); }).catch(() => {});
+  import('./visual-lab.js?v=20261206-oc20').then(async m => { await m.renderBillFlowBox(document.getElementById('hflowvl')); await m.renderActivityBox(document.getElementById('hact')); }).catch(() => {});
 
   members().then(ms => {
     const by = {};
@@ -1027,14 +1027,14 @@ async function viewMembers(sub = 'list', qp) {
   app.innerHTML = `<div class="fade-in">${crumb([{ l: '국회', n: '22대', h: '#/' }, { l: '의원', n: `${ms.length}명` }])}
     <h2 class="page-h">국회의원</h2>
     ${SEC.map(([k, n]) => `<section class="mpage-sec" id="msec-${k}" aria-labelledby="mh-${k}" style="margin-top:22px"><h2 class="sec-h" id="mh-${k}" style="font-size:var(--fs-lg)">${n}</h2><div id="mb-${k}"></div></section>`).join('')}</div>`;
-  import('./visual-lab.js?v=20261206-oc19').then(m => m.renderObsidianBox(document.getElementById('mb-obs'))).catch(() => {});
+  import('./visual-lab.js?v=20261206-oc20').then(m => m.renderObsidianBox(document.getElementById('mb-obs'))).catch(() => {});
   membersRank(ms, 'mb-rank');
   membersRegion(ms, qp.get('r') || '', 'mb-region');
-  import('./visual-lab.js?v=20261206-oc19').then(m => m.renderRegionBox(document.getElementById('mb-regionvl'))).catch(() => {});
+  import('./visual-lab.js?v=20261206-oc20').then(m => m.renderRegionBox(document.getElementById('mb-regionvl'))).catch(() => {});
   membersMix(ms, 'mb-mix');
   membersSeat(ms, 'mb-seat');
   fill('mb-network', '<div id="mnetvl"></div>');
-  import('./visual-lab.js?v=20261206-oc19').then(m => m.renderMemberNetworkBox(document.getElementById('mnetvl'))).catch(() => {});
+  import('./visual-lab.js?v=20261206-oc20').then(m => m.renderMemberNetworkBox(document.getElementById('mnetvl'))).catch(() => {});
   const scrollTo = () => { if (sub !== 'list') document.getElementById('msec-' + sub)?.scrollIntoView({ block: 'start' }); };
   const by = {};
   ms.forEach(m => by[m.POLY_NM] = (by[m.POLY_NM] || 0) + 1);
@@ -1314,7 +1314,7 @@ async function viewBills(qp) {
     <section class="card"><h2 class="sec-h">22대 법안은 어떻게 되었나 <small>지금까지 들어온 의안 전체</small></h2><div id="bfate">${skel(3)}</div><h3 class="h3">누가 내서, 어느 위원회를 거쳐, 어떻게 끝났나</h3><p class="how">띠 굵기는 법안 수입니다. 띠나 막대에 손가락을 대면 숫자가 나옵니다.</p><div id="bsankey">${skel(4)}</div></section></div>`;
   { const f = document.getElementById('bfold'); if (f && matchMedia('(min-width: 720px)').matches) f.open = true; }
   billFlow(st.k, hrefOf);
-  import('./visual-lab.js?v=20261206-oc19').then(async m => { await m.renderBillTrendBox(document.getElementById('btrendvl')); await m.renderDurationBox(document.getElementById('bdurvl')); await m.renderBillKeywordBox(document.getElementById('bkeyvl')); }).catch(() => {});
+  import('./visual-lab.js?v=20261206-oc20').then(async m => { await m.renderBillTrendBox(document.getElementById('btrendvl')); await m.renderDurationBox(document.getElementById('bdurvl')); await m.renderBillKeywordBox(document.getElementById('bkeyvl')); }).catch(() => {});
   billsLite().then(B => {
     const t = {}; B.rows.forEach(r => { const k = r.res || '계류'; t[k] = (t[k] || 0) + 1; });
     const order = Object.entries(t).sort((a, b) => b[1] - a[1]);

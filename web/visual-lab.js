@@ -22,7 +22,7 @@ async function load() {
     const committees = String(x.CMIT_NM || '').split(',').map(s=>s.trim()).filter(Boolean);
     return {...x, committees};
   });
-  const bills = (b.rows || []).map(r => ({date:String(r[0]||''),committee:b.dicts.c?.[r[1]]||'위원회 미정',result:b.dicts.r?.[r[2]]||'결과 미기재',proposer:r[3]||'',kind:b.dicts.k?.[r[4]]||'기타',processed:String(r[5]||''),id:r[6]||'',title:r[7]||''}));
+  const bills = (b.rows || []).map(r => ({date:String(r[0]||''),committee:b.dicts.c?.[r[1]]||'위원회 미정',result:b.dicts.r?.[r[2]]||'계류 (결과 없음)',proposer:r[3]||'',kind:b.dicts.k?.[r[4]]||'기타',processed:String(r[5]||''),id:r[6]||'',title:r[7]||''}));
   const voteMembers = v.members || [], voteBills = (v.bills || []).filter(x=>x.v);
   const billCount = {};
   bills.forEach(x=>{if(x.proposer)billCount[x.proposer]=(billCount[x.proposer]||0)+1;});
