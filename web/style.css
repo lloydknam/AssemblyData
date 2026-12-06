@@ -773,3 +773,19 @@ footer .vcount .hits{display:inline-block;line-height:0}
 .pf b{font-size:13px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .pf small{font-size:11px;color:var(--sub)}
 @media (prefers-reduced-motion:reduce){.pflow-vp{overflow-x:auto;mask-image:none}.pf-run{animation:none}.pf-track[aria-hidden]{display:none}}
+
+/* 의원 › 의석: 가지형 트리 (정당 → 위원회 → 의원) */
+.ttree{padding-top:10px}
+.ttree ul{list-style:none;margin:0;padding:0 0 0 20px;border-left:1px solid var(--line)}
+.ttree>details>ul{margin-top:2px}
+.ttree li{position:relative;padding:4px 0}
+.ttree li::before{content:"";position:absolute;left:-20px;top:17px;width:16px;border-top:1px solid var(--line)}
+.ttree summary{cursor:pointer;display:flex;align-items:center;gap:8px;min-height:36px;list-style:none;font-weight:700}
+.ttree summary::-webkit-details-marker{display:none}
+.ttree summary::before{content:"";width:6px;height:6px;border-right:2px solid var(--sub);border-bottom:2px solid var(--sub);transform:rotate(-45deg);flex:none;transition:transform .15s}
+.ttree details[open]>summary::before{transform:rotate(45deg)}
+.ttree .sw{width:10px;height:10px;border-radius:50%;flex:none}
+.ttree small{font-weight:600;color:var(--sub)}
+.ttree .mem{display:flex;flex-wrap:wrap;gap:6px;padding:6px 0 4px 4px}
+.ttree .chip{display:inline-flex;align-items:baseline;gap:4px;border:1.5px solid var(--line);border-radius:999px;padding:4px 10px;font-size:13px;color:var(--ink);text-decoration:none;min-height:32px}
+.ttree .chip small{font-size:11px}

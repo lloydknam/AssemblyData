@@ -814,7 +814,7 @@ async function viewHome() {
     </div>
     ${entry}
     <div class="grid2" style="margin-top:14px">
-      <section class="card"><h2 class="sec-h">의석 분포<a class="more" href="#/prism">국회지도 ›</a></h2><div id="seats">${skel(4)}</div></section>
+      <section class="card"><h2 class="sec-h">의석 분포<a class="more" href="#/members/seat">의석 ›</a></h2><div id="seats">${skel(4)}</div></section>
       <section class="card"><h2 class="sec-h">계류 법안이 많은 위원회<a class="more" href="#/cmits">위원회 ›</a></h2><div id="hcmit">${skel(5)}</div></section>
     </div>
     <section class="card" style="margin-top:14px"><h2 class="sec-h">의안 흐름 <small>달마다 발의된 의안(누가 냈나)과 처리된 의안</small><span class="more" id="tupd"></span></h2>
@@ -923,11 +923,12 @@ async function viewMembers(sub = 'list', qp) {
   const tab = (k, n) => `<button data-t="${k}" class="${sub === k ? 'on' : ''}">${n}</button>`;
   app.innerHTML = `<div class="fade-in">${crumb([{ l: '국회', n: '22대', h: '#/' }, { l: '의원', n: `${ms.length}명` }])}
     <h2 class="page-h">국회의원</h2>
-    <div class="seg" id="mseg">${tab('list', '목록')}${tab('rank', '랭킹')}${tab('region', '지역별')}${tab('mix', '구성 분석')}</div>
+    <div class="seg" id="mseg">${tab('list', '목록')}${tab('rank', '랭킹')}${tab('region', '지역별')}${tab('mix', '구성 분석')}${tab('seat', '의석')}</div>
     <div id="mbody"></div></div>`;
   document.querySelectorAll('#mseg button').forEach(b => b.onclick = () => { location.hash = `#/members/${b.dataset.t}`; });
   if (sub === 'region') return membersRegion(ms, qp.get('r') || '');
   if (sub === 'mix') return membersMix(ms);
+  if (sub === 'seat') return membersSeat(ms);
   if (sub === 'rank') return membersRank(ms);
   const by = {};
   ms.forEach(m => by[m.POLY_NM] = (by[m.POLY_NM] || 0) + 1);
@@ -958,6 +959,24 @@ async function viewMembers(sub = 'list', qp) {
   document.getElementById('mq').oninput = e => { q = e.target.value.trim(); draw(); };
   document.querySelectorAll('#pch button').forEach(b => b.onclick = () => { party = b.dataset.p; document.querySelectorAll('#pch button').forEach(x => x.classList.toggle('on', x === b)); draw(); });
   draw();
+}
+// 의석 트리 (국회지도 '의석'에서 옮김): 22대 국회 → 정당 → 대표 위원회 → 의원. 접었다 펼치는 가지형 트리
+function membersSeat(ms) {
+  const g = {};
+  ms.forEach(m => { const p = m.POLY_NM, c = m.CMIT_LIST[0] || '미배정'; g[p] = g[p] || {}; (g[p][c] = g[p][c] || []).push(m); });
+  const cnt = o => Object.values(o).reduce((s, l) => s + l.length, 0);
+  const parties = Object.keys(g).sort((a, b) => cnt(g[b]) - cnt(g[a]));
+  const sw = c => `<i class="sw" style="background:${c}" aria-hidden="true"></i>`;
+  const body = parties.map(p => {
+    const cs = Object.keys(g[p]).sort((a, b) => g[p][b].length - g[p][a].length);
+    return `<li><details open><summary>${sw(pc(p))}${esc(p)} <small>${cnt(g[p])}석</small></summary><ul>${cs.map(c => {
+      const list = g[p][c].slice().sort((a, b) => a.HG_NM.localeCompare(b.HG_NM, 'ko'));
+      return `<li><details><summary>${esc(shortCmit(c))} <small>${list.length}명</small></summary><div class="mem">${list.map(m => `<a class="chip" href="#/member/${E(m.MONA_CD)}" style="border-color:${pc(p)}">${esc(m.HG_NM)}<small>${esc(m.ORIG_NM)}</small></a>`).join('')}</div></details></li>`;
+    }).join('')}</ul></details></li>`;
+  }).join('');
+  fill('mbody', `<p class="how">정당을 펼치면 위원회가, 위원회를 펼치면 의원이 나옵니다. 위원회는 의원의 첫 번째 상임위 기준입니다.</p>
+    <section class="card ttree" aria-label="22대 국회 의석 트리"><details open><summary>${sw('var(--accent)')}<b>22대 국회</b> <small>${ms.length}석</small></summary><ul>${body}</ul></details></section>
+    <p class="notice">출처: 열린국회정보 국회의원 인적사항(소속 정당·상임위)</p>`);
 }
 async function membersRank(ms) {
   fill('mbody', `<section class="card"><h2 class="sec-h">대표발의 레이스 <small>달이 지날수록 누가 법안을 많이 냈는지</small></h2><div id="race">${skel(6)}</div></section>
@@ -1726,41 +1745,6 @@ function squarify(vals, Wd, H) {
   return out;
 }
 const tint = (hex, k) => { const n = parseInt(hex.slice(1), 16); const r = n >> 16, g = n >> 8 & 255, b = n & 255; const m = v => Math.round(v + (255 - v) * k); return `rgb(${m(r)},${m(g)},${m(b)})`; };
-async function viewPrism(parts) {
-  if (parts[1] === 'bill') { location.replace('#/cmits'); return; } // 계류 법안은 위원회 화면으로 옮겼다
-  if (parts[1] === 'vote') { location.replace('#/votes'); return; } // 투표 지도는 표결 화면으로 옮겼다
-  const mode = 'seat';
-  const path = parts.slice(2).map(decodeURIComponent);
-  const seg = `<div class="seg"><button class="${mode === 'seat' ? 'on' : ''}" onclick="location.hash='#/prism/seat'" title="정당 › 위원회 › 의원 순서로 들어갑니다">의석</button></div>`;
-  app.innerHTML = `<div class="fade-in"><div id="pc"></div>${seg}<div class="stage" id="stage"></div><div class="chips ptiny" id="ptiny"></div><p class="notice" id="pn"></p></div>`;
-  const stage = document.getElementById('stage');
-  const draw = (nodes, href, colorOf, label) => {
-    const Wd = stage.clientWidth, H = stage.clientHeight;
-    const rects = squarify(nodes.map(n => n.v), Wd, H), tiny = [];
-    stage.innerHTML = nodes.map((n, i) => {
-      const [x, y, w, h] = rects[i];
-      // 이름이 들어가지 않는 작은 타일은 글자를 숨기고 아래 칩으로 이름을 보여 준다
-      const size = w * h > 40000 ? 'big' : w < 44 || h < 26 ? 'tiny' : w < 70 || h < 40 ? 'mini' : '';
-      if (size === 'tiny') tiny.push(i);
-      return `<a class="tile ${size}" href="${href(n)}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;background:${colorOf(n, i)};animation-delay:${Math.min(i * 18, 500)}ms" title="${esc(n.name)} ${esc(label(n))}" aria-label="${esc(n.name)} ${esc(label(n))}"><b>${esc(n.name)}</b><span>${esc(label(n))}</span></a>`;
-    }).join('');
-    fill('ptiny', tiny.length ? `<small>작은 칸</small>${tiny.map(i => `<a href="${href(nodes[i])}"><i class="dot" style="background:${colorOf(nodes[i], i)}"></i>${esc(nodes[i].name)} <small>${esc(label(nodes[i]))}</small></a>`).join('')}` : '');
-  };
-  const base = `#/prism/${mode}`;
-  const ms = await members();
-  let pool = ms, levels = [{ l: '국회', n: `22대 ${ms.length}석`, h: base }];
-  const [party, cmit] = path;
-  if (party) { pool = pool.filter(m => m.POLY_NM === party); levels.push({ l: '정당', n: `${party} ${pool.length}`, h: `${base}/${E(party)}` }); }
-  if (cmit) { pool = pool.filter(m => (m.CMIT_LIST[0] || '미배정') === cmit); levels.push({ l: '위원회', n: `${shortCmit(cmit)} ${pool.length}` }); }
-  levels[levels.length - 1].h = '';
-  fill('pc', crumb(levels));
-  fill('pn', '타일 크기는 의석 수입니다. 정당 → 위원회(대표 상임위) → 의원 순서로 눌러 들어갑니다. 위의 경로를 눌러 되돌아갈 수 있습니다.');
-  const group = f => { const g = {}; pool.forEach(m => (g[f(m)] = g[f(m)] || []).push(m)); return Object.entries(g).map(([name, l]) => ({ name, list: l, v: l.length })).sort((a, b) => b.v - a.v); };
-  if (!party) draw(group(m => m.POLY_NM), n => `${base}/${E(n.name)}`, n => pc(n.name), n => `${n.v}석`);
-  else if (!cmit) draw(group(m => m.CMIT_LIST[0] || '미배정'), n => `${base}/${E(party)}/${E(n.name)}`, (n, i) => tint(pc(party), .15 + (i % 4) * .12), n => `${n.v}명`);
-  else draw(pool.map(m => ({ name: m.HG_NM, v: 1, m })), n => `#/member/${E(n.m.MONA_CD)}`, (n, i) => tint(pc(party), .2 + (i % 3) * .12), n => `${n.m.ORIG_NM} · ${n.m.REELE_GBN_NM}`);
-}
-
 /* ================= 8. AI ================= */
 const STOP = new Set(['관련', '법안', '법률안', '의안', '어느', '어떤', '무엇', '뭐', '누구', '누구야', '몇', '많이', '많아', '많은', '있나', '있나요', '있어', '있는', '알려줘', '알려', '주세요', '현황', '대한', '관한', '위원회', '위원', '국회', '얼마나', '최근', '요즘', '언제', '어디', '정리', '해줘', '보여줘', '의원', '어떻게', '했어', '했나', '지금']);
 // 법안 이름에 실제로 쓰이는 말로 넓혀 찾는다
@@ -1983,7 +1967,7 @@ function route() {
     if (a === 'cmits') return viewCmits();
     if (a === 'policy') return viewPolicy(qp);
     if (a === 'cmit') return viewCmit(b);
-    if (a === 'prism') return viewPrism(parts);
+    if (a === 'prism') { location.replace('#/members/seat'); return; } // 국회지도는 의원 메뉴(의석)로 옮겼다
     if (a === 'ai') return viewAi();
     if (a === 'analysis') return import('./analysis.js').then(({ renderAnalysis }) => renderAnalysis(app));
     if (a === 'insights') return import('./deep-insights.js').then(({ renderDeepInsights }) => renderDeepInsights(app));
