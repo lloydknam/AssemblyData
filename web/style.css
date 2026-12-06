@@ -990,3 +990,11 @@ button.g{min-height:24px;padding:2px 4px}
 @media(min-width:721px){
   nav#tabs{justify-content:center!important;margin-left:auto;margin-right:auto}
 }
+
+/* 국회 활동 펄스: 미처리 법안 잔고 */
+.hpulse .hp-balance{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:6px 0 2px;padding:8px 11px;border-radius:9px;background:var(--card2)}
+.hpulse .hp-balance span{font-size:12px;color:var(--sub)}
+.hpulse .hp-balance strong{font-size:23px;line-height:1.1;color:#55e2b1;font-variant-numeric:tabular-nums}
+.hpulse .hp-balance strong small{font-size:11px;margin-left:3px;color:var(--sub)}
+.hpulse .hp-stock{display:block;width:100%;height:150px;max-height:150px;margin:0}
+@media(max-width:640px){.hpulse .hp-balance{padding:6px 9px}.hpulse .hp-balance strong{font-size:20px}.hpulse .hp-stock{height:132px;max-height:132px}}
