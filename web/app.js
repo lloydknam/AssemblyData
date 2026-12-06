@@ -1828,7 +1828,7 @@ async function viewCmits() {
     const [cs, ms] = await Promise.all([cmitStats(), members()]);
     const list = cs.filter(c => c.rsvt > 0 || ms.some(m => m.CMIT_LIST.includes(c.name))).sort((a, b) => b.rcp - a.rcp);
     const byRate = list.slice().sort((a, b) => pct(b.proc, b.rcp) - pct(a.proc, a.rcp));
-    const cmp = `<section class="card"><h2 class="sec-h">처리율 비교 <small>접수된 의안 가운데 처리한 비율 · 오른쪽 숫자는 계류</small></h2>${byRate.map(c => `<a class="brow" href="#/cmit/${E(c.name)}"><span class="l">${esc(c.short)}</span><div class="bar"><i data-w="${pct(c.proc, c.rcp)}"></i></div><b>${pct(c.proc, c.rcp)}%</b><small class="sub num" style="flex:0 0 190px;text-align:right">처리 ${fmt(c.proc)} / 접수 ${fmt(c.rcp)} · 계류 ${fmt(c.rsvt)}</small></a>`).join('')}</section>`;
+    const cmp = `<section class="card"><h2 class="sec-h">처리율 비교 <small>접수된 의안 가운데 처리한 비율 · 오른쪽 숫자는 계류</small></h2>${byRate.map(c => `<a class="brow" href="#/cmit/${E(c.name)}"><span class="l">${esc(c.short)}</span><div class="bar"><i data-w="${pct(c.proc, c.rcp)}"></i></div><b>${pct(c.proc, c.rcp)}%</b><small class="sub num cmit-note">처리 ${fmt(c.proc)} / 접수 ${fmt(c.rcp)} · 계류 ${fmt(c.rsvt)}</small></a>`).join('')}</section>`;
     const viz = `<div class="grid2 cmit-viz-pair"><section class="card"><h2 class="sec-h">언제 어느 위원회에 법안이 몰렸나 <small>달마다 발의 건수 · 진할수록 많음 · 누르면 그 위원회 법안</small></h2><div id="cheat">${skel(4)}</div></section><section class="card"><h2 class="sec-h">처리까지 걸린 날 <small>처리된 법안 기준 · 상자는 가운데 절반, 가운데 선은 중앙값</small></h2><div id="cbox">${skel(4)}</div></section></div>
       <div id="cmit-duration-median"></div>`;
     const PASTEL = ['#f6b8a6', '#f9d3a4', '#f5c2cf', '#fbe2a6', '#f8c9b8', '#f4d1e0', '#fde6b8', '#f2b9b2'];
