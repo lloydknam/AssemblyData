@@ -836,7 +836,10 @@ details.dfold .dfold-in{padding-bottom:8px}
 
 /* 개발자 메뉴 오른쪽 위 첨자: 로고의 아이콘 부분만 잘라 보여준다 */
 nav#tabs a sup.nav-lab{display:inline-block;vertical-align:super;font-size:0;line-height:0;margin-left:2px}
-nav#tabs a sup.nav-lab img{display:block;width:14px;height:14px;object-fit:cover;object-position:0 50%;border-radius:3px}
+nav#tabs a sup.nav-lab svg{display:block;stroke:var(--accent)}
 
 /* 모바일 헤더 검색창: placeholder가 잘리지 않도록 글자 크기를 줄인다 */
 @media(max-width:480px){#gq::placeholder{font-size:13px}}
+
+/* 개발자 메뉴 첨자: 플라스크 아이콘 */
+nav#tabs a sup.nav-lab svg{stroke:var(--accent)}
