@@ -452,6 +452,16 @@ export const renderMemberNetworkBox=h=>renderBillBox(h,'network');
 export const renderActivityBox=h=>renderBillBox(h,'activity');
 export const renderRegionBox=h=>renderBillBox(h,'region');
 export const renderDurationBox=h=>renderBillBox(h,'duration');
+export async function renderObsidianBox(host) {
+  host.innerHTML='<div class="ad-panel">관계 그래프를 불러오는 중입니다…</div>';
+  try{
+    await ensureEcharts();
+    const d=await load();
+    renderObsidianGraph(host,{...d,bills:d.bills});
+  }catch(e){
+    host.innerHTML='<div class="vl-error"><b>관계 그래프를 불러오지 못했습니다.</b><p>'+esc(e.message||e)+'</p></div>';
+  }
+}
 export async function renderVisualLab(app) {
   dispose();app.innerHTML=shell();
   const host=$('#vl-stage',app);
