@@ -1044,3 +1044,5 @@ section.card,.vl-card{position:relative}
 
 /* PC 점검: 오늘 화면의 선거 카드 3장을 한 줄에 (빈 칸 제거) */
 @media (min-width:1100px){.lead2{grid-template-columns:repeat(3,minmax(0,1fr))}.lead2>section{margin-top:0 !important}}
+.ob-controls label.ob-toggle{display:flex;align-items:center;gap:6px;flex:0 0 auto;white-space:nowrap;font-size:12px;color:var(--sub);font-weight:700;height:38px}
+.ob-controls label.ob-toggle input{width:16px;height:16px;margin:0;accent-color:#39d6a0}
