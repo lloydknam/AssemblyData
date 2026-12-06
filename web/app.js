@@ -954,13 +954,12 @@ async function viewHome() {
     <div class="grid2 lead2">
       <section class="card lead"><h2 class="sec-h">최근 본회의 표결</h2><div id="hvotes">${skel(4)}</div></section>
       <section class="card" style="margin-top:14px"><h2 class="sec-h">본회의 표결 <small>22대 전체 표결 분포 · 점을 누르면 법안</small></h2><p class="how">가로는 날짜, 세로는 찬성 비율입니다. 아래로 갈수록 반대·기권이 많았던 표결입니다. 큰 점은 이견이 큰 표결입니다.</p><div id="today-vsc">${skel(5)}</div><div class="legend" id="today-vleg"></div></section>
-      <section class="card"><h2 class="sec-h">다음 본회의</h2><div id="sched">${skel(3)}</div></section>
     </div>
-    <section class="card" style="margin-top:14px"><h2 class="sec-h">국회 일정 캘린더<small>본회의·상임위원회 일정 · 날짜를 누르면 팝업 차트</small></h2><div id="hcal">${skel(4)}</div></section>
-    <div class="grid2" style="margin-top:14px">
+        <div class="grid2" style="margin-top:14px">
       <section class="card"><h2 class="sec-h">의석 분포<a class="more" href="#/members/seat">의석 ›</a></h2><div id="seats">${skel(4)}</div></section>
       <section class="card"><h2 class="sec-h">계류 법안이 많은 위원회<a class="more" href="#/cmits">위원회 ›</a></h2><div id="hcmit">${skel(5)}</div></section>
     </div>
+<section class="card" style="margin-top:14px"><h2 class="sec-h">국회 일정 캘린더<small>본회의·상임위원회 일정 · 날짜를 누르면 팝업 차트</small></h2><div class="next-plen"><h3 class="np-h">다음 본회의</h3><div id="sched">${skel(3)}</div></div><div id="hcal">${skel(4)}</div></section>
     <section class="card" style="margin-top:14px"><h2 class="sec-h">의안 흐름 <small>달마다 발의된 의안(누가 냈나)과 처리된 의안</small><span class="more" id="tupd"></span></h2>
       <p class="how">점에 손가락을 대면 그달 숫자가 나옵니다. 아래 막대 양끝을 끌면 기간을 넓히거나 좁힐 수 있습니다.</p><div id="trend">${skel(4)}</div></section>
     <section class="card" style="margin-top:14px"><h2 class="sec-h">발의·소관위·처리결과 흐름<small>차트마다 기간·위원회·정당 필터가 따로 있습니다</small></h2><div id="hflowvl">${skel(3)}</div></section>
