@@ -9,7 +9,7 @@
 
 사용: ASSEMBLY_KEY=... python collector/cosponsor.py  (병렬: MODE=fetch SHARD=0..4 NSHARDS=5, 이후 MODE=build)
 """
-import gzip, itertools, json, os, sys, time, urllib.parse, urllib.request
+import gzip, itertools, json, os, re, sys, time, urllib.parse, urllib.request
 from datetime import datetime, timezone
 
 BASE = "https://open.assembly.go.kr/portal/openapi/"
@@ -80,6 +80,36 @@ def save_gz(name, doc):
     os.replace(tmp, path)
 
 
+SEMINAR_HOST = re.compile(r"([^,()]+?) 의원실\(")
+
+
+def build_seminar():
+    """정책세미나 주최 의원실 목록에서 공동주최 의원 쌍을 센다 (주최 표기: '이름 의원실(정당, 지역)')."""
+    members = load_gz("nwvrqwxyaytdsfvhu.json.gz", {"rows": []})["rows"]
+    name_codes = {}
+    for m in members:
+        name_codes.setdefault(str(m.get("HG_NM", "")).strip(), set()).add(str(m.get("MONA_CD", "")).strip())
+    policy = load_gz("policy.json.gz", {"rows": []})["rows"]
+    pair_count = {}
+    seminars = 0
+    for r in policy:
+        if r.get("kind") != "정책세미나":
+            continue
+        names = {n.strip() for n in SEMINAR_HOST.findall(r.get("pub") or "")}
+        codes = set()
+        for n in names:
+            cs = name_codes.get(n, set())
+            if len(cs) == 1:  # 동명이인은 건너뛴다
+                codes |= cs
+        if len(codes) < 2:
+            continue
+        seminars += 1
+        for a, b in itertools.combinations(sorted(codes), 2):
+            pair_count[(a, b)] = pair_count.get((a, b), 0) + 1
+    meta = {str(m.get("MONA_CD", "")).strip(): {"name": str(m.get("HG_NM", "")).strip(), "party": str(m.get("POLY_NM", "")).strip()} for m in members}
+    return seminars, pair_count, meta
+
+
 def build_pairs(cache, bill_ids):
     pair_count = {}
     members = {}
@@ -104,8 +134,7 @@ def build_pairs(cache, bill_ids):
     for code, info in members.items():
         top = sorted(partners[code], key=lambda x: -x[1])[:TOP_PARTNERS]
         out_members[code] = {**info, "partners": top}
-    top_pairs = sorted(([a, b, n] for (a, b), n in pair_count.items()), key=lambda x: -x[2])[:TOP_PAIRS]
-    return bills_used, {"members": out_members, "pairs_top": top_pairs}
+    return bills_used, {"members": out_members, "pair_counts": pair_count}
 
 
 def ordered_bill_ids():
@@ -155,15 +184,35 @@ def build():
     print(f"샤드 병합 {merged}건 · 누적 캐시 {len(cache)}건")
     save_gz("cosponsor_cache.json.gz", cache)
     bills_used, pairs = build_pairs(cache, bill_ids)
+    seminars, sem_pairs, meta = build_seminar()
+    # 두 관계를 합친다: 공동발의 건수(cos)와 공동 정책세미나 건수(sem)
+    keys = set(pairs["pair_counts"]) | set(sem_pairs)
+    rel = {}
+    for k in keys:
+        rel[k] = [pairs["pair_counts"].get(k, 0), sem_pairs.get(k, 0)]
+    partners = {}
+    for (a, b), (c, s_) in rel.items():
+        partners.setdefault(a, []).append([b, c, s_])
+        partners.setdefault(b, []).append([a, c, s_])
+    members = {}
+    for code, info in {**meta, **pairs["members"]}.items():
+        base = {**meta.get(code, {}), **pairs["members"].get(code, {})}
+        plist = sorted(partners.get(code, []), key=lambda x: -(x[1] + x[2]))[:TOP_PARTNERS]
+        if not base.get("name") and not plist:
+            continue
+        members[code] = {"name": base.get("name", code), "party": base.get("party", ""), "bills": base.get("bills", 0), "partners": plist}
+    top = sorted(([a, b, c, s_] for (a, b), (c, s_) in rel.items()), key=lambda x: -(x[2] + x[3]))[:TOP_PAIRS]
     stamp = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M")
     save_gz("cosponsor_pairs.json.gz", {
         "updated": stamp,
         "age": 22,
         "bills": bills_used,
         "bills_total": len(bill_ids),
-        **pairs,
+        "seminars": seminars,
+        "members": members,
+        "pairs_top": top,
     })
-    print(f"공동발의 통계 저장: 의안 {bills_used}건 반영, 의원 {len(pairs['members'])}명")
+    print(f"관계 통계 저장: 공동발의 {bills_used}건 · 공동 정책세미나 {seminars}건 · 의원 {len(members)}명")
 
 
 def main():
