@@ -771,54 +771,72 @@ async function billStats() {
   if (!t) throw new Error('총계 없음');
   return { rcp: +t.RCP_CNT, proc: +t.PROC_CNT, rsvt: +t.RSVT_CNT };
 }
+/* 국회 활동 펄스: 월별 처리 법안 누적막대(처리결과별) + 월말 미처리 잔고 선 (한 차트) */
 function renderHomePulse(B) {
- const host=document.getElementById('hpulse-chart'),detail=document.getElementById('hpulse-detail');if(!host)return;
- const START='2024-05-30',endDate=todayKST(),ymd=s=>{const v=String(s||'').replace(/[^0-9]/g,'');return /^\d{8}/.test(v)?v.slice(0,4)+'-'+v.slice(4,6)+'-'+v.slice(6,8):'';};
- const incoming={},outgoing={};B.rows.forEach(r=>{const p=ymd(r.dt),q=ymd(r.pdt);if(p>=START&&p<=endDate)incoming[p]=(incoming[p]||0)+1;if(q>=START&&q<=endDate)outgoing[q]=(outgoing[q]||0)+1;});
- const rows=[];let balance=0,totalIn=0,totalOut=0;for(let t=Date.parse(START+'T00:00:00Z');t<=Date.parse(endDate+'T00:00:00Z');t+=864e5){const d=new Date(t).toISOString().slice(0,10),added=incoming[d]||0,removed=outgoing[d]||0;totalIn+=added;totalOut+=removed;balance+=added-removed;rows.push({date:d,added,removed,balance,totalIn,totalOut});}
- if(!rows.length){host.innerHTML='<p class="sub">집계할 법안 자료가 없습니다.</p>';return;}let selected=rows.length-1;const cw=host.clientWidth||900,W=Math.max(300,Math.min(900,cw)),H=W<600?150:166,L=46,R=12,T=12,BOT=28;
- const draw=()=>{const max=Math.max(1,...rows.map(r=>r.balance)),x=i=>L+(W-L-R)*i/Math.max(1,rows.length-1),y=v=>T+(H-T-BOT)*(1-v/(max*1.08));
- const line=rows.map((r,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(r.balance).toFixed(1)).join(' '),area=line+' L'+x(rows.length-1)+' '+y(0)+' L'+x(0)+' '+y(0)+' Z';
- const tickStep=Math.pow(10,Math.floor(Math.log10(Math.max(1,max/4)))),grid=[0,1,2,3,4].map(i=>Math.round((max*i/4)/tickStep)*tickStep).filter((v,i,a)=>a.indexOf(v)===i).map(v=>'<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="var(--line)" stroke-dasharray="2 4"/><text x="'+(L-7)+'" y="'+(y(v)+4)+'" fill="var(--sub)" font-size="10" text-anchor="end">'+fmt(v)+'</text>').join('');
- const labels=[];let prev='';const narrow=W<600;rows.forEach((r,i)=>{const m=r.date.slice(0,7);if(m!==prev){prev=m;if((!narrow&&i===0)||(narrow?['01','07']:['01','04','07','10']).includes(m.slice(5)))labels.push('<text x="'+x(i)+'" y="'+(H-7)+'" fill="var(--sub)" font-size="10" text-anchor="middle">'+m.slice(2).replace('-','.')+'</text>');}});
- const hit='<rect x=\"'+L+'\" y=\"'+T+'\" width=\"'+(W-L-R)+'\" height=\"'+(H-T-BOT)+'\" fill=\"transparent\" pointer-events=\"all\"/>';
- const cur=rows[selected],cx=x(selected),marker='<line x1="'+cx+'" x2="'+cx+'" y1="'+T+'" y2="'+(H-BOT)+'" stroke="var(--accent)" stroke-dasharray="3 3"/><circle cx="'+cx+'" cy="'+y(cur.balance)+'" r="4.5" fill="#39d6a0" stroke="var(--card)" stroke-width="2"/>';
- host.innerHTML='<div class="hp-balance"><span>현재 미처리 법안</span><strong>'+fmt(rows[rows.length-1].balance)+'<small>건</small></strong></div><svg class="hp-ecg hp-stock" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="제22대 국회 미처리 법안 잔고 추이">'+grid+labels.join('')+'<path d="'+area+'" fill="rgba(57,214,160,.18)"/><path d="'+line+'" fill="none" stroke="#39d6a0" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>'+marker+hit+'</svg>';
- detail.innerHTML='<b>'+cur.date+'</b> · 발의 <strong>+'+fmt(cur.added)+'</strong>건 · 처리 <strong>−'+fmt(cur.removed)+'</strong>건 · 누적 미처리 <strong>'+fmt(cur.balance)+'</strong>건';
- DL.homepulse=()=>downloadCSV('22대_국회_미처리법안_누적',['날짜','당일발의','당일처리','누적발의','누적처리','미처리잔고'],rows.map(r=>[r.date,r.added,r.removed,r.totalIn,r.totalOut,r.balance]));};
- host.onclick=e=>{const svg=e.target.closest('svg.hp-stock');if(!svg)return;const r=svg.getBoundingClientRect(),px=(e.clientX-r.left)/r.width*W;selected=Math.max(0,Math.min(rows.length-1,Math.round((px-L)/(W-L-R)*(rows.length-1))));draw();};draw();
-}
-/* 국회 활동 펄스: 월별 처리 법안 누적막대 (처리일 기준, 처리결과 묶음별 쌓기) */
-function renderHomeProcBar(B) {
-  if (!document.getElementById('hpulse-bar')) return;
+  const host = document.getElementById('hpulse-chart'), detail = document.getElementById('hpulse-detail');
+  if (!host) return;
   const labels = months('2024-05', ym(todayKST()));
   const G = RES_GROUPS.slice(0, 3), C = RES_COLORS.slice(0, 3);
-  const cnt = {}, tot = {};
+  const inc = {}, out = {}, proc = {};
   B.rows.forEach(r => {
-    if (!r.pdt || !r.res) return;
-    const m = ym(r.pdt); if (!labels.includes(m)) return;
-    const g = resGroup(r.res), o = cnt[m] = cnt[m] || {};
-    o[g] = (o[g] || 0) + 1; tot[g] = (tot[g] || 0) + 1;
+    if (r.dt) { const m = ym(r.dt); inc[m] = (inc[m] || 0) + 1; }
+    if (r.pdt) {
+      const m = ym(r.pdt); out[m] = (out[m] || 0) + 1;
+      if (r.res && labels.includes(m)) { const g = resGroup(r.res), o = proc[m] = proc[m] || {}; o[g] = (o[g] || 0) + 1; }
+    }
   });
-  const all = G.reduce((a, g) => a + (tot[g] || 0), 0);
-  const sum = document.getElementById('hpulse-bar-sum');
-  if (sum) sum.innerHTML = `처리 <strong>${fmt(all)}</strong>건 · ` + G.map(g => `${esc(g)} <strong>${fmt(tot[g] || 0)}</strong>`).join(' · ');
-  const data = [];
-  labels.forEach(l => G.forEach(g => data.push({ m: l, g, n: (cnt[l] || {})[g] || 0 })));
-  DL.homeprocbar = () => downloadCSV('22대_월별_처리법안', ['월', ...G, '합계'], labels.map(l => {
-    const v = G.map(g => (cnt[l] || {})[g] || 0);
-    return [l, ...v, v.reduce((a, b) => a + b, 0)];
-  }));
-  return g2('hpulse-bar', {
-    type: 'interval', data,
-    encode: { x: 'm', y: 'n', color: 'g' },
-    transform: [{ type: 'stackY' }],
-    scale: { color: { domain: G, range: C } },
-    style: { radiusTopLeft: 3, radiusTopRight: 3, maxWidth: 18 },
-    legend: { color: { position: 'top', layout: { justifyContent: 'flex-start' } } },
-    axis: { x: { title: false, labelFormatter: ymLabel, labelAutoHide: true, labelAutoRotate: false }, y: { title: false, labelFormatter: v => fmt(v) } },
-    tooltip: { title: d => `${d.m.slice(0, 4)}년 ${+d.m.slice(5)}월`, items: [{ channel: 'y', name: d => d.g, valueFormatter: v => fmt(v) + '건' }] },
-  }, innerWidth < 720 ? 150 : 170);
+  let bal = 0;
+  const rows = labels.map(m => {
+    bal += (inc[m] || 0) - (out[m] || 0);
+    const pg = G.map(g => (proc[m] || {})[g] || 0);
+    return { m, added: inc[m] || 0, pg, procAll: pg.reduce((a, b) => a + b, 0), removed: out[m] || 0, balance: bal };
+  });
+  if (!rows.length) { host.innerHTML = '<p class="sub">집계할 법안 자료가 없습니다.</p>'; return; }
+  const cw = host.clientWidth || 900, W = Math.max(300, Math.min(900, cw)), narrow = W < 600;
+  const H = narrow ? 190 : 220, L = 40, R = 44, T = 12, BOT = 28;
+  const n = rows.length, bw = (W - L - R) / n;
+  const maxBar = Math.max(1, ...rows.map(r => r.procAll)), maxBal = Math.max(1, ...rows.map(r => r.balance));
+  const yb = v => T + (H - T - BOT) * (1 - v / (maxBar * 1.1));
+  const yl = v => T + (H - T - BOT) * (1 - v / (maxBal * 1.1));
+  const xc = i => L + bw * i + bw / 2;
+  const niceTop = v => { const st = Math.pow(10, Math.floor(Math.log10(Math.max(1, v)))); return Math.ceil(v / st) * st; };
+  const bTop = niceTop(maxBar), lTop = niceTop(maxBal);
+  const axis = `<text x="${L - 6}" y="${T + 4}" fill="var(--sub)" font-size="10" text-anchor="end">${fmt(bTop)}</text>`
+    + `<text x="${L - 6}" y="${H - BOT}" fill="var(--sub)" font-size="10" text-anchor="end">0</text>`
+    + `<text x="${W - R + 6}" y="${T + 4}" fill="#39d6a0" font-size="10">${fmt(lTop)}</text>`
+    + `<text x="${W - R + 6}" y="${H - BOT}" fill="#39d6a0" font-size="10">0</text>`;
+  const step = narrow ? 6 : 3;
+  const xl = rows.map((r, i) => (i % step === 0 || i === n - 1) ? `<text x="${xc(i)}" y="${H - 8}" fill="var(--sub)" font-size="10" text-anchor="middle">${ymLabel(r.m)}</text>` : '').join('');
+  const bars = rows.map((r, i) => {
+    let acc = 0, out = '';
+    G.forEach((g, k) => {
+      const v = r.pg[k]; if (!v) return;
+      const yt = yb(acc + v), y0 = yb(acc);
+      out += `<rect x="${(xc(i) - bw * .3).toFixed(1)}" y="${yt.toFixed(1)}" width="${(bw * .6).toFixed(1)}" height="${Math.max(0, y0 - yt).toFixed(1)}" fill="${C[k]}" rx="2"/>`;
+      acc += v;
+    });
+    return out;
+  }).join('');
+  const line = rows.map((r, i) => (i ? 'L' : 'M') + xc(i).toFixed(1) + ' ' + yl(r.balance).toFixed(1)).join(' ');
+  const hits = rows.map((r, i) => `<rect data-i="${i}" x="${(xc(i) - bw / 2).toFixed(1)}" y="${T}" width="${bw.toFixed(1)}" height="${H - T - BOT}" fill="transparent" pointer-events="all"/>`).join('');
+  const legend = `<div class="legend pulse-legend">${G.map((g, k) => `<span><i style="background:${C[k]}"></i>${esc(g)}</span>`).join('')}<span><i style="background:#39d6a0"></i>월말 미처리 잔고(우측 눈금)</span></div>`;
+  let sel = rows.length - 1;
+  const show = () => {
+    const cur = rows[sel], mm = ymLabel(cur.m).replace('.', '년 ') + '월';
+    const sum = G.map((g, k) => `${esc(g)} <strong>${fmt(cur.pg[k])}</strong>`).join(' · ');
+    detail.innerHTML = `<b>${mm}</b> · 신규 발의 <strong>+${fmt(cur.added)}</strong>건 · 처리 <strong>${fmt(cur.procAll)}</strong>건 (${sum}) · 월말 미처리 <strong>${fmt(cur.balance)}</strong>건`;
+    const cx = xc(sel);
+    const cur_ln = host.querySelector('.pulse-cursor'); if (cur_ln) { cur_ln.setAttribute('x1', cx); cur_ln.setAttribute('x2', cx); }
+    const dot = host.querySelector('.pulse-dot'); if (dot) { dot.setAttribute('cx', cx); dot.setAttribute('cy', yl(cur.balance)); }
+  };
+  host.innerHTML = `<div class="hp-balance"><span>현재 미처리 법안</span><strong>${fmt(rows[n - 1].balance)}<small>건</small></strong></div>`
+    + `<svg class="hp-ecg hp-stock" viewBox="0 0 ${W} ${H}" role="img" aria-label="월별 처리 법안과 미처리 잔고">${axis}${xl}${bars}`
+    + `<path d="${line}" fill="none" stroke="#39d6a0" stroke-width="2" stroke-linejoin="round"/>`
+    + `<line class="pulse-cursor" x1="0" x2="0" y1="${T}" y2="${H - BOT}" stroke="var(--accent)" stroke-dasharray="3 3"/>`
+    + `<circle class="pulse-dot" r="4" fill="#39d6a0" stroke="var(--card)" stroke-width="2"/>${hits}</svg>${legend}`;
+  host.onclick = e => { const h = e.target.closest('rect[data-i]'); if (!h) return; sel = +h.dataset.i; show(); };
+  DL.homepulse = () => downloadCSV('22대_월별_처리법안_미처리잔고', ['월', '신규발의', '처리합계', ...G, '월말미처리잔고'], rows.map(r => [r.m, r.added, r.procAll, ...r.pg, r.balance]));
+  show();
 }
 /* ---------- 안건 공지 팝업 (원문 사이트로 넘어가지 않는다) ---------- */
 const NOTICE = new Map();
@@ -960,7 +978,7 @@ async function viewHome() {
     <h2 class="page-h">오늘의 국회 <span class="live" title="열린국회정보에서 6시간마다 새로 받아 옵니다"><i></i>LIVE</span></h2>
     <p class="page-sub">${esc(d)} 기준 · 22대 국회 · 숫자와 줄을 누르면 자세히 볼 수 있습니다</p>
     <div class="kpis" id="kpis">${skel(1)}</div>
-    <section class="card hpulse" id="home-pulse" style="margin-top:14px"><div class="hp-head"><div><h2 class="sec-h">국회 활동 펄스 <small>22대 국회 미처리 법안 누적</small></h2><p class="sub">발의 시 잔고에 더하고 처리 시 차감 · 제22대 국회 출범 이후 누적</p></div><div class="hp-actions">${dlBtn('homepulse', 'CSV')}</div></div><div id="hpulse-chart"><div class="skel"></div></div><div id="hpulse-detail" class="hp-detail" aria-live="polite">날짜를 누르면 당일 발의·처리와 누적 미처리 법안 수를 확인할 수 있습니다.</div><div class="legend"><span><i style="background:#39d6a0"></i>미처리 법안 잔고</span></div><div class="hp-sub-h"><b>월별 처리 법안</b><small>처리일 기준 · 처리결과별 누적막대</small><span class="hp-actions">${dlBtn('homeprocbar', 'CSV')}</span></div><div id="hpulse-bar-sum" class="hp-detail" aria-live="polite"></div><div id="hpulse-bar"><div class="skel"></div></div></section>
+    <section class="card hpulse" id="home-pulse" style="margin-top:14px"><div class="hp-head"><div><h2 class="sec-h">국회 활동 펄스 <small>22대 국회 미처리 법안 누적</small></h2><p class="sub">발의 시 잔고에 더하고 처리 시 차감 · 제22대 국회 출범 이후 누적</p></div><div class="hp-actions">${dlBtn('homepulse', 'CSV')}</div></div><div id="hpulse-chart"><div class="skel"></div></div><div id="hpulse-detail" class="hp-detail" aria-live="polite">날짜를 누르면 당일 발의·처리와 누적 미처리 법안 수를 확인할 수 있습니다.</div></section>
     <section class="pflow" aria-labelledby="pfh"><div class="pflow-h"><h2 class="sec-h" id="pfh">최신 정책 자료 <small>의정보고서·정책세미나가 흐릅니다</small></h2><a class="more" href="#/policy">전체 ›</a></div><div class="pflow-vp" id="pflow">${skel(2)}</div></section>
     ${rec.length ? `<div class="recent"><span>최근 본 것</span>${rec.map(r => `<a class="tag" href="${esc(r.h)}" style="text-decoration:none">${esc(r.n)}</a>`).join('')}</div>` : ''}
     <section class="card seat-wide" style="margin-top:14px"><h2 class="sec-h">의석 분포<a class="more" href="#/members/seat">의석 ›</a></h2><div id="seats">${skel(4)}</div></section>
@@ -1022,7 +1040,6 @@ async function viewHome() {
   billsLite().then(B => {
     fill('tupd', `갱신 ${esc(B.updated)}`);
     try { renderHomePulse(B); } catch (e) { fill('hpulse-chart', '<p class="sub">활동 펄스 오류: '+esc(e.message||e)+'</p>'); }
-    try { renderHomeProcBar(B); } catch (e) { fill('hpulse-bar', '<p class="sub">처리 법안 막대 오류: '+esc(e.message||e)+'</p>'); }
     g2BillTrend('trend', B);
   }).catch(e => {fill('trend', '<p class="sub">의안 흐름 집계를 준비하고 있습니다. 매일 새벽 갱신됩니다.</p>');fill('hpulse-chart','<p class="sub">월별 집계를 불러오지 못했습니다: '+esc(e.message||e)+'</p>');});
 
