@@ -18,7 +18,11 @@ function renderWatch(el,data){let watch=watchLoad();const rows=data.bills.rows.m
 function renderReport(el,data){const bill=data.bills.rows,member=data.ms;const summary=[['전체 의안',bill.length],['처리일 기재',bill.filter(r=>r[5]).length],['표결자료 포함 안건',data.votes.bills.filter(b=>b.v).length],['분석 대상 의원',member.length]];el.innerHTML='<div class="di-panel" id="di-report"><h3>국회 활동 분석 요약보고서</h3><p class="di-note">생성 시각: '+new Date().toLocaleString('ko-KR')+' · 데이터 기준: '+esc(data.bills.updated||'기록 없음')+'</p><div class="di-grid">'+summary.map(x=>'<div class="di-kpi"><b>'+fmt(x[1])+'</b><span>'+x[0]+'</span></div>').join('')+'</div><h3 style="margin-top:20px">핵심 해석</h3><ol><li>처리일이 기재된 의안은 '+pct(bill.length?summary[1][1]/bill.length:0)+'입니다. 이는 처리 결과의 가결률과 구분해야 합니다.</li><li>의원 표결 참여율은 수집된 본회의 표결자료에 한정하며 상임위·전체 회의 출석률을 의미하지 않습니다.</li><li>대표발의 건수는 의안 목록의 대표발의자 코드 기준으로 집계했습니다.</li></ol><h3>정당별 평균 표결 참여율</h3>'+Object.entries(member.reduce((o,m)=>{const x=o[m.party]||(o[m.party]={sum:0,n:0});x.sum+=m.attendance;x.n++;return o;},{})).map(([p,x])=>bar(p,x.sum/x.n*100,100,'%')).join('')+'<h3>분석 유의사항</h3><p class="di-note">이 보고서는 공개된 국회 데이터의 단순 집계입니다. 표결 참여율·대표발의 건수만으로 의원의 성과, 법안의 질, 정책 영향력을 평가하지 않습니다. 단계별 심사 이력과 최종 공포 여부는 개별 법안 원문 및 공식 이력을 확인해야 합니다.</p></div><div class="di-actions"><button class="di-btn primary" id="di-print">인쇄 / PDF 저장</button><button class="di-btn" id="di-csv">핵심 지표 CSV</button><a class="di-btn" href="#/ai">AI 국회자료 질의로 이동</a></div>';el.querySelector('#di-print').onclick=()=>window.print();el.querySelector('#di-csv').onclick=()=>csv('국회심층분석_핵심지표',['지표','값'],summary);}
 export async function renderDeepInsights(app){
   css(); app.innerHTML=frame();
-  const host=app.querySelector('#di-content');
+  await renderDeepInto(app.querySelector('#di-content'));
+}
+// 분석 메뉴 안에서도 쓰도록, 다섯 구역을 주어진 칸(host)에 그린다
+export async function renderDeepInto(host){
+  css();
   const SECS=[['overview','종합',renderOverview],['members','의원 활동지표',renderMembers],['flow','법안 흐름',renderFlow],['watch','관심 의제',renderWatch],['report','보고서',renderReport]];
   host.innerHTML=SECS.map(([k,t])=>`<section class="di-sec" id="dsec-${k}" style="margin-top:22px"><h2 class="sec-h">${t}</h2><div id="dh-${k}"><div class="di-panel">분석자료를 불러오는 중입니다…</div></div></section>`).join('');
   let data;

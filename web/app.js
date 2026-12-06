@@ -2006,7 +2006,7 @@ function route() {
     if (a === 'prism') { location.replace('#/members/seat'); return; } // 국회지도는 의원 메뉴(의석)로 옮겼다
     if (a === 'ai') return viewAi(qp);
     if (a === 'analysis') return import('./analysis.js').then(({ renderAnalysis }) => renderAnalysis(app));
-    if (a === 'insights') return import('./deep-insights.js').then(({ renderDeepInsights }) => renderDeepInsights(app));
+    if (a === 'insights') { location.replace('#/analysis'); return; } // 심층분석은 분석 메뉴로 옮겼다
     if (a === 'visual') return import('./visual-lab.js?v=20261206-oc8').then(({ renderVisualLab }) => renderVisualLab(app));
     if (a === 'advanced') return import('./advanced-lab.js').then(({ renderAdvancedLab }) => renderAdvancedLab(app));
     if (a === 'civic') { location.replace('#/data'); return; } // 의정추적은 자료(개발자) 메뉴로 옮겼다

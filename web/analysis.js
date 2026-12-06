@@ -15,6 +15,8 @@ export async function renderAnalysis(app){
   const host=app.querySelector('#ax-content');
   const SECS=[['quality','데이터 품질 센터'],['bills','법안 생애주기']];
   host.innerHTML=SECS.map(([k,t])=>`<section class="ax-sec" id="axsec-${k}" style="margin-top:22px"><h2 class="sec-h">${t}</h2><div id="ax-${k}"><div class="ax-card">자료를 불러오는 중입니다…</div></div></section>`).join('');
+  const deepHost=document.createElement('section'); deepHost.id='ax-deep'; deepHost.style.marginTop='30px'; deepHost.innerHTML='<h2 class="page-h" style="font-size:22px">심층분석</h2><p class="page-sub">의원 활동, 법안 흐름, 관심 의제 추적과 보고서 작성</p><div id="di-content"></div>'; host.appendChild(deepHost);
+  import('./deep-insights.js').then(m => m.renderDeepInto(document.getElementById('di-content'))).catch(() => {});
   const fail=(el,t,e)=>{el.innerHTML='<div class="ax-card"><b>'+t+' 자료를 불러오지 못했습니다.</b><p class="ax-note">'+esc(e.message||e)+'</p></div>';};
   try{ const pair=await Promise.all([get('catalog/apis.json'),get('catalog/probe.txt','text')]); const model=probeModel(pair[0],pair[1]); quality(document.getElementById('ax-quality'),model); }catch(e){ fail(document.getElementById('ax-quality'),'데이터 품질',e); }
   try{ const d=await get('data/bills_lite.json.gz','gz'); bills(document.getElementById('ax-bills'),d); }catch(e){ fail(document.getElementById('ax-bills'),'법안 생애주기',e); }
