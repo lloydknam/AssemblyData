@@ -1061,3 +1061,5 @@ section.card,.vl-card{position:relative}
 .next-plen .np-h{font-size:14px;margin:0 0 8px;color:var(--muted)}
 /* 홈 의석 분포: 카드 전체 폭 사용 */
 .seat-wide .hemi{max-width:920px}
+/* 홈 본회의 표결 옆 열: 표결 카드 아래에 계류 위원회 */
+.stack-col{min-width:0}
