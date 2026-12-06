@@ -780,6 +780,7 @@ function renderHomePulse(B) {
   };
   document.querySelectorAll('[data-hp-period]').forEach(b=>b.onclick=()=>{period=+b.dataset.hpPeriod;selected='';document.querySelectorAll('[data-hp-period]').forEach(x=>x.classList.toggle('on',x===b));draw();});
   host.onclick=e=>{const b=e.target.closest('[data-hp-month]');if(!b)return;selected=b.dataset.hpMonth;draw();};
+  draw();
 }
 async function homePolicyFlow(fill) {
   try {
