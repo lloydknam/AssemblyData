@@ -11,13 +11,13 @@ concurrency:
   cancel-in-progress: false
 jobs:
   fetch:
-    # 5개 샤드를 동시에 받는다 (미수집 의안을 5등분, 각자 최대 40분)
+    # 10개 샤드를 동시에 받는다 (미수집 의안을 10등분, 각자 최대 40분)
     runs-on: ubuntu-latest
     timeout-minutes: 55
     strategy:
       fail-fast: false
       matrix:
-        shard: [0, 1, 2, 3, 4]
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -28,7 +28,7 @@ jobs:
           ASSEMBLY_KEY: ${{ secrets.ASSEMBLY_KEY }}
           MODE: fetch
           SHARD: ${{ matrix.shard }}
-          NSHARDS: "5"
+          NSHARDS: "10"
           BUDGET_MIN: "40"
         run: python3 collector/cosponsor.py
       - uses: actions/upload-artifact@v4
