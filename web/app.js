@@ -765,7 +765,7 @@ async function billStats() {
 }
 function renderHomePulse(B) {
  const host=document.getElementById('hpulse-chart'),detail=document.getElementById('hpulse-detail');if(!host)return;
- const START='2024-05-30',endDate=todayKST(),ymd=s=>{const v=String(s||'').replace(/[^0-9]/g,'');return /^\\d{8}/.test(v)?v.slice(0,4)+'-'+v.slice(4,6)+'-'+v.slice(6,8):'';};
+ const START='2024-05-30',endDate=todayKST(),ymd=s=>{const v=String(s||'').replace(/[^0-9]/g,'');return /^\d{8}/.test(v)?v.slice(0,4)+'-'+v.slice(4,6)+'-'+v.slice(6,8):'';};
  const incoming={},outgoing={};B.rows.forEach(r=>{const p=ymd(r.dt),q=ymd(r.pdt);if(p>=START&&p<=endDate)incoming[p]=(incoming[p]||0)+1;if(q>=START&&q<=endDate)outgoing[q]=(outgoing[q]||0)+1;});
  const rows=[];let balance=0,totalIn=0,totalOut=0;for(let t=Date.parse(START+'T00:00:00Z');t<=Date.parse(endDate+'T00:00:00Z');t+=864e5){const d=new Date(t).toISOString().slice(0,10),added=incoming[d]||0,removed=outgoing[d]||0;totalIn+=added;totalOut+=removed;balance+=added-removed;rows.push({date:d,added,removed,balance,totalIn,totalOut});}
  if(!rows.length){host.innerHTML='<p class="sub">집계할 법안 자료가 없습니다.</p>';return;}let selected=rows.length-1;const W=900,H=166,L=46,R=12,T=12,BOT=28;
