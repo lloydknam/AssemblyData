@@ -140,7 +140,7 @@ function renderObsidianGraph(el,d) {
   const billByMember=new Map();
   d.bills.filter(b=>b.proposer&&b.title).forEach(b=>{if(!billByMember.has(b.proposer))billByMember.set(b.proposer,[]);billByMember.get(b.proposer).push(b);});
   const roots=members.map(m=>'<option value="'+esc(m.code)+'">'+esc(m.name)+' · '+esc(m.party)+'</option>').join('');
-  el.innerHTML='<section class="vl-card wide ob-graph-card"><div class="vl-cardhead"><div><h3>국회 관계 그래프</h3><p>의원·정당·위원회·법안과 공동발의 협력관계를 연결해 탐색합니다.</p></div><span class="vl-cardmark">EXPLORER</span></div><div class="ob-controls"><label>탐색 방식 <select id="ob-mode"><option value="global">전체 그래프</option><option value="local" selected>선택 의원 중심</option></select></label><label>중심 의원 <select id="ob-root"><option value="">의원 선택</option>'+roots+'</select></label><label>연결 범위 <select id="ob-depth"><option value="1">1단계</option><option value="2" selected>2단계</option></select></label><input id="ob-search" type="search" placeholder="의원·정당·위원회·법안 검색" aria-label="관계 그래프 검색"><button class="btn" id="ob-reset" type="button">초기화</button></div><div class="ob-legend"><span><i class="ob-dot member"></i>의원</span><span><i class="ob-dot party"></i>정당</span><span><i class="ob-dot committee"></i>위원회</span><span><i class="ob-dot bill"></i>법안</span><span id="ob-count"></span></div><div id="vl-obsidian" class="vl-chart ob-canvas" role="img" aria-label="의원, 정당, 위원회, 법안 및 공동발의 협력관계 그래프"></div><div class="ob-billshelf" style="margin:14px 0;padding:14px;border:1px solid var(--line,#354052);border-radius:12px"><div style="display:flex;justify-content:space-between;gap:12px;margin-bottom:10px"><b>선택 의원의 대표발의 법안</b><span id="ob-bill-count">의원을 선택하면 표시됩니다</span></div><div id="ob-bill-list" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px"></div></div><div id="ob-detail" class="ob-detail" aria-live="polite"><b>노드를 선택해 보세요.</b><span>법안 노드를 선택하면 국회 공개 API에서 공동발의자 전체를 불러옵니다.</span></div><div class="vl-note">의원·정당·위원회·대표발의 법안은 사이트 수집자료 기준입니다. 법안 노드를 선택하면 해당 의안의 대표·공동발의자 전체를 실시간 조회해 추가합니다. 의원 간 협력선은 같은 법안을 함께 발의한 기록을 뜻하며, 공동발의 법안이 여러 건일수록 연결 강도가 커집니다. 이는 확인 가능한 입법 협업 지표이지 정책적 입장 일치·친분·정치적 연대를 단정하지 않습니다.</div></section>';
+  el.innerHTML='<section class="vl-card wide ob-graph-card"><div class="vl-cardhead"><div><h3>국회 관계 그래프</h3><p>의원·정당·위원회·법안과 공동발의 협력관계를 연결해 탐색합니다.</p></div><span class="vl-cardmark">EXPLORER</span></div><div class="ob-controls"><label>탐색 방식 <select id="ob-mode"><option value="global">전체 그래프</option><option value="local" selected>선택 의원 중심</option></select></label><label>중심 의원 <select id="ob-root"><option value="">의원 선택</option>'+roots+'</select></label><label>연결 범위 <select id="ob-depth"><option value="1">1단계</option><option value="2" selected>2단계</option></select></label><input id="ob-search" type="search" placeholder="의원·정당·위원회·법안 검색" aria-label="관계 그래프 검색"><button class="btn" id="ob-reset" type="button">초기화</button></div><div class="ob-legend"><span><i class="ob-dot member"></i>의원</span><span><i class="ob-dot party"></i>정당</span><span><i class="ob-dot committee"></i>위원회</span><span><i class="ob-dot bill"></i>법안</span><span id="ob-count"></span></div><div id="vl-obsidian" class="vl-chart ob-canvas" role="img" aria-label="의원, 정당, 위원회, 법안 및 공동발의 협력관계 그래프"></div><div class="ob-billshelf" style="margin:14px 0;padding:14px;border:1px solid var(--line,#354052);border-radius:12px"><div style="display:flex;justify-content:space-between;gap:12px;margin-bottom:10px"><b>선택 의원의 대표발의 법안</b><span id="ob-bill-count">의원을 선택하면 표시됩니다</span></div><div id="ob-bill-list" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px"></div></div><div id="ob-detail" class="ob-detail" aria-live="polite"><b>노드를 선택해 보세요.</b><span>법안 노드를 선택하면 국회 공개 API에서 공동발의자 전체를 불러옵니다.</span></div><div id="ob-co" style="margin-top:10px;font-size:13px"></div><div class="vl-note">의원·정당·위원회·대표발의 법안은 사이트 수집자료 기준입니다. 법안 노드를 선택하면 해당 의안의 대표·공동발의자 전체를 실시간 조회해 추가합니다. 의원 간 협력선은 같은 법안을 함께 발의한 기록을 뜻하며, 공동발의 법안이 여러 건일수록 연결 강도가 커집니다. 이는 확인 가능한 입법 협업 지표이지 정책적 입장 일치·친분·정치적 연대를 단정하지 않습니다.</div></section>';
   const chartEl=$('#vl-obsidian'), detail=$('#ob-detail'), mode=$('#ob-mode'), root=$('#ob-root'), depth=$('#ob-depth'), search=$('#ob-search'), billList=$('#ob-bill-list'), billCount=$('#ob-bill-count');
   const allNodes=[],allLinks=[],memberMap=new Map(),expandedBills=new Set(),proposerCache=new Map();
   const addNode=n=>{if(!allNodes.some(x=>x.id===n.id))allNodes.push(n);};
@@ -255,8 +255,24 @@ function renderObsidianGraph(el,d) {
     if(selected.length>LIM)h+='<button type="button" data-ob-bill-more aria-expanded="'+billOpen+'" style="justify-self:start;padding:6px 12px;border:1px solid #9b783d;border-radius:999px;background:none;color:inherit;cursor:pointer">'+(billOpen?'접기':'나머지 '+fmt(selected.length-LIM)+'건 펼쳐보기')+'</button>';
     billList.innerHTML=h;
   };
+  let coPairs=null,coAddedGlobal=false;
+  const loadCo=async()=>{try{const r=await fetch('data/cosponsor_pairs.json.gz',{cache:'no-cache'});if(!r.ok)throw 0;coPairs=JSON.parse(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).text());}catch(e){coPairs=false;}return coPairs;};
+  const addCoLink=(a,b,n)=>{if(!allLinks.some(l=>l.kind==='공동발의 통계'&&((l.source===a&&l.target===b)||(l.source===b&&l.target===a))))allLinks.push({source:a,target:b,kind:'공동발의 통계',value:n,lineStyle:{width:Math.min(1+n*.35,4.5),color:'#7fd1ff',opacity:.7,type:'dashed'}});};
+  const coMember=code=>{const pm=coPairs.members[code]||{};return addMember({code,name:pm.name||code,party:pm.party||''});};
+  const expandCo=code=>{if(!coPairs||!coPairs.members[code])return;const rid=coMember(code);coPairs.members[code].partners.slice(0,10).forEach(([pc,n])=>addCoLink(rid,coMember(pc),n));};
+  const expandCoGlobal=()=>{if(!coPairs||coAddedGlobal)return;coAddedGlobal=true;coPairs.pairs_top.slice(0,60).forEach(([a,b,n])=>addCoLink(coMember(a),coMember(b),n));};
+  const renderCo=code=>{
+    const el=$('#ob-co');if(!el||coPairs===null)return;
+    if(!coPairs){el.innerHTML='<span class="ad-muted">공동발의 통계 파일이 아직 없습니다. 주간 집계 후 표시됩니다.</span>';return;}
+    const head='<div><b>공동발의 통계</b> <span class="ad-muted">집계 '+esc(coPairs.updated)+' · 반영 의안 '+fmt(coPairs.bills)+'/'+fmt(coPairs.bills_total)+'건</span></div>';
+    const m=code&&coPairs.members[code];
+    if(!m){el.innerHTML=head+'<span>의원을 선택하면 가장 많이 함께 발의한 의원을 보여줍니다.</span>';return;}
+    el.innerHTML=head+'<div style="margin-top:4px">'+esc(m.name)+' · 집계 대상 의안 '+fmt(m.bills)+'건</div><ol style="margin:8px 0 0;padding-left:18px;display:grid;gap:4px">'+m.partners.slice(0,10).map(([pc,n])=>{const p=coPairs.members[pc]||{};return '<li style="display:flex;justify-content:space-between;gap:8px"><span>'+esc(p.name||pc)+' <small class="ad-muted">'+esc(p.party||'')+'</small></span><b>'+fmt(n)+'건</b></li>';}).join('')+'</ol>';
+  };
   const draw=()=>{
     if(mode.value==='local'&&root.value)expandMemberBills(root.value);
+    if(coPairs){if(mode.value==='local'&&root.value)expandCo(root.value);else if(mode.value==='global')expandCoGlobal();}
+    renderCo(mode.value==='local'?root.value:'');
     paintBills();
     makeOption(root.value?'m:'+root.value:'',mode.value==='local');
   };
@@ -273,6 +289,7 @@ function renderObsidianGraph(el,d) {
   $('#ob-reset').addEventListener('click',()=>{mode.value='global';root.value='';depth.value='2';search.value='';detail.innerHTML='<b>노드를 선택해 보세요.</b><span>법안 노드를 선택하면 국회 공개 API에서 공동발의자 전체를 불러옵니다.</span>';draw();});
   if(members.length)root.value=members[0].code;
   draw();
+  loadCo().then(()=>draw());
 }
 function renderActivity(el,d) {
   const top=d.stats.slice().sort((a,b)=>b.bills-a.bills).slice(0,18);
