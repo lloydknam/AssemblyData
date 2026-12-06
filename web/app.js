@@ -792,7 +792,7 @@ function renderHomePulse(B) {
     return { m, added: inc[m] || 0, pg, procAll: pg.reduce((a, b) => a + b, 0), removed: out[m] || 0, balance: bal };
   });
   if (!rows.length) { host.innerHTML = '<p class="sub">집계할 법안 자료가 없습니다.</p>'; return; }
-  const cw = host.clientWidth || 900, W = Math.max(300, Math.min(900, cw)), narrow = W < 600;
+  const cw = host.clientWidth || 900, W = Math.max(300, cw), narrow = W < 600;
   const H = narrow ? 190 : 220, L = 40, R = 44, T = 12, BOT = 28;
   const n = rows.length, bw = (W - L - R) / n;
   const maxBar = Math.max(1, ...rows.map(r => r.procAll)), maxBal = Math.max(1, ...rows.map(r => r.balance));
