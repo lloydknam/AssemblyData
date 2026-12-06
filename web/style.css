@@ -9,7 +9,7 @@ body::before{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none
 @keyframes drift{to{transform:translate3d(3%,2%,0)}}
 a{color:inherit}
 /* ---------- 머리글 (예산 프리즘 ghead) ---------- */
-header.ghead{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;max-width:1192px;margin:0 auto;padding:8px 16px 2px}
+header.ghead{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;max-width:1408px;margin:0 auto;padding:8px 16px 2px}
 .ghead .brand{flex:none;display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit}
 .ghead .brand img{width:45px;height:45px;border-radius:50%;object-fit:cover;border:2px solid var(--line2)}
 .ghead h1{margin:0;font-size:27px;font-weight:800;letter-spacing:-.04em;line-height:1.1;white-space:nowrap}
@@ -28,12 +28,12 @@ header.ghead{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;max-wi
 .rq:last-child{border-bottom:0}.rq small{display:block;color:var(--sub);font-size:12px}
 .rq:hover,.rq.on{color:var(--accent)}
 /* ---------- 메뉴 (그라데이션 글자) ---------- */
-nav#tabs{display:flex;gap:22px;align-items:center;overflow-x:auto;padding:7px 16px 6px;border-bottom:1px solid var(--line2);max-width:1192px;margin:0 auto 4px;scrollbar-width:none}
+nav#tabs{display:flex;gap:22px;align-items:center;overflow-x:auto;padding:7px 16px 6px;border-bottom:1px solid var(--line2);max-width:1408px;margin:0 auto 4px;scrollbar-width:none}
 nav#tabs::-webkit-scrollbar{display:none}
 nav#tabs a{flex:none;color:var(--sub);padding:4px 0;font-size:17px;font-weight:600;letter-spacing:-.01em;text-decoration:none}
 nav#tabs a:hover{color:var(--ink)}
 nav#tabs a.here{font-weight:700;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
-main{max-width:1200px;margin:auto;padding:6px 16px 28px;min-height:60vh}
+main{max-width:1408px;margin:auto;padding:6px 16px 28px;min-height:60vh}
 /* ---------- 경로 (드릴다운 crumb) ---------- */
 .crumb{display:flex;align-items:flex-start;gap:8px;margin:4px 0 10px;min-height:34px}
 .crumb .lv{flex:none;font-size:12px;color:var(--accent);font-weight:700;padding:2px 7px;border-radius:999px;background:var(--card);border:1px solid var(--line2);margin-top:3px}
@@ -175,7 +175,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .fade-in>*:nth-child(2){animation-delay:.05s}.fade-in>*:nth-child(3){animation-delay:.1s}.fade-in>*:nth-child(4){animation-delay:.15s}.fade-in>*:nth-child(5){animation-delay:.2s}
 @keyframes fin{from{opacity:0;transform:translateY(6px)}}
 /* 바닥글 */
-footer{max-width:1200px;margin:auto;padding:22px 16px 40px;color:var(--sub);font-size:12px;text-align:center;border-top:1px solid var(--line2)}
+footer{max-width:1408px;margin:auto;padding:22px 16px 40px;color:var(--sub);font-size:12px;text-align:center;border-top:1px solid var(--line2)}
 footer .notice{max-width:640px;margin:0 auto 14px}
 footer .notice a{color:var(--accent)}
 footer .lab{display:inline-block;padding:6px 10px;border-radius:10px}
@@ -317,7 +317,7 @@ body.hidden .ticker .tk{animation-play-state:paused}
 .skip:focus{top:10px}
 main:focus{outline:none}
 /* 머리글 고정: 스크롤해도 검색·메뉴가 손 닿는 곳에 */
-header.ghead{position:sticky;top:0;z-index:40;background:rgba(10,12,16,.86);backdrop-filter:saturate(1.4) blur(10px);-webkit-backdrop-filter:saturate(1.4) blur(10px);max-width:none;padding-left:max(16px,calc(50vw - 600px));padding-right:max(16px,calc(50vw - 600px))}
+header.ghead{position:sticky;top:0;z-index:40;background:rgba(10,12,16,.86);backdrop-filter:saturate(1.4) blur(10px);-webkit-backdrop-filter:saturate(1.4) blur(10px);max-width:none;padding-left:max(16px,calc(50vw - 720px));padding-right:max(16px,calc(50vw - 720px))}
 .kbd{position:absolute;right:10px;top:50%;transform:translateY(-50%);font:600 11px/1 inherit;color:var(--sub);border:1px solid var(--line2);border-radius:5px;padding:3px 6px;pointer-events:none}
 .hsearch input:focus~.kbd,.hsearch input:not(:placeholder-shown)~.kbd{display:none}
 .hsearch .clr{display:grid;place-items:center}
@@ -870,7 +870,7 @@ nav#tabs{gap:12px;padding:2px 16px 3px;margin:0 auto 0}
 @media (prefers-reduced-motion: reduce){.hp-line,.hp-dot,.hp-ring{animation:none!important;stroke-dashoffset:0}.hp-ring{display:none}}
 
 /* 점검 반영: 노트북 표준 폭(1200px 본문), 모바일 손가락 대상 40px 이상 */
-@media (min-width:1440px){main,footer{max-width:1240px}header.ghead,nav#tabs,.ticker{max-width:1232px}}
+@media (min-width:1440px){main,footer{max-width:1408px}header.ghead,nav#tabs,.ticker{max-width:1408px}}
 @media (max-width:719px){
   nav#tabs a{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;padding:0 8px}
   .brand{min-height:40px;display:inline-flex;align-items:center}
