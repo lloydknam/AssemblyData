@@ -781,6 +781,18 @@ function renderHomePulse(B) {
   document.querySelectorAll('[data-hp-period]').forEach(b=>b.onclick=()=>{period=+b.dataset.hpPeriod;selected='';document.querySelectorAll('[data-hp-period]').forEach(x=>x.classList.toggle('on',x===b));draw();});
   host.onclick=e=>{const b=e.target.closest('[data-hp-month]');if(!b)return;selected=b.dataset.hpMonth;draw();};
 }
+async function homePolicyFlow(fill) {
+  try {
+    const [D, PM] = await Promise.all([loadGz('policy'), loadGz('poster_map').then(x => x.map || {}, () => ({}))]);
+    const seen = new Set();
+    const rows = D.rows.filter(r => r.date && r.url && !seen.has(r.title) && seen.add(r.title))
+      .sort((a, b) => b.date.replace(/\./g, '-').localeCompare(a.date.replace(/\./g, '-'))).slice(0, 14);
+    if (!rows.length) return fill('pflow', '<p class="sub">아직 가져온 정책 자료가 없습니다.</p>');
+    const item = r => { const pz = posterUrl(r, PM); const who = pubName(r.pub) || nz(r.pub); return `<a class="pf" href="${esc(r.url)}" target="_blank" rel="noopener">${pz ? `<span class="pf-img"><img src="${esc(pz)}" alt="" loading="lazy" decoding="async" onerror="this.parentNode.classList.add('none');this.remove()"></span>` : '<span class="pf-img none"></span>'}<span class="pf-k">${esc(r.kind)}</span><b>${esc(r.title)}</b><small>${esc(who)} · ${esc(r.date)}</small></a>`; };
+    const html = rows.map(item).join('');
+    fill('pflow', `<div class="pf-run"><div class="pf-track">${html}</div><div class="pf-track" aria-hidden="true">${html.replace(/<a /g, '<a tabindex="-1" ')}</div></div>`);
+  } catch (e) { fill('pflow', '<p class="sub">정책 자료를 불러오지 못했습니다.</p>'); }
+}
 async function viewHome() {
   const fill = guardFill();
   const d = todayKST();
@@ -794,6 +806,7 @@ async function viewHome() {
     <p class="page-sub">${esc(d)} 기준 · 22대 국회 · 숫자와 줄을 누르면 자세히 볼 수 있습니다</p>
     <div class="kpis" id="kpis">${skel(1)}</div>
     <section class="card hpulse" id="home-pulse" style="margin-top:14px"><div class="hp-head"><div><h2 class="sec-h">국회 활동 펄스 <small>월별 발의·처리 추이</small></h2><p class="sub">공개 의안 집계자료 기준 · 발의일과 처리일을 각각 월별 집계</p></div><div class="hp-actions">${dlBtn('homepulse', 'CSV')}<div class="hp-period" role="group" aria-label="조회 기간"><button type="button" data-hp-period="6">6개월</button><button type="button" data-hp-period="12" class="on">1년</button><button type="button" data-hp-period="24">2년</button></div></div></div><div id="hpulse-chart"><div class="skel"></div></div><div id="hpulse-detail" class="hp-detail" aria-live="polite">막대를 선택하면 해당 월의 발의·처리 건수를 확인할 수 있습니다.</div><div class="legend"><span><i style="background:#39d6a0"></i>발의</span><span><i style="background:#55a8ff"></i>처리</span></div></section>
+    <section class="pflow" aria-labelledby="pfh"><div class="pflow-h"><h2 class="sec-h" id="pfh">최신 정책 자료 <small>의정보고서·정책세미나가 흐릅니다</small></h2><a class="more" href="#/policy">전체 ›</a></div><div class="pflow-vp" id="pflow">${skel(2)}</div></section>
     ${rec.length ? `<div class="recent"><span>최근 본 것</span>${rec.map(r => `<a class="tag" href="${esc(r.h)}" style="text-decoration:none">${esc(r.n)}</a>`).join('')}</div>` : ''}
     <div class="grid2 lead2">
       <section class="card lead"><h2 class="sec-h">최근 본회의 표결<a class="more" href="#/votes">전체 표결 ›</a></h2><div id="hvotes">${skel(4)}</div></section>
@@ -807,6 +820,7 @@ async function viewHome() {
     <section class="card" style="margin-top:14px"><h2 class="sec-h">의안 흐름 <small>달마다 발의된 의안(누가 냈나)과 처리된 의안</small><span class="more" id="tupd"></span></h2>
       <p class="how">점에 손가락을 대면 그달 숫자가 나옵니다. 아래 막대 양끝을 끌면 기간을 넓히거나 좁힐 수 있습니다.</p><div id="trend">${skel(4)}</div></section>
     <section class="card"><h2 class="sec-h">새로 발의된 법안<a class="more" href="#/bills">법안 찾기 ›</a></h2><div id="hbills">${skel(5)}</div></section></div>`;
+  homePolicyFlow(fill);
   document.getElementById('ehide')?.addEventListener('click', e => { store.set('entryHide', true); e.target.closest('section').remove(); });
   document.getElementById('eform')?.addEventListener('submit', e => { e.preventDefault(); const v = document.getElementById('eq').value.trim(); location.hash = '#/members' + (v ? '?q=' + E(v) : ''); });
 
@@ -918,7 +932,7 @@ async function viewMembers(sub = 'list', qp) {
   const by = {};
   ms.forEach(m => by[m.POLY_NM] = (by[m.POLY_NM] || 0) + 1);
   let party = qp.get('p') || '', q = qp.get('q') || '';
-  fill('mbody', `<input class="f" id="mq" placeholder="이름·지역구·위원회로 찾기" value="${esc(q)}">
+  fill('mbody', `${dmapHTML(ms)}<input class="f" id="mq" placeholder="이름·지역구·위원회로 찾기" value="${esc(q)}">
     <div class="chips scrollx" id="pch"><button data-p="" class="${party ? '' : 'on'}">전체<small>${ms.length}</small></button>${Object.keys(by).sort((a, b) => by[b] - by[a])
       .map(p => `<button data-p="${esc(p)}" class="${party === p ? 'on' : ''}"><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${pc(p)};margin-right:5px"></i>${esc(p)}<small>${by[p]}</small></button>`).join('')}</div>
     <nav class="ixbar" id="mix" aria-label="이름 첫 글자로 건너뛰기"></nav>
@@ -983,6 +997,17 @@ async function membersRank(ms) {
   }
 }
 
+// 의원 목록 맨 위: 지역구 의원을 타일 지도에서 먼저 고른다 (시도 배치는 간략화한 근사, 실제 경계 아님)
+const DMAP = [['인천',1,1,1,1],['서울',2,1,1,1],['강원',4,1,2,1],['경기',1,2,3,1],['충북',4,2,1,1],['경북',5,2,2,2],['세종',3,3,1,1],['충남',1,3,2,1],['대전',4,3,1,1],['전북',2,4,2,1],['대구',5,4,1,1],['울산',6,4,1,1],['광주',1,5,1,1],['전남',2,5,2,1],['경남',4,5,2,1],['부산',6,5,1,1],['제주',2,7,1,1]];
+function dmapHTML(ms) {
+  const by = {};
+  ms.filter(m => sidoOf(m.ORIG_NM) !== '비례대표').forEach(m => (by[sidoOf(m.ORIG_NM)] = by[sidoOf(m.ORIG_NM)] || []).push(m));
+  const tiles = DMAP.filter(t => by[t[0]]).map(([s, c, r, cs, rs]) => {
+    const list = by[s].sort((a, b) => a.ORIG_NM.localeCompare(b.ORIG_NM, 'ko') || a.HG_NM.localeCompare(b.HG_NM, 'ko'));
+    return `<div class="dtile" style="grid-column:${c}/span ${cs};grid-row:${r}/span ${rs}"><b>${esc(s)} <small>${list.length}</small></b>${list.map(m => `<a class="hx" href="#/member/${E(m.MONA_CD)}" aria-label="${esc(m.ORIG_NM)} ${esc(m.HG_NM)} (${esc(m.POLY_NM)})" title="${esc(m.ORIG_NM)} · ${esc(m.HG_NM)} (${esc(m.POLY_NM)})" style="--pc:${pc(m.POLY_NM)}"><em aria-hidden="true">${esc(nz(m.HG_NM).slice(0, 1))}</em><img src="assets/members/${E(nz(m.MONA_CD))}.webp" alt="" loading="lazy" decoding="async" onerror="this.remove()"></a>`).join('')}</div>`;
+  }).join('');
+  return `<section class="card dmap" aria-labelledby="dmh"><h2 class="sec-h" id="dmh">지역구 의원 먼저 고르기 <small>얼굴을 누르면 의원 카드</small></h2><div class="dgrid">${tiles}</div><p class="how">타일 위치는 시도 배치를 간략히 옮긴 것이라 실제 경계와 다릅니다. 테두리 색은 정당입니다. 비례대표와 정당별 목록은 아래에 그대로 있습니다.</p></section>`;
+}
 function membersRegion(ms, pickR) {
   const by = {};
   ms.forEach(m => (by[sidoOf(m.ORIG_NM)] = by[sidoOf(m.ORIG_NM)] || []).push(m));
@@ -1050,14 +1075,14 @@ async function viewMember(mona) {
   const secs = memSections(m.MEM_TITLE);
   const cv = secs.length ? `<div class="cvin">${secs.map((s, i) => `<details class="fold"${i === 0 ? ' open' : ''}><summary>${esc(s.h)} <small class="sub">${s.items.length}</small></summary><ul class="cv">${s.items.map(x => `<li>${esc(x)}</li>`).join('')}</ul></details>`).join('')}</div>` : '';
   app.innerHTML = `<div class="fade-in">${crumb([{ l: '국회', n: '22대', h: '#/' }, { l: '정당', n: m.POLY_NM, h: `#/members?p=${E(m.POLY_NM)}` }, ...(c0 ? [{ l: '위원회', n: shortCmit(c0), h: `#/cmit/${E(c0)}` }] : []), { l: '의원', n: m.HG_NM }])}
-    <section class="card"><div class="prof">${ava(m)}<div><h2 class="page-h" style="margin:0">${esc(m.HG_NM)} <small class="sub">${esc(m.HJ_NM)}</small></h2>
+    <section class="card"><div class="prof">${ava(m, 128)}<div><h2 class="page-h" style="margin:0">${esc(m.HG_NM)} <small class="sub">${esc(m.HJ_NM)}</small></h2>
       <div class="m sub"><span style="color:${pc(m.POLY_NM)};font-weight:700">${esc(m.POLY_NM)}</span> · ${esc(m.ORIG_NM)} · ${esc(m.REELE_GBN_NM)}</div></div></div>
       <div class="chips">${m.CMIT_LIST.map(c => `<a href="#/cmit/${E(c)}">${esc(c)}</a>`).join('')}</div>
-      <dl class="dl"><dt>당선 대수</dt><dd>${esc(m.UNITS)}</dd><dt>선거구 구분</dt><dd>${esc(m.ELECT_GBN_NM)}</dd><dt>영문 이름</dt><dd>${esc(nz(m.ENG_NM))}</dd><dt>지역구</dt><dd>${esc(m.ORIG_NM)}</dd><dt>성별·출생</dt><dd>${esc(m.SEX_GBN_NM)} · ${esc(m.BTH_DATE)}${nz(m.BTH_GBN_NM) ? ' (' + esc(m.BTH_GBN_NM) + ')' : ''}</dd>${nz(m.JOB_RES_NM) ? `<dt>직책</dt><dd>${esc(m.JOB_RES_NM)}</dd>` : ''}</dl>${cv}</section>
+      <dl class="dl"><dt>당선 대수</dt><dd>${esc(m.UNITS)}</dd><dt>선거구 구분</dt><dd>${esc(m.ELECT_GBN_NM)}</dd><dt>영문 이름</dt><dd>${esc(nz(m.ENG_NM))}</dd><dt>지역구</dt><dd>${esc(m.ORIG_NM)}</dd><dt>성별·출생</dt><dd>${esc(m.SEX_GBN_NM)} · ${esc(m.BTH_DATE)}${nz(m.BTH_GBN_NM) ? ' (' + esc(m.BTH_GBN_NM) + ')' : ''}</dd>${nz(m.JOB_RES_NM) ? `<dt>직책</dt><dd>${esc(m.JOB_RES_NM)}</dd>` : ''}</dl>${cv ? `<div class="cvclip" id="cvclip">${cv}</div><button type="button" class="cvmore" id="cvmore" aria-expanded="false">약력 펼쳐 보기</button>` : ''}</section>
+    <section class="card" id="mpol"><h2 class="sec-h">정책 활동 <small>22대 의정보고서·정책세미나·정책자료집</small><a class="more" href="#/policy?q=${E(m.HG_NM)}">정책 메뉴에서 보기 ›</a></h2><div id="mpolb">${skel(4)}</div></section>
     <div class="kpis" id="mk">${skel(1)}</div>
     <section class="card"><h2 class="sec-h">한눈에 보기 <small>국회의원 가운데 위치 · 바깥일수록 높음</small></h2><div id="mradar">${skel(4)}</div><p class="how">각 꼭짓점은 22대 현직 의원 가운데 이 의원이 어디쯤인지(백분위)입니다. 회색은 같은 정당 의원들의 평균입니다.</p></section>
     <section class="card" style="margin-top:14px"><h2 class="sec-h">본회의 표결 성향 <small>22대 전체 표결 기준</small></h2><div id="mstrip">${skel(3)}</div></section>
-    <section class="card" id="mpol"><h2 class="sec-h">정책 활동 <small>22대 의정보고서·정책세미나·정책자료집</small><a class="more" href="#/policy?q=${E(m.HG_NM)}">정책 메뉴에서 보기 ›</a></h2><div id="mpolb">${skel(4)}</div></section>
     <div class="grid2" style="margin-top:14px">
       <section class="card"><h2 class="sec-h">최근 본회의 표결 <small>최근 10건</small></h2><div id="mvote">${skel(5)}</div></section>
       <section class="card"><h2 class="sec-h">대표발의 법안 <small id="mbn"></small></h2><div id="mtrend"></div><div id="mbcm"></div><div id="mbill">${skel(5)}</div></section>
@@ -1065,6 +1090,7 @@ async function viewMember(mona) {
     <section class="card"><h2>같은 위원회 의원 <small>${esc(c0 || '')}</small></h2><div class="chips">${c0 ? ms.filter(x => x !== m && x.CMIT_LIST.includes(c0)).sort((a, b) => pord(a.POLY_NM) - pord(b.POLY_NM))
       .map(x => `<a href="#/member/${E(x.MONA_CD)}" style="border-color:${pc(x.POLY_NM)}">${ava(x, 18, true)}${esc(x.HG_NM)}</a>`).join('') : ''}</div></section>
     <p class="notice">출처: 열린국회정보 국회의원 인적사항·발의법률안·본회의 표결정보</p></div>`;
+  document.getElementById('cvmore')?.addEventListener('click', e => { const o = document.getElementById('cvclip').classList.toggle('open'); e.currentTarget.textContent = o ? '약력 접기' : '약력 펼쳐 보기'; e.currentTarget.setAttribute('aria-expanded', o); });
 
   const billP = api('nzmimeepazxkubdpn', { AGE: 22, PROPOSER: m.HG_NM, pSize: 50, pIndex: 1 }).then(({ total, rows }) => {
     const mine = rows.filter(b => !nz(b.RST_MONA_CD) || b.RST_MONA_CD === mona);
