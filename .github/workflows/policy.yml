@@ -25,11 +25,15 @@ jobs:
         run: |
           echo "::add-mask::$ASSEMBLY_KEY"
           python3 collector/policy.py
+      - name: 포스터 썸네일 생성
+        run: |
+          python3 -m pip install --quiet Pillow
+          python3 collector/poster_thumbnails.py
       - name: 커밋
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/policy.json.gz catalog/policy_schema.json
+          git add data/policy.json.gz data/poster_map.json.gz catalog/policy_schema.json assets/posters/
           git diff --cached --quiet && exit 0
           git commit -m "data: 국회의원 정책자료 목록 갱신 $(date -u +%F)"
           for i in 1 2 3; do git pull --rebase origin main && git push && break; sleep 5; done
