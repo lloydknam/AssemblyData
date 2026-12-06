@@ -186,7 +186,7 @@ function renderObsidianGraph(el,d) {
     const id=resolvedCode?'m:'+resolvedCode:'mn:'+name;
     const party=person.party||known?.party||FORMER_PARTY[resolvedCode]||'정당 미상';
     const committee=known?.committee||'위원회 미상';
-    const former=!known;addNode({id,name,kind:former?'전직 의원':'의원',former,category:0,symbolSize:known?Math.max(12,Math.min(26,12+Math.sqrt(known.bills))):14,itemStyle:{color:sphereFill(party),borderColor:'rgba(255,255,255,.58)',borderWidth:0.8,shadowBlur:9,shadowColor:'rgba(130,170,210,.24)',opacity:former?.7:1},party,committee,code:code||undefined,...(former?{label:{formatter:p=>p.data.name+' (전직)'}}:{})});
+    const former=!known;const memLabel={show:true,formatter:p=>p.data.name+(former?' (전직)':''),backgroundColor:'rgba(0,0,0,.88)',padding:[3,7],borderRadius:6,color:'#ffffff',fontSize:12,fontWeight:700,borderColor:'rgba(255,255,255,.18)',borderWidth:1};addNode({id,name,kind:former?'전직 의원':'의원',former,category:0,symbolSize:known?Math.max(12,Math.min(26,12+Math.sqrt(known.bills))):14,itemStyle:{color:sphereFill(party),borderColor:'rgba(255,255,255,.58)',borderWidth:0.8,shadowBlur:9,shadowColor:'rgba(130,170,210,.24)',opacity:former?.7:1},party,committee,code:code||undefined,label:memLabel});
     if(!allLinks.some(l=>l.source===id&&l.target==='p:'+party))allLinks.push({source:id,target:'p:'+party,kind:'소속 정당'});
     addNode({id:'p:'+party,name:party,kind:'정당',category:1,symbolSize:42,label:{show:true,fontSize:17,fontWeight:700,color:'#f2f5fa'},itemStyle:{color:sphereFill(party,'#c5b5ec'),borderColor:'rgba(255,255,255,.72)',borderWidth:1.1,shadowBlur:16,shadowColor:'rgba(180,190,235,.34)'}});
     if(known){
