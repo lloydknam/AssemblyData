@@ -819,10 +819,6 @@ async function viewHome() {
   const fill = guardFill();
   const d = todayKST();
   const rec = store.get('recent', []);
-  const entry = store.get('entryHide', false) ? '' : `<section aria-labelledby="eh"><div class="entry-h"><h2 class="sec-h" id="eh" style="font-size:var(--fs-lg);margin:0">무엇을 찾으세요?</h2><button type="button" id="ehide">다음부터 숨기기</button></div>
-    <div class="entry"><form class="ef" id="eform" role="search"><b>우리 지역 의원</b><span>동네나 시군구 이름으로 찾아요</span><div class="ef-row"><input class="f" id="eq" placeholder="예: 마포, 수원, 해운대" aria-label="동네나 시군구 이름" enterkeyhint="search"><button class="btn go" type="submit">찾기</button></div></form>
-      <a href="#/bills"><b>법안 찾기</b><span>연금, 전세사기처럼 관심 있는 말로 국회에 들어온 법안을 찾아요</span></a>
-      <a href="#/votes"><b>본회의 표결</b><span>어떤 법이 통과됐고 누가 반대했는지 봐요</span></a></div></section>`;
   app.innerHTML = `<div class="fade-in"><div class="ticker" id="tick" aria-label="최근 소식"></div>
     <h2 class="page-h">오늘의 국회 <span class="live" title="열린국회정보에서 6시간마다 새로 받아 옵니다"><i></i>LIVE</span></h2>
     <p class="page-sub">${esc(d)} 기준 · 22대 국회 · 숫자와 줄을 누르면 자세히 볼 수 있습니다</p>
@@ -834,7 +830,6 @@ async function viewHome() {
       <section class="card lead"><h2 class="sec-h">최근 본회의 표결<a class="more" href="#/votes">전체 표결 ›</a></h2><div id="hvotes">${skel(4)}</div></section>
       <section class="card"><h2 class="sec-h">다음 본회의</h2><div id="sched">${skel(3)}</div></section>
     </div>
-    ${entry}
     <div class="grid2" style="margin-top:14px">
       <section class="card"><h2 class="sec-h">의석 분포<a class="more" href="#/members/seat">의석 ›</a></h2><div id="seats">${skel(4)}</div></section>
       <section class="card"><h2 class="sec-h">계류 법안이 많은 위원회<a class="more" href="#/cmits">위원회 ›</a></h2><div id="hcmit">${skel(5)}</div></section>
@@ -846,8 +841,6 @@ async function viewHome() {
     <section class="card"><h2 class="sec-h">새로 발의된 법안<a class="more" href="#/bills">법안 찾기 ›</a></h2><div id="hbills">${skel(5)}</div></section></div>`;
   homePolicyFlow(fill);
   import('./visual-lab.js?v=20261206-oc19').then(async m => { await m.renderBillFlowBox(document.getElementById('hflowvl')); await m.renderActivityBox(document.getElementById('hact')); }).catch(() => {});
-  document.getElementById('ehide')?.addEventListener('click', e => { store.set('entryHide', true); e.target.closest('section').remove(); });
-  document.getElementById('eform')?.addEventListener('submit', e => { e.preventDefault(); const v = document.getElementById('eq').value.trim(); location.hash = '#/members' + (v ? '?q=' + E(v) : ''); });
 
   members().then(ms => {
     const by = {};
