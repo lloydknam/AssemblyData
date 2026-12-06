@@ -1033,3 +1033,6 @@ body.ob-no-scroll{overflow:hidden}
 /* 차트·기능 일련번호 (메뉴와 무관한 사이트 전체 번호) */
 section.card,.vl-card{position:relative}
 .fig-no{position:absolute;top:0;left:0;z-index:2;min-width:26px;text-align:center;padding:3px 9px 4px;border-radius:0 0 10px 0;background:#F5C542;color:#14201B;font:800 13px/1.1 Pretendard,sans-serif;letter-spacing:-.01em;box-shadow:0 2px 6px rgba(0,0,0,.35);pointer-events:none}
+/* 모바일 점검: 배지는 카드 모서리 바깥쪽으로 살짝 걸쳐 제목 글자를 가리지 않게 한다 */
+.fig-no{top:-8px;left:-8px;border-radius:10px}
+@media (max-width:719px){.fig-no{top:-7px;left:-7px;min-width:22px;padding:2px 6px 3px;font-size:11px;border-radius:9px}}
