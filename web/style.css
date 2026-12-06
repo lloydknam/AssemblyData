@@ -843,3 +843,9 @@ nav#tabs a sup.nav-lab svg{display:block;stroke:var(--accent)}
 
 /* 개발자 메뉴 첨자: 플라스크 아이콘 */
 nav#tabs a sup.nav-lab svg{stroke:var(--accent)}
+
+/* 메뉴 줄: 모든 화면에서 헤더 바로 아래에 고정. 헤더·메뉴 사이 여백과 글자 간격을 줄인다 */
+header.ghead{gap:4px 16px;padding-bottom:0}
+.navbar{position:sticky;top:var(--hdr-h);z-index:39;background:rgba(10,12,16,.86);backdrop-filter:saturate(1.4) blur(10px);-webkit-backdrop-filter:saturate(1.4) blur(10px)}
+nav#tabs{gap:16px;padding:3px 16px 4px;margin:0 auto 2px}
+@media (max-width:720px){nav#tabs{gap:12px}}
