@@ -1812,10 +1812,11 @@ async function aiSources(q) {
   }
   return out.slice(0, 10);
 }
-function viewAi() {
+function viewAi(qp) {
+  const preset = (qp && qp.get('q')) || '';
   app.innerHTML = `<div class="fade-in">${crumb([{ l: '국회', n: '22대', h: '#/' }, { l: 'AI', n: '자료 기반 답변' }])}
     <h2 class="page-h">AI에게 묻기</h2><p class="page-sub">국회 자료(의원·법안)와 법제처 법령을 먼저 찾은 뒤, 찾은 자료 안에서만 답합니다. 답에는 출처 번호가 붙습니다.</p>
-    <section class="card"><textarea class="f" id="aiq" rows="3" style="border-radius:14px;resize:vertical" placeholder="예: 저출생 관련 법안은 어느 위원회에 많이 있나요?"></textarea>
+    <section class="card"><textarea class="f" id="aiq" rows="3" style="border-radius:14px;resize:vertical" placeholder="예: 저출생 관련 법안은 어느 위원회에 많이 있나요?">${esc(preset)}</textarea>
       <div class="chips">${['저출생 법안은 어느 위원회에 많아?', '연금 개혁 법안 현황', '보건복지위원회 위원은 누구야?'].map(x => `<button class="ex">${x}</button>`).join('')}</div>
       <button class="btn go" id="aigo">질문하기</button> <span class="sub" id="ais"></span></section><div id="aio"></div></div>`;
   document.querySelectorAll('.ex').forEach(b => b.onclick = () => { document.getElementById('aiq').value = b.textContent; });
@@ -1835,6 +1836,7 @@ function viewAi() {
     } catch (e) { fill('aio', fail('AI 서버에 연결하지 못했습니다.')); }
     fill('ais', '');
   };
+  if (preset) setTimeout(() => document.getElementById('aigo')?.click(), 0);
 }
 
 /* ================= 9. 원자료 (개발자용) ================= */
@@ -1922,6 +1924,15 @@ function gsuggest() {
 }
 gres.addEventListener('click', e => { const a = e.target.closest('[data-q]'); if (a) { e.preventDefault(); gq.value = a.dataset.q; gclr.hidden = false; gsearch(a.dataset.q); gq.focus(); } });
 gq.addEventListener('focus', () => { if (!gq.value.trim()) gsuggest(); });
+// 검색 드롭다운 맨 아래(문장형 질문이면 맨 위)에 'AI에게 묻기' 항목을 넣는다
+const isQuestionLike = s => /[?？]$/.test(s) || s.length >= 12 || /(어느|어떤|얼마|누구|왜|언제|있나|있어|인가|나요|알려|정리|현황|많이)/.test(s);
+function gAi(q) {
+  const qq = (q || '').trim();
+  gres.querySelectorAll('.rq-ai').forEach(x => x.remove());
+  if (!qq) return;
+  const h = `<a class="rq rq-ai" role="option" href="#/ai?q=${E(qq)}"><span class="rq-t">✦ ${esc(qq)} · AI에게 묻기 ›</span><small>국회 자료를 먼저 찾아 출처 번호와 함께 답합니다</small></a>`;
+  gres.insertAdjacentHTML(isQuestionLike(qq) ? 'afterbegin' : 'beforeend', h);
+}
 async function gsearch(q) {
   if (!q) { gsuggest(); return; }
   const ms = await members();
@@ -1931,12 +1942,14 @@ async function gsearch(q) {
   const head = (mh.length ? `<div class="rq-h">의원</div>${mh.map(m => `<a class="rq" role="option" href="#/member/${E(m.MONA_CD)}">${ava(m, 30, true)}<span class="rq-t">${esc(m.HG_NM)}<small>${esc(m.POLY_NM)} · ${esc(m.ORIG_NM)}</small></span></a>`).join('')}` : '') +
     (cs.length ? `<div class="rq-h">위원회</div>${cs.map(c => `<a class="rq" role="option" href="#/cmit/${E(c.name)}">${esc(c.name)}<small>계류 ${fmt(c.rsvt)}건</small></a>`).join('')}` : '');
   gres.innerHTML = head + `<div class="rq-h">법안</div><div class="sub" style="padding:6px 2px">찾는 중…</div>`;
+  gAi(q);
   try {
     const { total, rows } = await api('TVBPMBILL11', { AGE: 22, pSize: 6, BILL_NAME: q });
     if (gq.value.trim() !== q) return;
     gres.innerHTML = head + `<div class="rq-h">법안 ${fmt(total)}건</div>` + (rows.map(b => `<a class="rq" role="option" href="#/bill/${E(b.BILL_ID)}">${esc(b.BILL_NAME)}<small>${esc(nz(b.PROPOSE_DT))} · ${esc(nz(b.RST_PROPOSER) || nz(b.PROPOSER))}</small></a>`).join('') || '<div class="sub" style="padding:6px 2px">일치하는 법안이 없습니다.</div>') +
       (total > 6 ? `<a class="rq" href="#/bills?q=${E(q)}" style="color:var(--accent)">법안 ${fmt(total)}건 모두 보기 ›</a>` : '');
-  } catch (e) { gres.innerHTML = head; }
+    gAi(q);
+  } catch (e) { gres.innerHTML = head; gAi(q); }
 }
 gq.addEventListener('input', () => { gclr.hidden = !gq.value; clearTimeout(gt); gt = setTimeout(() => gsearch(gq.value.trim()), 250); });
 const opts = () => [...gres.querySelectorAll('.rq')];
@@ -1990,7 +2003,7 @@ function route() {
     if (a === 'policy') return viewPolicy(qp);
     if (a === 'cmit') return viewCmit(b);
     if (a === 'prism') { location.replace('#/members/seat'); return; } // 국회지도는 의원 메뉴(의석)로 옮겼다
-    if (a === 'ai') return viewAi();
+    if (a === 'ai') return viewAi(qp);
     if (a === 'analysis') return import('./analysis.js').then(({ renderAnalysis }) => renderAnalysis(app));
     if (a === 'insights') return import('./deep-insights.js').then(({ renderDeepInsights }) => renderDeepInsights(app));
     if (a === 'visual') return import('./visual-lab.js?v=20261206-oc8').then(({ renderVisualLab }) => renderVisualLab(app));

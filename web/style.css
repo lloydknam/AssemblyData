@@ -830,3 +830,5 @@ details.dfold .dfold-in{padding-bottom:8px}
 .mgrid .mn b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:650}
 .mgrid .mn small{font-size:11px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mgrid .mmore{grid-column:1/-1;justify-self:center;margin-top:6px;padding:10px 18px;border:1px solid var(--line);border-radius:999px;background:none;color:inherit;cursor:pointer;font:inherit}
+
+.rq-ai{color:var(--accent)}.rq-ai small{color:var(--sub)}
