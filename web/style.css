@@ -912,3 +912,49 @@ button.g{min-height:24px;padding:2px 4px}
 .cal-it span{font-size:14px;line-height:1.4}
 .cal-it small{color:var(--sub);font-size:12px}
 @media (max-width:719px){.cal-day{min-height:44px}.cal-grid{gap:3px}}
+
+/* 오늘 메뉴: 월간 국회 일정 달력 중심 */
+.cal-legend{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:8px 0 12px;color:var(--sub);font-size:12px}
+.cal-legend span,.cal-pop-legend span{display:inline-flex;align-items:center;gap:6px}
+.cal-legend i,.cal-pop-legend i{display:inline-block;width:8px;height:8px;border-radius:50%}
+.cal-legend i.plenary{background:#28cc95}.cal-legend i.committee{background:#55a8ff}
+.cal-legend small{margin-left:auto;color:var(--sub)}
+.cal-grid{gap:5px}
+.cal-day-rich{min-height:76px;align-items:stretch;justify-content:flex-start;padding:7px 5px;gap:6px;text-align:left}
+.cal-day-rich .cal-date{font-size:14px;font-weight:750;text-align:center}
+.cal-day-rich.today .cal-date{color:var(--accent)}
+.cal-day-rich.has-event{border-color:var(--line2);background:linear-gradient(180deg,rgba(255,255,255,.025),var(--card-raised,#131922))}
+.cal-labels{display:flex;flex-direction:column;gap:3px;width:100%;align-items:stretch}
+.cal-labels em{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-radius:4px;padding:2px 4px;font-size:10px;font-style:normal;font-weight:750;text-align:center}
+.cal-labels .plenary{background:rgba(40,204,149,.16);color:#55e2b1}
+.cal-labels .committee{background:rgba(85,168,255,.16);color:#8bc4ff}
+.cal-day-rich:hover{border-color:var(--accent);filter:brightness(1.12)}
+.cal-chart-total{display:flex;align-items:baseline;gap:8px;margin:8px 0 14px;padding:12px 14px;border-radius:11px;background:var(--card2)}
+.cal-chart-total b{font-size:30px;line-height:1;color:var(--accent);font-variant-numeric:tabular-nums}
+.cal-chart-total span{font-size:13px;color:var(--sub)}
+.cal-chart{display:grid;gap:12px;padding:4px 0 8px}
+.cal-chart-row{display:grid;grid-template-columns:86px minmax(0,1fr) 44px;align-items:center;gap:9px;font-size:12px}
+.cal-chart-row>b{color:var(--ink)}
+.cal-chart-track{height:12px;border-radius:99px;background:var(--card2);overflow:hidden}
+.cal-chart-track i{display:block;height:100%;border-radius:99px;min-width:0}
+.cal-chart-row>strong{text-align:right;font-variant-numeric:tabular-nums;color:var(--sub)}
+.cal-pop-legend{display:flex;gap:16px;color:var(--sub);font-size:11px;padding:4px 0 12px;border-bottom:1px solid var(--line)}
+.cal-pop-legend i{width:7px;height:7px;border-radius:50%}
+.cal-pop-subhead{display:flex;justify-content:space-between;align-items:center;margin:14px 0 4px;font-size:14px}
+.cal-pop-subhead small{color:var(--sub);font-weight:500}
+.cal-pop-item{display:grid;grid-template-columns:66px 8px minmax(0,1fr) 12px;align-items:center;gap:8px;width:100%;padding:11px 2px;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);text-align:left;font:inherit;cursor:pointer}
+.cal-pop-time{font-size:12px;color:var(--sub);font-variant-numeric:tabular-nums}
+.cal-pop-item>i{width:8px;height:8px;border-radius:50%}
+.cal-pop-item>span:nth-of-type(2){display:grid;gap:3px;min-width:0}
+.cal-pop-item b{font-size:13px}
+.cal-pop-item small{font-size:11px;color:var(--sub);overflow-wrap:anywhere}
+.cal-pop-arrow{color:var(--sub);font-size:18px}
+@media(max-width:719px){
+ .cal-grid{gap:3px}
+ .cal-day-rich{min-height:64px;padding:5px 2px;gap:5px;border-radius:7px}
+ .cal-day-rich .cal-date{font-size:13px}
+ .cal-labels em{font-size:9px;padding:2px 1px}
+ .cal-legend small{width:100%;margin-left:0}
+ .cal-chart-row{grid-template-columns:76px minmax(0,1fr) 38px;gap:6px}
+ .cal-pop-item{grid-template-columns:58px 7px minmax(0,1fr) 10px;gap:6px}
+}
