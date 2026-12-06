@@ -1036,3 +1036,6 @@ section.card,.vl-card{position:relative}
 /* 모바일 점검: 배지는 카드 모서리 바깥쪽으로 살짝 걸쳐 제목 글자를 가리지 않게 한다 */
 .fig-no{top:-8px;left:-8px;border-radius:10px}
 @media (max-width:719px){.fig-no{top:-7px;left:-7px;min-width:22px;padding:2px 6px 3px;font-size:11px;border-radius:9px}}
+
+/* PC 점검: 오늘 화면의 선거 카드 3장을 한 줄에 (빈 칸 제거) */
+@media (min-width:1100px){.lead2{grid-template-columns:repeat(3,minmax(0,1fr))}.lead2>section{margin-top:0 !important}}
