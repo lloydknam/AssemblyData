@@ -1320,6 +1320,12 @@ async function viewBills(qp) {
   const hrefOf = o => { const p = new URLSearchParams({ ...keep, ...o }); [...p].forEach(([k, v]) => !v && p.delete(k)); return '#/bills' + (p.toString() ? '?' + p : ''); };
   app.innerHTML = `<div class="fade-in">${crumb([{ l: '국회', n: '22대', h: '#/' }, { l: '법안', n: '찾기', h: q || cm || mn || st.k !== 'all' ? '#/bills' : '' }, ...(st.k !== 'all' ? [{ l: '단계', n: st.label }] : []), ...(cm ? [{ l: '위원회', n: shortCmit(cm) }] : []), ...(mn ? [{ l: '소관부처', n: mn }] : []), ...(q ? [{ l: '검색', n: q }] : [])])}
     <h2 class="page-h">법안 찾기</h2>
+    <section class="card bill-totals" aria-label="22대 국회 법안 발의·처리·계류 현황">
+      <div class="bill-total"><span>발의 총수</span><strong id="bt-total">—</strong><small>제22대 국회 접수 의안</small></div><div class="bill-op">−</div>
+      <div class="bill-total done"><span>처리 총수</span><strong id="bt-done">—</strong><small>처리일 기재 의안</small></div><div class="bill-op">=</div>
+      <div class="bill-total pending"><span>계류 중</span><strong id="bt-pending">—</strong><small>처리일 미기재 의안</small></div>
+      <p class="bill-formula" id="bt-formula">발의 총수 − 처리 총수 = 계류 중 법안</p>
+    </section>
     <section class="card bflow"><h2 class="sec-h">법안 흐름<small>단계를 누르면 아래 목록이 그 단계의 법안으로 바뀝니다</small></h2><div class="steps s5" id="bflow">${skel(1)}</div><p class="sub bflow-note" id="bflown"></p></section>
     <section class="card"><h2 class="sec-h">처리기간 차트<small>발의부터 처리까지 걸린 날짜 · 차트마다 필터가 따로 있습니다</small></h2><div id="bdurvl">${skel(3)}</div></section>
     <section class="card"><h2 class="sec-h">법안 흐름 차트<small>월별 발의·소관위원회·발의주체→위원회→처리결과 · 차트마다 필터가 따로 있습니다</small></h2><div id="btrendvl">${skel(3)}</div></section>
@@ -1327,11 +1333,17 @@ async function viewBills(qp) {
     <form id="bf"><input class="f" id="bq" placeholder="법안 이름 (예: 연금, 기후)" value="${esc(q)}" enterkeyhint="search"></form>
     <details class="bfold" id="bfold"${cm || mn ? ' open' : ''}><summary>상임위·소관부처로 좁히기${cm || mn ? ' <span class="tag g">적용 중</span>' : ''}</summary><div class="bfilt"><div id="bc">${skel(1)}</div><div id="bm">${skel(1)}</div></div></details>
     <section class="card" style="padding-top:6px"><h2 class="sec-h" style="margin-top:10px"><span id="bn">불러오는 중…</span><small id="bns">${esc(st.label)}${mn ? ' · ' + esc(mn) : ''} · 최근 발의순 · 누르면 진행 단계·표결까지</small></h2><div id="blist">${skel(8)}</div><div class="pager" id="bpg"></div><div class="toolbar tb-end">${dlBtn('bills', '검색 결과 CSV (최대 500건)')}</div></section>
-    <section class="card"><h2 class="sec-h">22대 법안은 어떻게 되었나 <small>지금까지 들어온 의안 전체</small></h2><div id="bfate">${skel(3)}</div><h3 class="h3">누가 내서, 어느 위원회를 거쳐, 어떻게 끝났나</h3><p class="how">띠 굵기는 법안 수입니다. 띠나 막대에 손가락을 대면 숫자가 나옵니다.</p><div id="bsankey">${skel(4)}</div></section></div>`;
+    <section class="card"><h2 class="sec-h">22대 법안은 어떻게 되었나 <small>지금까지 들어온 의안 전체</small></h2><div id="bfate">${skel(3)}</div><h3 class="h3">누가 내서, 어느 위원회를 거쳐, 어떻게 끝났나</h3><p class="how">띠 굵기는 법안 수입니다. 띠나 막대에 손가락을 대면 숫자가 나옵니다.</p><div id="bsankey">${skel(4)}</div></section><section class="bill-extras" id="bill-extras"><h2 class="sec-h">관심 의제 · 국회 분석보고서</h2><div id="bill-extras-body"><p class="sub">추가 분석 기능을 불러오는 중입니다…</p></div></section></div>`;
   { const f = document.getElementById('bfold'); if (f && matchMedia('(min-width: 720px)').matches) f.open = true; }
   billFlow(st.k, hrefOf);
   import('./visual-lab.js?v=20261206-oc20').then(async m => { await m.renderBillTrendBox(document.getElementById('btrendvl')); await m.renderDurationBox(document.getElementById('bdurvl')); await m.renderBillKeywordBox(document.getElementById('bkeyvl')); }).catch(() => {});
+  import('./deep-insights.js?v=20261206-billx1').then(m => m.renderBillExtras(document.getElementById('bill-extras-body'))).catch(() => {});
   billsLite().then(B => {
+    const total=B.rows.length, processed=B.rows.filter(r=>r.pdt).length, pending=total-processed;
+    const put=(id,n)=>{const el=document.getElementById(id);if(el)el.textContent=fmt(n)+'건';};
+    put('bt-total',total);put('bt-done',processed);put('bt-pending',pending);
+    const formula=document.getElementById('bt-formula');
+    if(formula)formula.textContent=fmt(total)+'건 − '+fmt(processed)+'건 = '+fmt(pending)+'건 · 처리일 미기재를 계류로 집계';
     const t = {}; B.rows.forEach(r => { const k = r.res || '계류'; t[k] = (t[k] || 0) + 1; });
     const order = Object.entries(t).sort((a, b) => b[1] - a[1]);
     const col = k => /대안반영|수정안반영/.test(k) ? 'var(--st-alt)' : /가결/.test(k) ? 'var(--st-pass)' : /부결|폐기|철회/.test(k) ? 'var(--st-fail)' : '#5a6880';
@@ -2101,7 +2113,7 @@ gres.addEventListener('click', e => { if (e.target.closest('a')) setTimeout(() =
 
 /* ---------- 라우터 ---------- */
 function notFound(what = '페이지') { app.innerHTML = `<h2 class="page-h">${esc(what)}를 찾을 수 없습니다</h2><p class="page-sub">주소가 바뀌었거나 22대 국회 자료에 없는 항목일 수 있습니다. 위 검색창에서 이름이나 법안명으로 찾아보세요.</p><p><a class="btn go" href="#/">오늘의 국회로</a> <a class="btn" href="#/members">의원 목록</a> <a class="btn" href="#/bills">법안 찾기</a></p>`; }
-const NAV = { civic: 'civic', visual: 'members', member: 'members', members: 'members', bill: 'bills', bills: 'bills', votes: 'votes', meetings: 'meetings', conf: 'meetings', cmits: 'cmits', cmit: 'cmits', policy: 'policy', prism: 'prism', ai: 'ai', analysis: 'analysis' };
+const NAV = { civic: 'civic', visual: 'members', member: 'members', members: 'members', bill: 'bills', bills: 'bills', votes: 'votes', meetings: 'meetings', conf: 'meetings', cmits: 'cmits', cmit: 'cmits', policy: 'policy', prism: 'prism', ai: 'ai' };
 function route() {
   const raw = location.hash.replace(/^#\/?/, '');
   const [path, qs] = raw.split('?');
@@ -2137,7 +2149,7 @@ function route() {
     if (a === 'cmit') return viewCmit(b);
     if (a === 'prism') { location.replace('#/members/seat'); return; } // 국회지도는 의원 메뉴(의석)로 옮겼다
     if (a === 'ai') return viewAi(qp);
-    if (a === 'analysis') return import('./analysis.js').then(({ renderAnalysis }) => renderAnalysis(app));
+    if (a === 'analysis') { location.replace('#/bills'); return; }
     if (a === 'insights') { location.replace('#/analysis'); return; } // 심층분석은 분석 메뉴로 옮겼다
     if (a === 'visual') { location.replace('#/members'); return; } // 비주얼랩은 없애고 관계 그래프를 의원 메뉴 첫 항목으로 옮겼다
     if (a === 'advanced') { location.replace('#/data'); return; } // 인텔리전스는 개발자 메뉴 상단으로 옮겼다
