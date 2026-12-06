@@ -8,7 +8,7 @@ OUT = "assets/posters"
 UA = {"User-Agent": "Mozilla/5.0 (compatible; AssemblyData/1.0)"}
 
 def poster_url(row, mapping):
-    m = re.search(r"control_no=(PAMP\\d{10,})", row.get("url", ""))
+    m = re.search(r"control_no=(PAMP\d{10,})", row.get("url", ""))
     if not m or not row.get("url", "").startswith("https://ampos.nanet.go.kr"):
         return None, None
     key = m.group(1)
