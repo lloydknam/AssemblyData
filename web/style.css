@@ -1075,3 +1075,6 @@ section.card,.vl-card{position:relative}
   .vl-tabs{margin:0 -6px 10px;padding:4px 6px 10px}
   .chips.scrollx{margin-left:-6px;margin-right:-6px;padding:0 6px 2px}
 }
+
+/* 검색창 키보드 포커스: 기본 테두리와 구분되는 링 (크기 변화 없음) */
+.hsearch input:focus{outline:none;box-shadow:0 0 0 3px rgba(40,204,149,.35)}
