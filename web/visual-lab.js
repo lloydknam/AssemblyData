@@ -308,11 +308,14 @@ function renderObsidianGraph(el,d) {
   // 색은 예산 프리즘 트리의 파스텔 팔레트(#7cc4ff·#c9a7ff·#ffc27a)를 쓴다: 공동 정책세미나가 적으면 하늘색, 많으면 살구색
   const PASTEL=[[124,196,255],[201,167,255],[255,194,122]];
   const pastelAt=t=>{const seg=t<.5?[0,1,(t)*2]:[1,2,(t-.5)*2];const a=PASTEL[seg[0]],b=PASTEL[seg[1]],u=seg[2];return 'rgb('+a.map((v,i)=>Math.round(v+(b[i]-v)*u)).join(',')+')';};
-  const coStyle=(cos,sem)=>{const t=Math.min(1,Math.log2(1+sem)/6);return {width:+Math.min(0.9+Math.sqrt(cos)*0.35,6).toFixed(2),color:pastelAt(t),opacity:+(0.6+0.3*t).toFixed(2),type:'solid'};};
+  // 강도 = 공동발의 + 공동 정책세미나 건수 합. 강도 구간별로 굵기를 나눈다 (강 5px · 중 3.5px · 약 2.2px · 미약 1.2px)
+  const coWidth=s=>s>=40?5:s>=15?3.5:s>=5?2.2:1.2;
+  const coStyle=(cos,sem)=>{const t=Math.min(1,Math.log2(1+sem)/6);return {width:coWidth(cos+sem),color:pastelAt(t),opacity:+(0.6+0.3*t).toFixed(2),type:'solid'};};
   const addCoLink=(a,b,cos0,sem0)=>{if(a===b)return;const cos=Number(cos0)||0,sem=Number(sem0)||0;if(!allLinks.some(l=>l.kind==='공동 관계'&&((l.source===a&&l.target===b)||(l.source===b&&l.target===a))))allLinks.push({source:a,target:b,kind:'공동 관계',value:Math.log1p(cos+sem),cos,sem,lineStyle:coStyle(cos,sem)});};
   const coMember=code=>{const pm=coPairs.members[code]||{};return addMember({code,name:pm.name||code,party:pm.party||''});};
   const expandCo=code=>{if(!coPairs||!coPairs.members[code])return;const rid=coMember(code);coPairs.members[code].partners.slice(0,10).forEach(([pc,c,sm])=>addCoLink(rid,coMember(pc),c,sm));};
-  const expandCoGlobal=()=>{if(!coPairs||coAddedGlobal)return;coAddedGlobal=true;coPairs.pairs_top.slice(0,60).forEach(([a,b,c,sm])=>addCoLink(coMember(a),coMember(b),c,sm));};
+  // 전체 보기: 의원 한 명당 최대 10개 관계, 전체 최대 60개 선
+  const expandCoGlobal=()=>{if(!coPairs||coAddedGlobal)return;coAddedGlobal=true;const deg={};let n=0;for(const [a,b,c,sm] of coPairs.pairs_top){if(n>=60)break;if((deg[a]||0)>=10||(deg[b]||0)>=10)continue;deg[a]=(deg[a]||0)+1;deg[b]=(deg[b]||0)+1;n++;addCoLink(coMember(a),coMember(b),c,sm);}};
   const renderCo=code=>{
     const el=$('#ob-co');if(!el||coPairs===null)return;
     if(!coPairs){el.innerHTML='<span class="ad-muted">관계 통계 파일이 아직 없습니다. 주간 집계 후 표시됩니다.</span>';return;}
