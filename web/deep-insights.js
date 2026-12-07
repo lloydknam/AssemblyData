@@ -36,8 +36,8 @@ export async function renderBillExtras(host){
   try{
     const [b,v,m]=await Promise.all([gz('data/bills_lite.json.gz'),gz('data/votes.json.gz'),gz('data/nwvrqwxyaytdsfvhu.json.gz')]);
     data={bills:b,votes:v,members:m.rows||[],ms:memberStats(m.rows||[],v,b)};
-  }catch(e){host.innerHTML='<div class="di-panel"><b>추가 분석자료를 불러오지 못했습니다.</b><p class="di-note">'+esc(e.message||e)+'</p></div>';return;}
-  SECS.forEach(([k,t,fn])=>{const el=host.querySelector('#dh-'+k);try{fn(el,data);}catch(e){el.innerHTML='<div class="di-panel"><b>'+t+'을 그리지 못했습니다.</b><p class="di-note">'+esc(e.message||e)+'</p></div>';}});
+  }catch(e){host.innerHTML='<div class="di-panel"><b>추가 분석자료를 불러오지 못했습니다.</b><p class="di-note">잠시 후 다시 시도해 주세요.</p></div>';return;}
+  SECS.forEach(([k,t,fn])=>{const el=host.querySelector('#dh-'+k);try{fn(el,data);}catch(e){el.innerHTML='<div class="di-panel"><b>'+t+'을 그리지 못했습니다.</b><p class="di-note">잠시 후 다시 시도해 주세요.</p></div>';}});
 }
 export async function renderDeepInto(host){return renderBillExtras(host);}
 
@@ -45,5 +45,5 @@ export async function renderDeepInto(host){return renderBillExtras(host);}
 export async function renderMemberActivity(host){
   if(!host)return; css(); host.innerHTML='<div class="di-panel">의원 활동지표를 불러오는 중입니다…</div>';
   try{const [b,v,m]=await Promise.all([gz('data/bills_lite.json.gz'),gz('data/votes.json.gz'),gz('data/nwvrqwxyaytdsfvhu.json.gz')]);const data={bills:b,votes:v,members:m.rows||[]};data.ms=memberStats(data.members,v,b);renderMembers(host,data);}
-  catch(e){host.innerHTML='<div class="di-panel"><b>의원 활동지표를 불러오지 못했습니다.</b><p class="di-note">'+esc(e.message||e)+'</p></div>';}
+  catch(e){host.innerHTML='<div class="di-panel"><b>의원 활동지표를 불러오지 못했습니다.</b><p class="di-note">잠시 후 다시 시도해 주세요.</p></div>';}
 }

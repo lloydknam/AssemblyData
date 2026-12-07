@@ -1007,7 +1007,7 @@ async function viewHome() {
   homePolicyFlow(fill);
   homeCalendar(fill);
   votesData().then(V => { g2VoteScatter('today-vsc', V.all, r => /부결|폐기/.test(r) ? 'var(--no)' : /가결/.test(r) ? 'var(--yes)' : 'var(--abs)'); fill('today-vleg', `범례를 눌러 결과를 켜고 끌 수 있습니다 · 아래 막대로 기간 확대 · 갱신 ${esc(V.updated)}`); }).catch(() => fill('today-vsc','<p class="sub">표결 분포 집계를 준비하고 있습니다.</p>'));
-  import('./visual-lab.js?v=20261206-mb1').then(async m => { await m.renderBillFlowBox(document.getElementById('hflowvl')); await m.renderActivityBox(document.getElementById('hact')); }).catch(() => {});
+  import('./visual-lab.js?v=20261207-mb2').then(async m => { await m.renderBillFlowBox(document.getElementById('hflowvl')); await m.renderActivityBox(document.getElementById('hact')); }).catch(() => {});
 
   members().then(ms => {
     const by = {};
@@ -1050,9 +1050,9 @@ async function viewHome() {
     .catch(() => fill('hbills', fail('법안 자료를 불러오지 못했습니다.')));
   billsLite().then(B => {
     fill('tupd', `갱신 ${esc(B.updated)}`);
-    billStats().catch(() => null).then(off => { try { renderHomePulse(B, off); } catch (e) { fill('hpulse-chart', '<p class="sub">활동 펄스 오류: '+esc(e.message||e)+'</p>'); } });
+    billStats().catch(() => null).then(off => { try { renderHomePulse(B, off); } catch (e) { fill('hpulse-chart', '<p class="sub">활동 펄스를 그리지 못했습니다. 잠시 후 다시 시도해 주세요.</p>'); } });
     g2BillTrend('trend', B);
-  }).catch(e => {fill('trend', '<p class="sub">의안 흐름 집계를 준비하고 있습니다.</p>');fill('hpulse-chart','<p class="sub">월별 집계를 불러오지 못했습니다: '+esc(e.message||e)+'</p>');});
+  }).catch(e => {fill('trend', '<p class="sub">의안 흐름 집계를 준비하고 있습니다.</p>');fill('hpulse-chart','<p class="sub">월별 집계를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.</p>');});
 
   Promise.all([api('TVBPMBILL11', { AGE: 22, pSize: 8, pIndex: 1 }).catch(() => ({ rows: [] })), api('ncocpgfiaoituanbr', { AGE: 22, pSize: 5, pIndex: 1 }).catch(() => ({ rows: [] }))]).then(([b, v]) => {
     const items = [...v.rows.map(x => `<a href="#/bill/${E(x.BILL_ID)}"><b>표결</b>${esc(x.BILL_NAME)} · ${esc(nz(x.PROC_RESULT_CD))}</a>`), ...b.rows.map(x => `<a href="#/bill/${E(x.BILL_ID)}"><b>발의</b>${esc(x.BILL_NAME)} · ${esc(nz(x.RST_PROPOSER) || nz(x.PROPOSER))}</a>`)].join('');
@@ -1110,15 +1110,15 @@ async function viewMembers(sub = 'list', qp) {
   app.innerHTML = `<div class="fade-in">${crumb([{ l: '국회', n: '22대', h: '#/' }, { l: '의원', n: `${ms.length}명` }])}
     <h2 class="page-h">국회의원</h2>
     ${SEC.map(([k, n]) => `<section class="mpage-sec" id="msec-${k}" aria-labelledby="mh-${k}" style="margin-top:22px"><h2 class="sec-h" id="mh-${k}" style="font-size:var(--fs-lg)">${n}</h2><div id="mb-${k}"></div>${k === 'split' ? '<p class="how" id="mb-split-note"></p>' : ''} </section>`).join('')}</div>`;
-  import('./visual-lab.js?v=20261206-mb1').then(m => m.renderObsidianBox(document.getElementById('mb-obs'))).catch(() => {});
+  import('./visual-lab.js?v=20261207-mb2').then(m => m.renderObsidianBox(document.getElementById('mb-obs'))).catch(() => {});
   membersRank(ms, 'mb-rank');
   membersRegion(ms, qp.get('r') || '', 'mb-region');
-  import('./visual-lab.js?v=20261206-mb1').then(m => m.renderRegionBox(document.getElementById('mb-regionvl'))).catch(() => {});
+  import('./visual-lab.js?v=20261207-mb2').then(m => m.renderRegionBox(document.getElementById('mb-regionvl'))).catch(() => {});
   membersMix(ms, 'mb-mix');
   membersSeat(ms, 'mb-seat');
   fill('mb-network', '<div id="mnetvl"></div>');
-  import('./visual-lab.js?v=20261206-mb1').then(m => m.renderMemberNetworkBox(document.getElementById('mnetvl'))).catch(() => {});
-  import('./deep-insights.js?v=20261206-act1').then(m => m.renderMemberActivity(document.getElementById('mb-activity'))).catch(() => fill('mb-activity', '<p class="sub">의원 활동지표를 불러오지 못했습니다.</p>'));
+  import('./visual-lab.js?v=20261207-mb2').then(m => m.renderMemberNetworkBox(document.getElementById('mnetvl'))).catch(() => {});
+  import('./deep-insights.js?v=20261207-act2').then(m => m.renderMemberActivity(document.getElementById('mb-activity'))).catch(() => fill('mb-activity', '<p class="sub">의원 활동지표를 불러오지 못했습니다.</p>'));
   votesData().then(V => {
     const ch=cohesion(V), cmin=Math.max(0,Math.floor((Math.min(...ch.series.flatMap(x=>x.values))-5)/10)*10);
     if(cmin)document.getElementById('mb-cohesion')?.insertAdjacentHTML('beforebegin',`<p class="sub axis-note">세로축은 ${cmin}%부터 그렸습니다 (차이를 잘 보이게).</p>`);
@@ -1414,8 +1414,8 @@ async function viewBills(qp) {
     <section class="card"><h2 class="sec-h">22대 법안은 어떻게 되었나 <small>지금까지 들어온 의안 전체</small></h2><div id="bfate">${skel(3)}</div><h3 class="h3">누가 내서, 어느 위원회를 거쳐, 어떻게 끝났나</h3><p class="how">띠 굵기는 법안 수입니다. 띠나 막대에 손가락을 대면 숫자가 나옵니다.</p><div id="bsankey">${skel(4)}</div></section><section class="bill-extras" id="bill-extras"><h2 class="sec-h">관심 의제 · 국회 분석보고서</h2><div id="bill-extras-body"><p class="sub">추가 분석 기능을 불러오는 중입니다…</p></div></section></div>`;
   { const f = document.getElementById('bfold'); if (f && matchMedia('(min-width: 720px)').matches) f.open = true; }
   billFlow(st.k, hrefOf);
-  import('./visual-lab.js?v=20261206-mb1').then(async m => { await m.renderBillTrendBox(document.getElementById('btrendvl')); await m.renderDurationBox(document.getElementById('bdurvl')); await m.renderBillKeywordBox(document.getElementById('bkeyvl')); }).catch(() => {});
-  import('./deep-insights.js?v=20261206-billx1').then(m => m.renderBillExtras(document.getElementById('bill-extras-body'))).catch(() => {});
+  import('./visual-lab.js?v=20261207-mb2').then(async m => { await m.renderBillTrendBox(document.getElementById('btrendvl')); await m.renderDurationBox(document.getElementById('bdurvl')); await m.renderBillKeywordBox(document.getElementById('bkeyvl')); }).catch(() => {});
+  import('./deep-insights.js?v=20261207-billx2').then(m => m.renderBillExtras(document.getElementById('bill-extras-body'))).catch(() => {});
   billsLite().then(B => {
     const total=B.rows.length, processed=B.rows.filter(r=>r.pdt).length, pending=total-processed;
     const put=(id,n)=>{const el=document.getElementById(id);if(el)el.textContent=fmt(n)+'건';};
@@ -1890,7 +1890,7 @@ async function viewCmits() {
         ${mem.length ? voteStackParty(mem) : ''}</a>`;
     }).join('')}</div><p class="notice">출처: 열린국회정보 처리 의안통계(위원회별) · 국회의원 인적사항(소속 위원회) · 의안 목록(매일 갱신)</p>`);
     billsLite().then(B => { g2CmitHeat('cheat', B); g2ProcBox('cbox', B); }).catch(() => { fill('cheat', '<p class="sub">집계를 준비하고 있습니다.</p>'); fill('cbox', ''); });
-    import('./visual-lab.js?v=20261206-mb1').then(m => m.renderCommitteeDurationBox(document.getElementById('cmit-duration-median'))).catch(() => fill('cmit-duration-median', '<p class="sub">위원회별 처리기간 차트를 불러오지 못했습니다.</p>'));
+    import('./visual-lab.js?v=20261207-mb2').then(m => m.renderCommitteeDurationBox(document.getElementById('cmit-duration-median'))).catch(() => fill('cmit-duration-median', '<p class="sub">위원회별 처리기간 차트를 불러오지 못했습니다.</p>'));
   } catch (e) { fill('cl', fail('위원회 자료를 불러오지 못했습니다.')); }
 }
 async function viewCmit(name) {

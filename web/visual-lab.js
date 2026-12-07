@@ -380,7 +380,7 @@ function renderRegion(el,d) {
       }},series:[{type:'map',map:'assembly-districts-22',nameProperty:'SIDO_SGG',roam:true,selectedMode:'single',zoom:1.05,layoutCenter:['50%','52%'],layoutSize:'94%',label:{show:false},itemStyle:{areaColor:'#303b49',borderColor:'#8b98a9',borderWidth:.65},emphasis:{label:{show:true,color:'#fff',fontSize:11},itemStyle:{areaColor:'#28cc95',borderColor:'#fff',borderWidth:1.2}},select:{label:{show:true,color:'#fff'},itemStyle:{areaColor:'#28cc95'}},data:mapData}]}));
     }catch(e){
       const node=document.getElementById('vl-region-map');
-      if(node)node.innerHTML='<div class="vl-note">지역구 지도 표시 실패: '+esc(e.message||e)+'</div>';
+      if(node)node.innerHTML='<div class="vl-note">지역구 지도를 표시하지 못했습니다. 잠시 후 다시 시도해 주세요.</div>';
     }
   };
   loadMap();
@@ -424,7 +424,7 @@ async function show(tab,d) {
   disposeIn(host);
   host.innerHTML='<div class="vl-loading"><span></span> 차트를 구성하고 있습니다…</div>';
   try{await ensureEcharts();if(renderTok[tab]!==tok)return;RENDER[tab](host,tab==='obsidian'?{...filteredData(d,FST[tab]),bills:d.bills}:filteredData(d,FST[tab]));updateFilterCount(tab,d);}
-  catch(e){host.innerHTML='<div class="vl-error"><b>시각화 화면을 열지 못했습니다.</b><p>'+esc(e.message||e)+'</p><button class="btn" data-vl-retry="'+tab+'">다시 시도</button></div>';}
+  catch(e){host.innerHTML='<div class="vl-error"><b>시각화 화면을 열지 못했습니다.</b><p>잠시 후 다시 시도해 주세요.</p><button class="btn" data-vl-retry="'+tab+'">다시 시도</button></div>';}
 }
 function fbarHTML(tab,d) {
   const f=FST[tab]||{period:'6',committee:'',party:''};
@@ -482,7 +482,7 @@ export async function renderBillBox(host,tab) {
     host.insertBefore(bar.firstElementChild,host.firstChild);
     setupFilters(host,d);
     await show(tab,d);
-  }catch(e){host.innerHTML='<div class="vl-error"><b>차트를 불러오지 못했습니다.</b><p>'+esc(e.message||e)+'</p></div>';}
+  }catch(e){host.innerHTML='<div class="vl-error"><b>차트를 불러오지 못했습니다.</b><p>잠시 후 다시 시도해 주세요.</p></div>';}
 }
 export const renderBillFlowBox=h=>renderBillBox(h,'billflow');
 export const renderBillTrendBox=h=>renderBillBox(h,'billtrend');
@@ -498,7 +498,7 @@ export async function renderObsidianBox(host) {
     const d=await load();
     renderObsidianGraph(host,{...d,bills:d.bills});
   }catch(e){
-    host.innerHTML='<div class="vl-error"><b>관계 그래프를 불러오지 못했습니다.</b><p>'+esc(e.message||e)+'</p></div>';
+    host.innerHTML='<div class="vl-error"><b>관계 그래프를 불러오지 못했습니다.</b><p>잠시 후 다시 시도해 주세요.</p></div>';
   }
 }
 export async function renderVisualLab(app) {
@@ -510,7 +510,7 @@ export async function renderVisualLab(app) {
     host.innerHTML=SECTIONS.map(([k,t])=>'<section class="vl-block" data-vb="'+k+'" id="vb-'+k+'"><h3 class="vl-blockh">'+t+'</h3>'+fbarHTML(k,d)+'<div class="vl-blockbody" id="vs-'+k+'"></div></section>').join('');
     setupFilters(app,d);
     for(const [k] of SECTIONS){ await show(k,d); }
-  }catch(e){host.innerHTML='<div class="vl-error"><b>분석자료를 불러오지 못했습니다.</b><p>'+esc(e.message||e)+'</p><button class="btn" id="vl-retry">다시 시도</button></div>';$('#vl-retry',host)?.addEventListener('click',()=>renderVisualLab(app));}
+  }catch(e){host.innerHTML='<div class="vl-error"><b>분석자료를 불러오지 못했습니다.</b><p>잠시 후 다시 시도해 주세요.</p><button class="btn" id="vl-retry">다시 시도</button></div>';$('#vl-retry',host)?.addEventListener('click',()=>renderVisualLab(app));}
 }
 
 export async function renderCommitteeDurationBox(host) {
