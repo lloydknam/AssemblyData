@@ -1214,3 +1214,9 @@ section.card,.vl-card{position:relative}
   .hpulse svg.hp-stock{height:auto!important;max-height:none!important;width:100%}
   .ava>sup{font-size:10px!important;padding:1px 3px!important}
 }
+
+/* 모바일 13차: 의석 분포 범례 줄간격 축소 */
+@media (max-width:719px){
+  .seat-wide .legend{row-gap:2px!important;gap:3px 12px!important;margin:4px 0 0!important}
+  .seat-wide .legend>*{line-height:1.15!important;margin:0!important;padding:0!important}
+}
