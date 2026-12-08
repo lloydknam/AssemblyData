@@ -108,7 +108,7 @@ function renderOverview(el,d) {
   el.innerHTML=kpis(d);
 }
 function renderBillTrend(el,d) {
-  const months=monthCounts(d.bills), top=Object.entries(d.bills.reduce((o,x)=>{o[x.committee]=(o[x.committee]||0)+1;return o;},{})).sort((a,b)=>b[1]-a[1]).slice(0,10);
+  const months=monthCounts(d.bills), top=Object.entries(d.bills.reduce((o,x)=>{o[x.committee]=(o[x.committee]||0)+1;return o;},{})).sort((a,b)=>b[1]-a[1]).slice(0,10).map(([k,v])=>[shortCmit(k),v]);
   el.innerHTML='<div class="vl-grid">'+card('vl-month','월별 법안 발의 흐름','월별 발의 건수 · 확대·축소 및 데이터 포인트 확인')+card('vl-committee','법안이 모이는 위원회','현재 수집된 의안의 소관위원회 기준')+card('vl-sankey','법안 흐름: 발의 주체 → 위원회 → 처리결과','공개 집계 필드로 연결한 흐름이며 실제 심사 단계 는 아닙니다.',true)+'</div>';
   mountChart('vl-month',base({tooltip:{trigger:'axis'},xAxis:{type:'category',data:months.map(x=>x[0]),axisLabel:{rotate:35}},yAxis:{type:'value',splitLine:{lineStyle:{color:'#252e3a'}}},series:[{name:'발의 건수',type:'line',smooth:true,data:months.map(x=>x[1]),symbolSize:7,lineStyle:{width:3,color:palette[0]},itemStyle:{color:palette[0]},areaStyle:{opacity:.12,color:palette[0]}}]}));
   mountChart('vl-committee',base({grid:{left:120,right:30,top:18,bottom:20},xAxis:{type:'value',splitLine:{lineStyle:{color:'#252e3a'}}},yAxis:{type:'category',inverse:true,data:top.map(x=>x[0]),axisLabel:{width:110,overflow:'truncate'}},series:[{type:'bar',data:top.map((x,i)=>({value:x[1],itemStyle:{color:palette[i%palette.length],borderRadius:[0,6,6,0]}})),barMaxWidth:18,label:{show:true,position:'right',color:'#dce3ed',formatter:p=>fmt(p.value)}}]}));
@@ -116,7 +116,7 @@ function renderBillTrend(el,d) {
 }
 function sankey(id,d) {
   const edges=new Map(),add=(a,b,n)=>{const k=a+'→'+b;edges.set(k,(edges.get(k)||0)+n);};
-  d.bills.forEach(x=>{add(x.kind,x.committee,1);add(x.committee,x.result,1);});
+  d.bills.forEach(x=>{const cm=shortCmit(x.committee);add(x.kind,cm,1);add(cm,x.result,1);});
   const links=[...edges.entries()].map(([k,value])=>{const [source,target]=k.split('→');return {source,target,value};});
   const names=[...new Set(links.flatMap(x=>[x.source,x.target]))];
   mountChart(id,base({tooltip:{trigger:'item',formatter:p=>p.dataType==='edge'?esc(p.data.source)+' → '+esc(p.data.target)+'<br><b>'+fmt(p.data.value)+'건</b>':esc(p.name)},series:[{type:'sankey',data:names.map((name,i)=>({name,itemStyle:{color:palette[i%palette.length]}})),links:links,orient:'horizontal',nodeAlign:'justify',nodeWidth:15,nodeGap:12,layoutIterations:24,emphasis:{focus:'adjacency'},lineStyle:{color:'gradient',curveness:.5,opacity:.32},label:{color:'#d9e1eb',fontSize:11}}]}));
