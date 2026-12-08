@@ -1122,3 +1122,15 @@ section.card,.vl-card{position:relative}
   .vl-cardhead{gap:6px}
   .vl-cardhead p{margin-top:2px}
 }
+
+/* 모바일 3차: 줄간격·간격 대폭 축소, D-day 줄바꿈 방지 */
+@media (max-width:719px){
+  body,p,li,.sub,.m,.notice,.dday span,.card p{line-height:1.25}
+  .dday{flex-wrap:nowrap}
+  .dday b{white-space:nowrap;font-size:28px;line-height:1}
+  .dday span{line-height:1.25}
+  [class*="grid"]{gap:6px!important}
+  .card{padding-top:8px;padding-bottom:8px}
+  .card h2,.sec-h{margin-bottom:4px}
+  .card+.card,section+section{margin-top:6px}
+}
