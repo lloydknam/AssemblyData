@@ -1103,3 +1103,9 @@ section.card,.vl-card{position:relative}
   .cal-day-rich{min-height:72px;padding:4px 3px}
   .cal-labels em{padding:2px 3px}
 }
+
+/* 모바일 상단 메뉴: 더 많이 보이도록 간격 축소, 끝부분은 스크롤 힌트로 흐리게 */
+@media (max-width:719px){
+  nav#tabs{gap:16px;padding:6px 10px 5px;-webkit-mask-image:linear-gradient(90deg,#000 86%,transparent);mask-image:linear-gradient(90deg,#000 86%,transparent)}
+  nav#tabs a{font-size:15px}
+}
