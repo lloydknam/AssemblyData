@@ -4,7 +4,9 @@ const W = 'https://assembly-terminal.lloydnam.workers.dev';
 const AI_API = 'https://aibudget-ai.lloydnam.workers.dev/ask';
 const app = document.getElementById('app');
 // 위원회 명칭은 화면에 보이는 모든 글자에서 약자로 바꾼다 (긴 이름부터 치환)
-const CMIT_ABBR_FULL = {'재정경제기획위원회':'재경위','재정경제위원회':'재경위','국회운영위원회':'운영위','법제사법위원회':'법사위','정무위원회':'정무위','교육위원회':'교육위','과학기술정보방송통신위원회':'과방위','외교통일위원회':'외통위','국방위원회':'국방위','행정안전위원회':'행안위','문화체육관광위원회':'문체위','농림축산식품해양수산위원회':'농해수위','산업통상자원중소벤처기업위원회':'산자위','보건복지위원회':'복지위','기후에너지환경노동위원회':'기후노동위','환경노동위원회':'환노위','국토교통위원회':'국토위','정보위원회':'정보위','여성가족위원회':'여가위','예산결산특별위원회':'예결위','윤리특별위원회':'윤리위'};
+const CMIT_BASE = {'재정경제기획위원회':'재경위','재정경제위원회':'재경위','국회운영위원회':'운영위','법제사법위원회':'법사위','정무위원회':'정무위','교육위원회':'교육위','과학기술정보방송통신위원회':'과방위','외교통일위원회':'외통위','국방위원회':'국방위','행정안전위원회':'행안위','문화체육관광위원회':'문체위','농림축산식품해양수산위원회':'농해수위','산업통상자원중소벤처기업위원회':'산자위','보건복지위원회':'복지위','기후에너지환경노동위원회':'기후노동위','환경노동위원회':'환노위','국토교통위원회':'국토위','정보위원회':'정보위','여성가족위원회':'여가위','예산결산특별위원회':'예결위','윤리특별위원회':'윤리위'};
+// '…위원회' 정식명 + 데이터에 실제로 들어오는 '…위' 축약형까지 모두 약칭으로 바꾼다
+const CMIT_ABBR_FULL = Object.fromEntries(Object.entries(CMIT_BASE).flatMap(([k, v]) => k.endsWith('위원회') ? [[k, v], [k.slice(0, -3) + '위', v]] : [[k, v]]));
 const CMIT_KEYS = Object.keys(CMIT_ABBR_FULL).sort((a, b) => b.length - a.length);
 function abbrCmitText(v) {
   let out = v.split('상임위원회').join('상임위');
@@ -12,13 +14,13 @@ function abbrCmitText(v) {
   return out;
 }
 function sweepCmitNames(root) {
-  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n => /위원회/.test(n.nodeValue) && !/^(SCRIPT|STYLE|TEXTAREA)$/.test(n.parentNode?.nodeName) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT });
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n => /위(원회)?/.test(n.nodeValue) && !/^(SCRIPT|STYLE|TEXTAREA)$/.test(n.parentNode?.nodeName) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT });
   const hits = []; while (w.nextNode()) hits.push(w.currentNode);
   for (const n of hits) { const v = abbrCmitText(n.nodeValue); if (v !== n.nodeValue) n.nodeValue = v; }
 }
 let cmitSweepQueued = false;
-new MutationObserver(() => { if (!cmitSweepQueued) { cmitSweepQueued = true; requestAnimationFrame(() => { cmitSweepQueued = false; sweepCmitNames(app); }); } })
-  .observe(app, { childList: true, subtree: true, characterData: true });
+new MutationObserver(() => { if (!cmitSweepQueued) { cmitSweepQueued = true; requestAnimationFrame(() => { cmitSweepQueued = false; sweepCmitNames(document.body); }); } })
+  .observe(document.body, { childList: true, subtree: true, characterData: true });
 const E = encodeURIComponent;
 const ERA = '제22대';
 const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1096,7 +1098,7 @@ function voteItem(v) {
 }
 
 /* ---------- 위원회 통계 ---------- */
-const shortCmit = n => n.replace('위원회', '위').replace('특별위', '특위');
+const shortCmit = n => abbrCmitText(String(n || '')).replace('특별위원회', '특위').replace('위원회', '위');
 async function cmitStats() {
   const { rows } = await api('BILLCNTCMIT', { ERACO: ERA, pSize: 100 });
   return rows.filter(r => nz(r.CMIT_NM) && !['총계', '미확정', '특위', '본회의'].includes(r.CMIT_NM)).map(r => ({ name: r.CMIT_NM, short: shortCmit(r.CMIT_NM), rcp: +r.RCP_CNT || 0, proc: +r.PROC_CNT || 0, rsvt: +r.RSVT_CNT || 0 }));
