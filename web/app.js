@@ -386,7 +386,7 @@ function rankStrip(values, me, opt = {}) {
   const f = opt.fmt || (v => (v * 100).toFixed(1) + '%');
   const dots = values.map((v, i) => `<circle cx="${x(v).toFixed(1)}" cy="${(22 + ((i * 37) % 17) - 8).toFixed(1)}" r="2.2"/>`).join('');
   const mx = x(me);
-  return `<div class="strip"><div class="strip-h"><span>${opt.gl ? g(opt.gl, opt.label) : esc(opt.label || '')}</span><b class="num" style="color:${opt.color || 'var(--accent)'}">${f(me)}</b><small class="sub">${fmt(values.length)}명 중 ${fmt(rank)}위 · 중앙값 ${f(med)}</small></div>
+  return `<div class="strip"><div class="strip-h"><span>${opt.gl ? g(opt.gl, opt.label) : esc(opt.label || '')}</span><b class="num" style="color:${opt.color || 'var(--accent)'}">${f(me)}</b><small class="sub">${fmt(values.length)}명 중 ${fmt(rank)}위, 중앙값 ${f(med)}</small></div>
     <svg viewBox="0 0 ${Wd} ${H}"><line x1="${L}" x2="${Wd - R}" y1="22" y2="22" class="axis"/><g class="crowd">${dots}</g>
       <line x1="${x(med)}" x2="${x(med)}" y1="8" y2="36" class="med"/>
       <g data-x="${Math.round(mx)}"><line x1="${mx}" x2="${mx}" y1="4" y2="40" stroke="${opt.color || 'var(--accent)'}" stroke-width="2"/><circle cx="${mx}" cy="22" r="7" fill="${opt.color || 'var(--accent)'}" stroke="var(--bg)" stroke-width="2.5"/></g>
@@ -849,7 +849,7 @@ function renderHomePulse(B, official) {
   }).join('');
   const line = rows.map((r, i) => (i ? 'L' : 'M') + xc(i).toFixed(1) + ' ' + yl(r.balance).toFixed(1)).join(' ');
   const hits = rows.map((r, i) => `<rect data-i="${i}" x="${(xc(i) - bw / 2).toFixed(1)}" y="${T}" width="${bw.toFixed(1)}" height="${H - T - BOT}" fill="transparent" pointer-events="all"/>`).join('');
-  const legend = `<div class="legend pulse-legend">${OFF ? '<span class="sub">국회 실시간 통계(접수 '+fmt(OFF.rcp)+' · 처리 '+fmt(OFF.proc)+' · 계류 '+fmt(OFF.rsvt)+')에 맞춰 월별 값을 비율로 배분한 추정치</span>' : ''}${G.map((g, k) => `<span><i style="background:${C[k]}"></i>${esc(g)}</span>`).join('')}<span><i style="background:#39d6a0"></i>월말 계류 잔고(우측 눈금)</span></div>`;
+  const legend = `<div class="legend pulse-legend">${OFF ? '<span class="sub">국회 실시간 통계(접수 '+fmt(OFF.rcp)+', 처리 '+fmt(OFF.proc)+', 계류 '+fmt(OFF.rsvt)+')에 맞춰 월별 값을 비율로 배분한 추정치</span>' : ''}${G.map((g, k) => `<span><i style="background:${C[k]}"></i>${esc(g)}</span>`).join('')}<span><i style="background:#39d6a0"></i>월말 계류 잔고(우측 눈금)</span></div>`;
   let sel = rows.length - 1;
   const show = () => {
     const cur = rows[sel], mm = ymLabel(cur.m).replace('.', '년 ') + '월';
@@ -978,7 +978,7 @@ async function homeCalendar(fill) {
       <span class="cal-labels">${eventLines}${more}</span>
     </button>`);
   }
-  const meta = S.updated ? `<p class="sub">${esc(S.updated)} 갱신 · 열린국회정보 공개 일정</p>` : '';
+  const meta = S.updated ? `<p class="sub">${esc(S.updated)} 갱신, 열린국회정보 공개 일정</p>` : '';
   const errs = S.errors && Object.keys(S.errors).length ? `<p class="sub">일부 일정 자료를 받지 못했습니다(${Object.keys(S.errors).length}종).</p>` : '';
   const empty = !items.length ? '<p class="sub">아직 수집된 일정이 없습니다. 매일 새벽 갱신됩니다.</p>' : '';
   fill('hcal', `${meta}${errs}${empty}
@@ -1011,10 +1011,10 @@ async function viewHome() {
   const rec = store.get('recent', []);
   app.innerHTML = `<div class="fade-in"><div class="ticker" id="tick" aria-label="최근 소식"></div>
     <h2 class="page-h">오늘의 국회 <span class="live" title="열린국회정보에서 6시간마다 새로 받아 옵니다"><i></i>LIVE</span></h2>
-    <p class="page-sub">${esc(d)} 기준 · 22대 국회 · 숫자와 줄을 누르면 자세히 볼 수 있습니다</p>
+    <p class="page-sub">${esc(d)} 기준, 22대 국회, 숫자와 줄을 누르면 자세히 볼 수 있습니다</p>
     <div class="kpis" id="kpis">${skel(1)}</div>
     <section class="card seat-wide" style="margin-top:14px"><h2 class="sec-h">의석 분포<a class="more" href="#/members/seat">의석 ›</a></h2><div id="seats">${skel(4)}</div></section>
-    <section class="card hpulse" id="home-pulse" style="margin-top:14px"><div class="hp-head"><div><h2 class="sec-h">국회 활동 펄스 <small>22대 국회 미처리 법안 누적</small></h2><p class="sub">발의 시 잔고에 더하고 처리 시 차감 · 제22대 국회 출범 이후 누적</p></div><div class="hp-actions">${dlBtn('homepulse', 'CSV')}</div></div><div id="hpulse-chart"><div class="skel"></div></div><div id="hpulse-detail" class="hp-detail" aria-live="polite">날짜를 누르면 당일 발의·처리와 누적 미처리 법안 수를 확인할 수 있습니다.</div></section>
+    <section class="card hpulse" id="home-pulse" style="margin-top:14px"><div class="hp-head"><div><h2 class="sec-h">국회 활동 펄스 <small>22대 국회 미처리 법안 누적</small></h2><p class="sub">발의 시 잔고에 더하고 처리 시 차감, 제22대 국회 출범 이후 누적</p></div><div class="hp-actions">${dlBtn('homepulse', 'CSV')}</div></div><div id="hpulse-chart"><div class="skel"></div></div><div id="hpulse-detail" class="hp-detail" aria-live="polite">날짜를 누르면 당일 발의·처리와 누적 미처리 법안 수를 확인할 수 있습니다.</div></section>
     <section class="pflow" aria-labelledby="pfh"><div class="pflow-h"><h2 class="sec-h" id="pfh">최신 정책 자료 <small>의정보고서·정책세미나가 흐릅니다</small></h2><a class="more" href="#/policy">전체 ›</a></div><div class="pflow-vp" id="pflow">${skel(2)}</div></section>
     ${rec.length ? `<div class="recent"><span>최근 본 것</span>${rec.map(r => `<a class="tag" href="${esc(r.h)}" style="text-decoration:none">${esc(r.n)}</a>`).join('')}</div>` : ''}
     <div class="grid2 lead2">
@@ -1030,7 +1030,7 @@ async function viewHome() {
     <section class="card"><h2 class="sec-h">새로 발의된 법안<a class="more" href="#/bills">법안 찾기 ›</a></h2><div id="hbills">${skel(5)}</div></section></div>`;
   homePolicyFlow(fill);
   homeCalendar(fill);
-  votesData().then(V => { g2VoteScatter('today-vsc', V.all, r => /부결|폐기/.test(r) ? 'var(--no)' : /가결/.test(r) ? 'var(--yes)' : 'var(--abs)'); fill('today-vleg', `범례를 눌러 결과를 켜고 끌 수 있습니다 · 아래 막대로 기간 확대 · 갱신 ${esc(V.updated)}`); }).catch(() => fill('today-vsc','<p class="sub">표결 분포 집계를 준비하고 있습니다.</p>'));
+  votesData().then(V => { g2VoteScatter('today-vsc', V.all, r => /부결|폐기/.test(r) ? 'var(--no)' : /가결/.test(r) ? 'var(--yes)' : 'var(--abs)'); fill('today-vleg', `범례를 눌러 결과를 켜고 끌 수 있습니다, 아래 막대로 기간 확대, 갱신 ${esc(V.updated)}`); }).catch(() => fill('today-vsc','<p class="sub">표결 분포 집계를 준비하고 있습니다.</p>'));
   import('./visual-lab.js?v=20261208-ab3').then(async m => { await m.renderBillFlowBox(document.getElementById('hflowvl')); await m.renderActivityBox(document.getElementById('hact')); }).catch(() => {});
 
   members().then(ms => {
@@ -1056,7 +1056,7 @@ async function viewHome() {
     const n = up[0];
     const agenda = html => String(html || '').replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, '').split('\n').map(t => t.trim()).filter(t => /^\d+\./.test(t));
     if (!n) {
-      fill('sched', `<p class="sub">예정된 본회의가 아직 공지되지 않았습니다.</p>${last ? `<a class="item" href="#/meetings/d/${E(last.MEETTING_DATE)}"><div class="t">지난 본회의 · ${esc(last.MEETTING_DATE)}</div><div class="m">${esc(last.TITLE)}</div></a>` : ''}`);
+      fill('sched', `<p class="sub">예정된 본회의가 아직 공지되지 않았습니다.</p>${last ? `<a class="item" href="#/meetings/d/${E(last.MEETTING_DATE)}"><div class="t">지난 본회의, ${esc(last.MEETTING_DATE)}</div><div class="m">${esc(last.TITLE)}</div></a>` : ''}`);
       return;
     }
     const items = agenda(n.CONTS);
@@ -1064,7 +1064,7 @@ async function viewHome() {
     fill('sched', `<div class="dday"><b>${dd === 0 ? '오늘' : 'D-' + dd}</b><span>${esc(n.MEETTING_DATE)} ${esc(n.MEETTING_TIME)} · ${esc(n.MEETINGSESSION)}</span></div>
       <div class="t" style="font-weight:700">${esc(n.TITLE)}</div>
       ${items.slice(0, 5).map(t => `<div class="m sub">· ${esc(t.replace(/^\d+\.\s*/, '').slice(0, 70))}</div>`).join('')}
-      <p class="sub">안건 ${items.length ? items.length + '건' : '공지 전'} · <button type="button" class="linkbtn" data-notice="next">안건 전체 보기</button></p>`);
+      <p class="sub">안건 ${items.length ? items.length + '건' : '공지 전'}, <button type="button" class="linkbtn" data-notice="next">안건 전체 보기</button></p>`);
     NOTICE.set('next', { title: n.TITLE, date: n.MEETTING_DATE, time: n.MEETTING_TIME, src: '본회의', agenda: items });
   }).catch(() => fill('sched', fail('일정을 불러오지 못했습니다.')));
 
@@ -1088,7 +1088,7 @@ async function viewHome() {
   cmitStats().then(cs => {
     const top = cs.sort((a, b) => b.rsvt - a.rsvt).slice(0, 7);
     const mx = top[0]?.rsvt || 1;
-    fill('hcmit', top.map(c => `<a class="brow" href="#/cmit/${E(c.name)}"><span class="l">${esc(c.short)}</span><div class="bar"><i data-w="${pct(c.rsvt, mx)}" style="background:var(--warn)"></i></div><b>${fmt(c.rsvt)}</b></a>`).join('') + '<p class="sub">계류 의안 수 · 출처: 처리 의안통계(위원회별)</p>');
+    fill('hcmit', top.map(c => `<a class="brow" href="#/cmit/${E(c.name)}"><span class="l">${esc(c.short)}</span><div class="bar"><i data-w="${pct(c.rsvt, mx)}" style="background:var(--warn)"></i></div><b>${fmt(c.rsvt)}</b></a>`).join('') + '<p class="sub">계류 의안 수, 출처: 처리 의안통계(위원회별)</p>');
   }).catch(() => fill('hcmit', fail('위원회 통계를 불러오지 못했습니다.')));
 }
 function voteItem(v) {
@@ -1394,7 +1394,7 @@ async function viewMember(mona) {
     // 대표발의 법안이 어느 위원회로 갔나 (관심 분야) + 위원회별 가결 비율
     const cm = {}; B.rows.forEach(r => { if (r.mona === mona && r.cm) { const c = cm[r.cm] = cm[r.cm] || [0, 0]; c[0]++; if (/가결|대안반영|수정안반영/.test(r.res || '')) c[1]++; } });
     const top = Object.entries(cm).sort((a, b) => b[1][0] - a[1][0]).slice(0, 5), mx = top[0]?.[1][0] || 1;
-    if (top.length) fill('mbcm', `<h3 class="h3">어느 위원회로 갔나 <small class="sub">대표발의 법안 소관 위원회 · 진한 부분은 반영·가결</small></h3>${top.map(([c, [n, ok]]) => `<a class="brow" href="#/cmit/${E(c)}"><span class="l">${esc(shortCmit(c))}</span><div class="bar"><i data-w="${pct(n, mx)}" style="background:color-mix(in srgb,${pc(m.POLY_NM)} 35%,transparent)"></i><i class="ok" data-w="${pct(ok, mx)}" style="background:${pc(m.POLY_NM)}"></i></div><b>${fmt(n)}</b></a>`).join('')}`);
+    if (top.length) fill('mbcm', `<h3 class="h3">어느 위원회로 갔나 <small class="sub">대표발의 법안 소관 위원회, 진한 부분은 반영·가결</small></h3>${top.map(([c, [n, ok]]) => `<a class="brow" href="#/cmit/${E(c)}"><span class="l">${esc(shortCmit(c))}</span><div class="bar"><i data-w="${pct(n, mx)}" style="background:color-mix(in srgb,${pc(m.POLY_NM)} 35%,transparent)"></i><i class="ok" data-w="${pct(ok, mx)}" style="background:${pc(m.POLY_NM)}"></i></div><b>${fmt(n)}</b></a>`).join('')}`);
   }).catch(() => { });
 
   const [b] = await Promise.all([billP, voteP]);
@@ -1437,7 +1437,7 @@ async function viewBills(qp) {
     <form id="bf"><input class="f" id="bq" placeholder="법안 이름 (예: 연금, 기후)" value="${esc(q)}" enterkeyhint="search"></form>
     <details class="bfold" id="bfold"${cm || mn ? ' open' : ''}><summary>상임위·소관부처로 좁히기${cm || mn ? ' <span class="tag g">적용 중</span>' : ''}</summary><div class="bfilt"><div id="bc">${skel(1)}</div><div id="bm">${skel(1)}</div></div></details>
     <section class="card" style="padding-top:6px"><h2 class="sec-h" style="margin-top:10px"><span id="bn">불러오는 중…</span><small id="bns">${esc(st.label)}${mn ? ' · ' + esc(mn) : ''} · 최근 발의순 · 누르면 진행 단계·표결까지</small></h2><div id="blist">${skel(8)}</div><div class="pager" id="bpg"></div><div class="toolbar tb-end">${dlBtn('bills', '검색 결과 CSV (최대 500건)')}</div></section>
-    <section class="card"><h2 class="sec-h">22대 법안은 어떻게 되었나 <small>지금까지 들어온 의안 전체</small></h2><div id="bfate">${skel(3)}</div><h3 class="h3">누가 내서, 어느 위원회를 거쳐, 어떻게 끝났나</h3><p class="how">띠 굵기는 법안 수입니다. 띠나 막대에 손가락을 대면 숫자가 나옵니다.</p><div id="bsankey">${skel(4)}</div></section><section class="bill-extras" id="bill-extras"><h2 class="sec-h">관심 의제 · 국회 분석보고서</h2><div id="bill-extras-body"><p class="sub">추가 분석 기능을 불러오는 중입니다…</p></div></section></div>`;
+    <section class="card"><h2 class="sec-h">22대 법안은 어떻게 되었나 <small>지금까지 들어온 의안 전체</small></h2><div id="bfate">${skel(3)}</div><h3 class="h3">누가 내서, 어느 위원회를 거쳐, 어떻게 끝났나</h3><p class="how">띠 굵기는 법안 수입니다. 띠나 막대에 손가락을 대면 숫자가 나옵니다.</p><div id="bsankey">${skel(4)}</div></section><section class="bill-extras" id="bill-extras"><h2 class="sec-h">관심 의제, 국회 분석보고서</h2><div id="bill-extras-body"><p class="sub">추가 분석 기능을 불러오는 중입니다…</p></div></section></div>`;
   { const f = document.getElementById('bfold'); if (f && matchMedia('(min-width: 720px)').matches) f.open = true; }
   billFlow(st.k, hrefOf);
   import('./visual-lab.js?v=20261208-ab3').then(async m => { await m.renderBillTrendBox(document.getElementById('btrendvl')); await m.renderDurationBox(document.getElementById('bdurvl')); await m.renderBillKeywordBox(document.getElementById('bkeyvl')); }).catch(() => {});
@@ -1468,7 +1468,7 @@ async function viewBills(qp) {
     const cnt = {};
     D.rows.forEach(r => D.dicts.m[r[6]].split(',').map(s => s.trim()).filter(Boolean).forEach(s => cnt[s] = (cnt[s] || 0) + 1));
     const names = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]);
-    fill('bm', `<label class="sub" for="msel">소관부처 <small>${names.length}곳 · 눌러서 목록 보기</small></label>
+    fill('bm', `<label class="sub" for="msel">소관부처 <small>${names.length}곳, 눌러서 목록 보기</small></label>
       <div class="mrow"><input class="f" id="msel" list="mlist" placeholder="소관부처 찾기 (예: 기획재정부)" value="${esc(mn)}" autocomplete="off" enterkeyhint="search">${mn ? `<a class="btn" href="${hrefOf({ m: '', page: '' })}">해제</a>` : ''}</div>
       <datalist id="mlist">${names.map(n => `<option value="${esc(n)}">${fmt(cnt[n])}건</option>`).join('')}</datalist>
       <p class="sub mnote" id="mnote"></p>`);
@@ -1606,7 +1606,7 @@ async function viewBill(id) {
     const ppl = rows.map(r => ({ n: nz(r.PPSR_NM), p: nz(r.PPSR_POLY_NM), rep: nz(r.REP_DIV) === '대표발의', role: nz(r.PPSR_ROLE), cd: nz(r.NASS_CD) || ms.find(m => m.HG_NM === nz(r.PPSR_NM))?.MONA_CD }))
       .sort((x, y) => (y.rep - x.rep) || pord(x.p) - pord(y.p));
     const fake = ppl.filter(x => x.p).map(x => ({ POLY_NM: x.p }));
-    fill('bppsr', `<p class="sub">${ppl.length}명 · ${esc(nz(rows[0].PPSR_CN))}</p>${fake.length ? voteStackParty(fake) : ''}
+    fill('bppsr', `<p class="sub">${ppl.length}명, ${esc(nz(rows[0].PPSR_CN))}</p>${fake.length ? voteStackParty(fake) : ''}
       <div class="chips">${ppl.map(x => x.cd ? `<a href="#/member/${E(x.cd)}" style="border-color:${pc(x.p)}">${ava({ MONA_CD: x.cd, HG_NM: x.n, POLY_NM: x.p }, 18, true)}${esc(x.n)}${x.rep ? ' <small>대표</small>' : x.role && x.role !== '발의자' ? ` <small>${esc(x.role)}</small>` : ''}</a>` : `<span class="tag">${esc(x.n)}</span>`).join('')}</div>`);
   }).catch(() => fill('bppsr', `<p>${esc(d.PPSR)}</p>`));
 
@@ -1927,7 +1927,7 @@ async function viewCmit(name) {
     <h2 class="page-h">${esc(name)}</h2>
     <div class="kpis" id="ck">${skel(1)}</div>
     <div class="grid2" style="margin-top:14px">
-      <section class="card"><h2>위원 <small>${mem.length}명</small></h2>${mem.length ? hemicycle(mem.map(m => ({ c: pc(m.POLY_NM), h: `#/member/${E(m.MONA_CD)}`, t: `${m.HG_NM} · ${m.POLY_NM}` }))) + voteStackParty(mem) : '<p class="sub">저장된 위원 명단이 없습니다.</p>'}
+      <section class="card"><h2>위원 <small>${mem.length}명</small></h2>${mem.length ? hemicycle(mem.map(m => ({ c: pc(m.POLY_NM), h: `#/member/${E(m.MONA_CD)}`, t: `${m.HG_NM}, ${m.POLY_NM}` }))) + voteStackParty(mem) : '<p class="sub">저장된 위원 명단이 없습니다.</p>'}
         <div class="chips">${mem.map(m => `<a href="#/member/${E(m.MONA_CD)}" style="border-color:${pc(m.POLY_NM)}">${ava(m, 18, true)}${esc(m.HG_NM)}</a>`).join('')}</div></section>
       <section class="card"><h2 class="sec-h">심사를 기다리는 법안<a class="more" href="#/bills?c=${E(name)}">전체 ›</a></h2><div id="cpend">${skel(6)}</div><div class="toolbar" style="margin-top:8px">${dlBtn('cpend', '계류 법안 CSV (최대 500건)')}</div></section>
     </div>
@@ -1947,7 +1947,7 @@ async function viewCmit(name) {
     lineChart('ctrend', labels, [{ name: '발의(현재 이 위원회 소관)', color: '#28cc95', values: cnt('dt') }, { name: '처리', color: '#4c8dff', values: cnt('pdt') }], { h: 180, fmtX: (l, full) => full ? `${l.slice(0, 4)}년 ${+l.slice(5)}월` : `${l.slice(2, 4)}.${l.slice(5)}` });
   }).catch(() => fill('ctrend', '<p class="sub">집계를 준비하고 있습니다.</p>'));
   api('ndiwuqmpambgvnfsj', { CURR_COMMITTEE: name, pSize: 12, pIndex: 1 }).then(({ total, rows }) =>
-    fill('cpend', `<p class="sub">계류 법률안 ${fmt(total)}건 · 최근 발의순</p>` + (rows.map(b => billItem({ ...b, CURR_COMMITTEE: '' })).join('') || '<p class="sub">계류 법률안이 없습니다.</p>')))
+    fill('cpend', `<p class="sub">계류 법률안 ${fmt(total)}건, 최근 발의순</p>` + (rows.map(b => billItem({ ...b, CURR_COMMITTEE: '' })).join('') || '<p class="sub">계류 법률안이 없습니다.</p>')))
     .catch(() => fill('cpend', fail('계류 법안을 불러오지 못했습니다.')));
 }
 
@@ -2096,7 +2096,7 @@ async function viewApi(code) {
   const pre = Object.entries(pp).filter(([, v]) => !String(v).startsWith('@')).map(([k, v]) => `${k}=${v}`);
   const need = (a.required || []).filter(r => !(r in pp) || String(pp[r]).startsWith('@'));
   app.innerHTML = `<div class="fade-in">${crumb([{ l: '국회', n: '22대', h: '#/' }, { l: '원자료', n: '목록', h: '#/data' }, { l: 'API', n: a.name }])}
-    <h2 class="page-h">${esc(a.name)} ${badge(pr[code])}</h2><p class="page-sub">${esc(a.menu)} · <code>${esc(a.code)}</code></p>
+    <h2 class="page-h">${esc(a.name)} ${badge(pr[code])}</h2><p class="page-sub">${esc(a.menu)}, <code>${esc(a.code)}</code></p>
     <section class="card"><h2>조회 조건 <small>한 줄에 하나씩 이름=값</small></h2>
       <textarea class="f" id="ap" rows="3" style="border-radius:12px">${esc(pre.concat(need.map(r => r + '=')).join('\n'))}</textarea>
       ${need.length ? `<p class="sub">채워야 할 값: ${need.map(esc).join(', ')}</p>` : ''}
@@ -2156,7 +2156,7 @@ async function gsearch(q) {
   try {
     const { total, rows } = await api('TVBPMBILL11', { AGE: 22, pSize: 6, BILL_NAME: q });
     if (gq.value.trim() !== q) return;
-    gres.innerHTML = head + `<div class="rq-h">법안 ${fmt(total)}건</div>` + (rows.map(b => `<a class="rq" role="option" href="#/bill/${E(b.BILL_ID)}">${esc(b.BILL_NAME)}<small>${esc(nz(b.PROPOSE_DT))} · ${esc(nz(b.RST_PROPOSER) || nz(b.PROPOSER))}</small></a>`).join('') || '<div class="sub" style="padding:6px 2px">일치하는 법안이 없습니다.</div>') +
+    gres.innerHTML = head + `<div class="rq-h">법안 ${fmt(total)}건</div>` + (rows.map(b => `<a class="rq" role="option" href="#/bill/${E(b.BILL_ID)}">${esc(b.BILL_NAME)}<small>${esc(nz(b.PROPOSE_DT))}, ${esc(nz(b.RST_PROPOSER) || nz(b.PROPOSER))}</small></a>`).join('') || '<div class="sub" style="padding:6px 2px">일치하는 법안이 없습니다.</div>') +
       (total > 6 ? `<a class="rq" href="#/bills?q=${E(q)}" style="color:var(--accent)">법안 ${fmt(total)}건 모두 보기 ›</a>` : '');
     gAi(q);
   } catch (e) { gres.innerHTML = head; gAi(q); }
