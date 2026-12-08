@@ -119,7 +119,7 @@ function sankey(id,d) {
   d.bills.forEach(x=>{const cm=shortCmit(x.committee);add(x.kind,cm,1);add(cm,x.result,1);});
   const links=[...edges.entries()].map(([k,value])=>{const [source,target]=k.split('→');return {source,target,value};});
   const names=[...new Set(links.flatMap(x=>[x.source,x.target]))];
-  mountChart(id,base({tooltip:{trigger:'item',formatter:p=>p.dataType==='edge'?esc(p.data.source)+' → '+esc(p.data.target)+'<br><b>'+fmt(p.data.value)+'건</b>':esc(p.name)},series:[{type:'sankey',data:names.map((name,i)=>({name,itemStyle:{color:palette[i%palette.length]}})),links:links,orient:'horizontal',nodeAlign:'justify',nodeWidth:15,nodeGap:12,layoutIterations:24,emphasis:{focus:'adjacency'},lineStyle:{color:'gradient',curveness:.5,opacity:.32},label:{color:'#d9e1eb',fontSize:11}}]}));
+  mountChart(id,base({tooltip:{trigger:'item',formatter:p=>p.dataType==='edge'?esc(p.data.source)+' → '+esc(p.data.target)+'<br><b>'+fmt(p.data.value)+'건</b>':esc(p.name)},series:[{type:'sankey',data:names.map((name,i)=>({name,itemStyle:{color:palette[i%palette.length]}})),links:links,orient:'horizontal',nodeAlign:'justify',nodeWidth:15,nodeGap:window.innerWidth<720?4:12,layoutIterations:24,emphasis:{focus:'adjacency'},lineStyle:{color:'gradient',curveness:.5,opacity:.32},label:{color:'#d9e1eb',fontSize:window.innerWidth<720?9:11}}]}));
 }
 function renderFlow(el,d) {
   const kinds={},committees={},results={};

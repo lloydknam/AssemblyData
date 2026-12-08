@@ -1134,3 +1134,15 @@ section.card,.vl-card{position:relative}
   .card h2,.sec-h{margin-bottom:4px}
   .card+.card,section+section{margin-top:6px}
 }
+
+/* 모바일 4차: 줄간격 최소, 회원 격자 4열 촘촘히, 카드 화면 폭에 맞춤, 생키 높이 확보 */
+@media (max-width:719px){
+  body,p,li,div,span,small,label,td,th{line-height:1.2}
+  main{padding-left:2px;padding-right:2px}
+  .card,.vl-card{margin-left:0;margin-right:0}
+  .mgrid{gap:4px;padding:2px 0}
+  .mgrid .item{padding:6px 2px;gap:3px}
+  .mgrid .mn small{font-size:10px}
+  #vl-flow-sankey,#vl-flow-sankey>div{min-height:600px}
+  .vl-card.wide{padding-left:4px;padding-right:4px}
+}
