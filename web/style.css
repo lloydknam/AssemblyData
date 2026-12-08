@@ -1146,3 +1146,12 @@ section.card,.vl-card{position:relative}
   #vl-flow-sankey,#vl-flow-sankey>div{min-height:600px}
   .vl-card.wide{padding-left:4px;padding-right:4px}
 }
+
+/* 모바일 5차: 메뉴 간격 축소, 차트 카드 폭 최대, 질의 입력창 크기 축소 */
+@media (max-width:719px){
+  nav#tabs{gap:4px}
+  nav#tabs a{padding:4px 6px}
+  .vl-card{padding:4px 2px}
+  .vl-card.wide{padding:4px 2px}
+  textarea.f{height:84px!important;min-height:84px!important;max-height:120px}
+}

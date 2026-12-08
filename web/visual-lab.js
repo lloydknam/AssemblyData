@@ -73,11 +73,22 @@ function kpis(d) {
   const done=d.bills.filter(x=>x.processed).length, voted=d.voteBills.length;
   return '<div class="vl-kpis"><div><span>수집 의안</span><b>'+fmt(d.bills.length)+'</b><small>22대 국회</small></div><div><span>처리일 기재</span><b>'+fmt(done)+'</b><small>'+pct(done,d.bills.length)+'%</small></div><div><span>표결 자료 안건</span><b>'+fmt(voted)+'</b><small>본회의</small></div><div><span>활동지표 산출 의원</span><b>'+fmt(d.stats.length)+'</b><small>공개 표결 기준</small></div></div>';
 }
+// 차트 안의 위원회 전체 이름(항목명·라벨·축)을 모두 약칭으로 바꾼 뒤 그린다
+function abbrDeepCmit(o) {
+  if (typeof o === 'string') { let t = o; for (const k of Object.keys(CMIT_ABBR).sort((a, b) => b.length - a.length)) if (t.includes(k)) t = t.split(k).join(CMIT_ABBR[k]); return t; }
+  if (Array.isArray(o)) return o.map(abbrDeepCmit);
+  if (o && typeof o === 'object' && Object.getPrototypeOf(o) === Object.prototype) {
+    const out = {};
+    for (const k of Object.keys(o)) out[k] = typeof o[k] === 'function' ? o[k] : abbrDeepCmit(o[k]);
+    return out;
+  }
+  return o;
+}
 function mountChart(id, option) {
   const el=document.getElementById(id);
   if(!el||!window.echarts)return;
   const c=window.echarts.init(el,null,{renderer:'canvas'});
-  c.setOption(option,true);
+  c.setOption(abbrDeepCmit(option),true);
   charts.push(c);
   c.on('click',p=>{
     const d=p.data||{},name=String(p.name||d.name||d.source||'선택 항목');
