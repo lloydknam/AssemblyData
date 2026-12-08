@@ -1254,7 +1254,7 @@ section.card,.vl-card{position:relative}
 
 /* 모바일 18차: 일정 띠 느리게, 일시정지 버튼 축소, 선택 상자 축소 */
 @media (max-width:719px){
-  .ticker .tk{animation-duration:160s!important}
+  .ticker .tk{animation-duration:107s!important}
   .tkp{width:20px!important;height:20px!important;min-height:20px!important;margin-right:6px!important;border-radius:5px!important;padding:0!important}
   .tkp svg{width:9px!important;height:9px!important}
   select.f,input.f{min-height:0!important;height:34px!important;padding:4px 12px!important;font-size:14px!important}
