@@ -1129,7 +1129,7 @@ function memSections(t) {
 }
 async function viewMembers(sub = 'list', qp) {
   const ms = await members();
-  const SEC = [['obs', '국회 관계 그래프'], ['list', '목록'], ['rank', '랭킹'], ['region', '지역별'], ['regionvl', '지역 분포 차트'], ['mix', '구성 분석'], ['seat', '의석'], ['network', '관계망'], ['activity', '의원 활동지표'], ['cohesion', '정당결속도'], ['vmap', '투표지도'], ['split', '갈린 표결']];
+  const SEC = [['list', '목록'], ['rank', '랭킹'], ['region', '지역별'], ['regionvl', '지역 분포 차트'], ['mix', '구성 분석'], ['seat', '의석'], ['network', '관계망'], ['activity', '의원 활동지표'], ['cohesion', '정당결속도'], ['vmap', '투표지도'], ['split', '갈린 표결'], ['obs', '국회 관계 그래프']];
   app.innerHTML = `<div class="fade-in">${crumb([{ l: '국회', n: '22대', h: '#/' }, { l: '의원', n: `${ms.length}명` }])}
     <h2 class="page-h">국회의원</h2>
     ${SEC.map(([k, n]) => `<section class="mpage-sec" id="msec-${k}" aria-labelledby="mh-${k}" style="margin-top:22px"><h2 class="sec-h" id="mh-${k}" style="font-size:var(--fs-lg)">${n}</h2><div id="mb-${k}"></div>${k === 'split' ? '<p class="how" id="mb-split-note"></p>' : ''} </section>`).join('')}</div>`;
