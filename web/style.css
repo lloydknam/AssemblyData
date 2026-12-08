@@ -1235,3 +1235,10 @@ section.card,.vl-card{position:relative}
   nav#tabs{gap:4px!important}
   nav#tabs a{padding-left:3px!important;padding-right:3px!important}
 }
+
+/* 모바일 16차: 의석 분포 범례 항목 위아래 간격 대폭 축소 (터치 최소 높이 해제) */
+@media (max-width:719px){
+  .seat-wide .legend{row-gap:0!important;gap:2px 12px!important;line-height:1.1!important}
+  .seat-wide .legend a{min-height:0!important;height:auto!important;padding:0!important;line-height:1.1!important;display:inline-flex!important;align-items:center!important}
+}
+@media (pointer:coarse){.seat-wide .legend a{min-height:0!important;padding:0!important}}
