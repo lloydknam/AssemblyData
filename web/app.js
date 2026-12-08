@@ -885,10 +885,15 @@ document.addEventListener('click', e => {
 
 /* ---------- 국회 일정 캘린더 (달력 중심 + 날짜별 차트 팝업) ---------- */
 let CAL_YM = null;
+// 본회의 / 상임위(전체회의·소위원회·공청회) / 기타(세미나 등). 세미나는 달력의 본회의·상임위 표시에서 제외한다
 function scheduleKind(it) {
-  return /본회의/.test(it.src || '') ? '본회의' : '상임위';
+  const s = it.src || '';
+  if (/본회의/.test(s)) return '본회의';
+  if (/전체회의|소위원회|상임위|공청회/.test(s)) return '상임위';
+  return '기타';
 }
 function openCalendarDay(date, list) {
+  list = list.filter(x => scheduleKind(x.it) !== '기타');
   let dlg = document.getElementById('caldlg');
   if (!dlg) {
     dlg = document.createElement('dialog');
@@ -935,7 +940,7 @@ async function homeCalendar(fill) {
   for (let k = 0; k < lead; k++) cells.push('<span class="cal-blank" aria-hidden="true"></span>');
   for (let d = 1; d <= last; d++) {
     const ds = `${CAL_YM}-${String(d).padStart(2, '0')}`;
-    const list = byDay[ds] || [];
+    const list = (byDay[ds] || []).filter(x => scheduleKind(x.it) !== '기타');
     const plenary = list.filter(x => scheduleKind(x.it) === '본회의').length;
     const committee = list.length - plenary;
     const eventLines = list.slice().sort((a, b) => (a.it.time || '99:99').localeCompare(b.it.time || '99:99')).slice(0, 3).map(x => {
