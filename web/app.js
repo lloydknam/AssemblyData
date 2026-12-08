@@ -589,12 +589,13 @@ function g2PartyChord(id, V) {
       if (a && a === c) { const k = parties[i] + '|' + parties[j]; L[k] = (L[k] || 0) + 1; }
     }
   }
-  const links = Object.entries(L).map(([k, value]) => { const [source, target] = k.split('|'); return { source, target, value }; });
+  const keyOf = p => `${p} ${P[p]}명`;
+  const links = Object.entries(L).map(([k, value]) => { const [a, b] = k.split('|'); return { source: keyOf(a), target: keyOf(b), value }; });
   if (!links.length) return Promise.resolve(null);
   const ch = g2(id, {
     type: 'chord', data: links, padding: innerWidth < 720 ? 44 : 56,
     layout: { nodeWidthRatio: .05, nodePaddingRatio: .04 },
-    style: { nodeFill: d => pc(d.key), nodeStroke: 'transparent', linkFill: d => pc(d.source.key), linkFillOpacity: .45, labelFill: '#e8ecf2', labelFontSize: 12, labelFontFamily: G2FONT },
+    style: { nodeFill: d => pc(d.key.replace(/ \d+명$/, '')), nodeStroke: 'transparent', linkFill: d => pc(d.source.key.replace(/ \d+명$/, '')), linkFillOpacity: .45, labelFill: '#e8ecf2', labelFontSize: 12, labelFontFamily: G2FONT },
     tooltip: { nodeItems: [d => ({ name: '같은 편이 된 횟수(합)', value: fmt(d.value) })], linkItems: [d => ({ name: `${d.source.key} · ${d.target.key}`, value: `${fmt(d.value)}번 같은 선택 (${Math.round(d.value / contested * 100)}%)` })] },
     state: { active: { linkFillOpacity: .85 }, inactive: { linkFillOpacity: .08 } },
     interaction: { elementHighlight: true },
@@ -1012,10 +1013,10 @@ async function viewHome() {
     <h2 class="page-h">오늘의 국회 <span class="live" title="열린국회정보에서 6시간마다 새로 받아 옵니다"><i></i>LIVE</span></h2>
     <p class="page-sub">${esc(d)} 기준 · 22대 국회 · 숫자와 줄을 누르면 자세히 볼 수 있습니다</p>
     <div class="kpis" id="kpis">${skel(1)}</div>
+    <section class="card seat-wide" style="margin-top:14px"><h2 class="sec-h">의석 분포<a class="more" href="#/members/seat">의석 ›</a></h2><div id="seats">${skel(4)}</div></section>
     <section class="card hpulse" id="home-pulse" style="margin-top:14px"><div class="hp-head"><div><h2 class="sec-h">국회 활동 펄스 <small>22대 국회 미처리 법안 누적</small></h2><p class="sub">발의 시 잔고에 더하고 처리 시 차감 · 제22대 국회 출범 이후 누적</p></div><div class="hp-actions">${dlBtn('homepulse', 'CSV')}</div></div><div id="hpulse-chart"><div class="skel"></div></div><div id="hpulse-detail" class="hp-detail" aria-live="polite">날짜를 누르면 당일 발의·처리와 누적 미처리 법안 수를 확인할 수 있습니다.</div></section>
     <section class="pflow" aria-labelledby="pfh"><div class="pflow-h"><h2 class="sec-h" id="pfh">최신 정책 자료 <small>의정보고서·정책세미나가 흐릅니다</small></h2><a class="more" href="#/policy">전체 ›</a></div><div class="pflow-vp" id="pflow">${skel(2)}</div></section>
     ${rec.length ? `<div class="recent"><span>최근 본 것</span>${rec.map(r => `<a class="tag" href="${esc(r.h)}" style="text-decoration:none">${esc(r.n)}</a>`).join('')}</div>` : ''}
-    <section class="card seat-wide" style="margin-top:14px"><h2 class="sec-h">의석 분포<a class="more" href="#/members/seat">의석 ›</a></h2><div id="seats">${skel(4)}</div></section>
     <div class="grid2 lead2">
       <section class="card lead"><h2 class="sec-h">최근 본회의 표결</h2><div id="hvotes">${skel(4)}</div></section>
       <section class="card" style="margin-top:14px"><h2 class="sec-h">본회의 표결 <small>22대 전체 표결 분포 · 점을 누르면 법안</small></h2><p class="how">가로는 날짜, 세로는 찬성 비율입니다. 아래로 갈수록 반대·기권이 많았던 표결입니다. 큰 점은 이견이 큰 표결입니다.</p><div id="today-vsc">${skel(5)}</div><div class="legend" id="today-vleg"></div></section>
@@ -1146,7 +1147,7 @@ async function viewMembers(sub = 'list', qp) {
     const ch=cohesion(V), cmin=Math.max(0,Math.floor((Math.min(...ch.series.flatMap(x=>x.values))-5)/10)*10);
     if(cmin)document.getElementById('mb-cohesion')?.insertAdjacentHTML('beforebegin',`<p class="sub axis-note">세로축은 ${cmin}%부터 그렸습니다 (차이를 잘 보이게).</p>`);
     lineChart('mb-cohesion',ch.labels,ch.series,{h:190,min:cmin,max:100,label:'정당결속도',fmtX:(l,full)=>full?`${l.slice(0,4)}년 ${+l.slice(5)}월`:`${l.slice(2,4)}.${l.slice(5)}`});
-    g2PartyChord('mb-split',V).then(c=>{const el=document.getElementById('mb-split-note');if(el)el.textContent=c?`서로 다른 선택을 한 표결 ${fmt(c.__contested)}건을 대상으로 집계했습니다. 띠가 굵을수록 두 정당이 같은 선택을 한 횟수가 많습니다.`:'갈린 표결이 아직 없습니다.';});
+    g2PartyChord('mb-split',V).then(c=>{const el=document.getElementById('mb-split-note');if(el)el.textContent=c?`서로 다른 선택을 한 표결 ${fmt(c.__contested)}건을 대상으로 집계했습니다. 두 정당을 잇는 띠가 굵을수록 찬반이 엇갈린 표결에서 같은 편에 선 횟수가 많다는 뜻입니다. 호의 길이는 정당마다 연결된 횟수의 합이며, 괄호 안 숫자는 의원 수입니다.`:'갈린 표결이 아직 없습니다.';});
   }).catch(()=>{['mb-cohesion','mb-split'].forEach(id=>fill(id,'<p class="sub">표결 집계를 불러오지 못했습니다.</p>'));});
   voteMapBox('mb-vmap');
 

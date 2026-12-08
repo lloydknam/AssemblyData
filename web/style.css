@@ -1229,3 +1229,9 @@ section.card,.vl-card{position:relative}
   .rtile b{font-size:12px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .rtile span{font-size:17px!important}
 }
+
+/* 모바일 15차: 메뉴 줄 간격 30% 축소 */
+@media (max-width:719px){
+  nav#tabs{gap:4px!important}
+  nav#tabs a{padding-left:3px!important;padding-right:3px!important}
+}
