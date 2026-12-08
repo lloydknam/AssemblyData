@@ -1207,3 +1207,10 @@ section.card,.vl-card{position:relative}
   #gres .rq-h{padding:4px 2px 0}
   .gres-x{margin:2px 0 0 auto;height:24px;font-size:11px}
 }
+
+/* 모바일 12차: 활동 펄스 CSV 버튼 숨김, 차트 폭 화면에 맞춤, 선수 배지 글자 축소 */
+@media (max-width:719px){
+  .hpulse .hp-head .hp-actions{display:none!important}
+  .hpulse svg.hp-stock{height:auto!important;max-height:none!important;width:100%}
+  .ava>sup{font-size:10px!important;padding:1px 3px!important}
+}
