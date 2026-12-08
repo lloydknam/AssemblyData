@@ -1084,3 +1084,22 @@ section.card,.vl-card{position:relative}
   .btn.dlb,.hpulse .hp-actions .btn{min-height:44px}
   nav#tabs a{min-height:44px}
 }
+
+/* 모바일 컴팩트 밀도: 여백·내부 패딩을 줄여 짜임새 있게 (터치 높이 44px는 유지) */
+@media (max-width:719px){
+  main{padding:4px 10px 20px}
+  .card{padding:12px;margin-bottom:10px;border-radius:16px}
+  .card h2,.sec-h{margin-bottom:6px}
+  section+section>.sec-h,.card+.sec-h{margin-top:12px}
+  .grid2{gap:10px}
+  .btn{padding:4px 10px;gap:4px;font-size:12px}
+  .dlb{padding:4px 9px}
+  .vl-kpis>div{padding:8px 10px;gap:2px}
+  .vl-kpis b{font-size:22px}
+  .vl-grid{gap:8px;margin-bottom:8px}
+  .vl-kpis{margin-bottom:10px}
+  .vl-card{padding:6px 4px}
+  .vl-note{margin-top:6px;padding:0 2px}
+  .cal-day-rich{min-height:72px;padding:4px 3px}
+  .cal-labels em{padding:2px 3px}
+}
