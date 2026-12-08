@@ -2115,7 +2115,12 @@ async function viewApi(code) {
 /* ---------- 통합 검색 (머리글) ---------- */
 const gq = document.getElementById('gq'), gres = document.getElementById('gres'), gclr = document.getElementById('gclr');
 let gt;
-const setOpen = () => gq.setAttribute('aria-expanded', String(!!gres.innerHTML.trim()));
+const setOpen = () => {
+  const open = !!gres.innerHTML.trim();
+  gq.setAttribute('aria-expanded', String(open));
+  if (open && !gres.querySelector('.gres-x')) gres.insertAdjacentHTML('afterbegin', '<button type="button" class="gres-x" aria-label="검색 목록 닫기">✕ 닫기</button>');
+};
+gres.addEventListener('click', e => { if (e.target.closest('.gres-x')) { e.preventDefault(); gres.innerHTML = ''; gq.blur(); } });
 new MutationObserver(setOpen).observe(gres, { childList: true });
 function gsuggest() {
   const rec = store.get('recent', []);
