@@ -1192,3 +1192,9 @@ section.card,.vl-card{position:relative}
   .navbar{margin-top:-2px}
   nav#tabs a{min-height:40px!important;padding-top:0!important;padding-bottom:0!important;display:inline-flex;align-items:center}
 }
+
+/* 모바일 10차: 메뉴 사이 간격 축소 */
+@media (max-width:719px){
+  nav#tabs{gap:6px!important;justify-content:flex-start!important}
+  nav#tabs a{padding-left:4px!important;padding-right:4px!important}
+}
