@@ -1259,3 +1259,8 @@ section.card,.vl-card{position:relative}
   .tkp svg{width:9px!important;height:9px!important}
   select.f,input.f{min-height:0!important;height:34px!important;padding:4px 12px!important;font-size:14px!important}
 }
+
+/* 모바일 19차: 메뉴 항목 사이 간격을 모두 동일하게 */
+@media (max-width:719px){
+  nav#tabs{justify-content:space-between!important;gap:4px!important}
+}
