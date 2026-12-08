@@ -1177,3 +1177,8 @@ section.card,.vl-card{position:relative}
   nav#tabs{padding-top:0;padding-bottom:0;margin-top:0;margin-bottom:0}
   nav#tabs a{padding-top:2px;padding-bottom:2px}
 }
+
+/* 모바일 8차: 생키 차트 높이 30% 축소 (600px → 420px) */
+@media (max-width:719px){
+  #vl-flow-sankey,#vl-flow-sankey>div{min-height:420px!important;height:420px!important}
+}
