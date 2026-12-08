@@ -7,7 +7,7 @@ const app = document.getElementById('app');
 const CMIT_ABBR_FULL = {'재정경제기획위원회':'재경위','재정경제위원회':'재경위','국회운영위원회':'운영위','법제사법위원회':'법사위','정무위원회':'정무위','교육위원회':'교육위','과학기술정보방송통신위원회':'과방위','외교통일위원회':'외통위','국방위원회':'국방위','행정안전위원회':'행안위','문화체육관광위원회':'문체위','농림축산식품해양수산위원회':'농해수위','산업통상자원중소벤처기업위원회':'산자위','보건복지위원회':'복지위','기후에너지환경노동위원회':'기후노동위','환경노동위원회':'환노위','국토교통위원회':'국토위','정보위원회':'정보위','여성가족위원회':'여가위','예산결산특별위원회':'예결위','윤리특별위원회':'윤리위'};
 const CMIT_KEYS = Object.keys(CMIT_ABBR_FULL).sort((a, b) => b.length - a.length);
 function abbrCmitText(v) {
-  let out = v;
+  let out = v.split('상임위원회').join('상임위');
   for (const k of CMIT_KEYS) if (out.includes(k)) out = out.split(k).join(CMIT_ABBR_FULL[k]);
   return out;
 }
