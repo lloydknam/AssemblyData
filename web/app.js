@@ -524,7 +524,6 @@ function g2CmitHeat(id, B) {
     encode: { x: 'm', y: 'cm', color: 'n' },
     scale: { y: { domain: top.map(shortCmit) } },
     legend: false,
-    paddingLeft: 2,
     style: { inset: .6, radius: 2, fill: d => heatC(d.n) },
     axis: { x: { title: false, labelFormatter: ymLabel, labelAutoHide: true, labelAutoRotate: false }, y: { title: false } },
     tooltip: { title: d => `${d.full} · ${d.m.slice(0, 4)}년 ${+d.m.slice(5)}월`, items: [{ channel: 'color', name: '발의', valueFormatter: v => fmt(v) + '건' }] },

@@ -1220,3 +1220,12 @@ section.card,.vl-card{position:relative}
   .seat-wide .legend{row-gap:2px!important;gap:3px 12px!important;margin:4px 0 0!important}
   .seat-wide .legend>*{line-height:1.15!important;margin:0!important;padding:0!important}
 }
+
+/* 모바일 14차: 막대 행간 절반, 지역 타일 5열, 상임위 라벨 복구 */
+@media (max-width:719px){
+  .brow{margin:2px 0!important;min-height:24px!important;gap:8px}
+  .tiles{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:5px!important}
+  .rtile{padding:6px 5px!important;border-radius:10px!important}
+  .rtile b{font-size:12px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rtile span{font-size:17px!important}
+}
