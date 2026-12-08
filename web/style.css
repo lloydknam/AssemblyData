@@ -1078,3 +1078,9 @@ section.card,.vl-card{position:relative}
 
 /* 검색창 키보드 포커스: 기본 테두리와 구분되는 링 (크기 변화 없음) */
 .hsearch input:focus{outline:none;box-shadow:0 0 0 3px rgba(40,204,149,.35)}
+
+/* 모바일 터치 목표 44px 이상 (WCAG 2.5.5 권장) */
+@media (max-width:719px){
+  .btn.dlb,.hpulse .hp-actions .btn{min-height:44px}
+  nav#tabs a{min-height:44px}
+}
