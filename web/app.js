@@ -1078,8 +1078,10 @@ async function viewHome() {
     g2BillTrend('trend', B);
   }).catch(e => {fill('trend', '<p class="sub">의안 흐름 집계를 준비하고 있습니다.</p>');fill('hpulse-chart','<p class="sub">월별 집계를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.</p>');});
 
-  Promise.all([api('TVBPMBILL11', { AGE: 22, pSize: 8, pIndex: 1 }).catch(() => ({ rows: [] })), api('ncocpgfiaoituanbr', { AGE: 22, pSize: 5, pIndex: 1 }).catch(() => ({ rows: [] }))]).then(([b, v]) => {
-    const items = [...v.rows.map(x => `<a href="#/bill/${E(x.BILL_ID)}"><b>표결</b>${esc(x.BILL_NAME)} · ${esc(nz(x.PROC_RESULT_CD))}</a>`), ...b.rows.map(x => `<a href="#/bill/${E(x.BILL_ID)}"><b>발의</b>${esc(x.BILL_NAME)} · ${esc(nz(x.RST_PROPOSER) || nz(x.PROPOSER))}</a>`)].join('');
+  loadGz('schedule').catch(() => ({ items: [] })).then(S => {
+    const today = todayKST();
+    const up = (S.items || []).filter(x => x.date >= today && scheduleKind(x) !== '기타').sort((a, b) => (a.date + (a.time || '')).localeCompare(b.date + (b.time || ''))).slice(0, 15);
+    const items = up.map(x => { const label = scheduleKind(x) === '본회의' ? '본회의' : (x.cmit || '상임위'); return `<a href="#/meetings"><b>${esc(x.date.slice(5).replace('-', '/'))}${x.time ? ' ' + esc(x.time) : ''}</b>${esc(label)}</a>`; }).join('');
     if (items) { fill('tick', `<button type="button" class="tkp" aria-pressed="false" aria-label="흐르는 소식 멈추기">${ICON.pause}</button><div class="tk">${items}<span aria-hidden="true">${items.replace(/<a /g, '<a tabindex="-1" ')}</span></div>`); const b = document.querySelector('.tkp'); if (b) b.onclick = () => { const on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', String(on)); b.innerHTML = on ? ICON.play : ICON.pause; b.setAttribute('aria-label', on ? '흐르는 소식 다시 흐르게' : '흐르는 소식 멈추기'); document.getElementById('tick').classList.toggle('paused', on); }; }
   });
 
