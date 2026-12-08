@@ -1182,3 +1182,13 @@ section.card,.vl-card{position:relative}
 @media (max-width:719px){
   #vl-flow-sankey,#vl-flow-sankey>div{min-height:420px!important;height:420px!important}
 }
+
+/* 모바일 9차: 검색창 높이를 로고와 맞추고, 로고와 메뉴 사이 간격 절반 축소 */
+@media (max-width:719px){
+  .ghead .brand img{width:36px!important;height:36px!important}
+  .ghead .brand{min-height:36px!important}
+  .hsearch input,.hsearch input[type=search]{height:36px!important;min-height:36px!important}
+  .hsearch .clr{width:22px;height:22px}
+  .navbar{margin-top:-2px}
+  nav#tabs a{min-height:40px!important;padding-top:0!important;padding-bottom:0!important;display:inline-flex;align-items:center}
+}
