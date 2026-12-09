@@ -1014,8 +1014,8 @@ async function viewHome() {
     <p class="page-sub">${esc(d)} 기준, 22대 국회, 숫자와 줄을 누르면 자세히 볼 수 있습니다</p>
     <div class="kpis" id="kpis">${skel(1)}</div>
     <section class="card seat-wide" style="margin-top:14px"><h2 class="sec-h">의석 분포<a class="more" href="#/members/seat">의석 ›</a></h2><div id="seats">${skel(4)}</div></section>
-    <section class="card hpulse" id="home-pulse" style="margin-top:14px"><div class="hp-head"><div><h2 class="sec-h">국회 활동 펄스 <small>22대 국회 미처리 법안 누적</small></h2><p class="sub">발의 시 잔고에 더하고 처리 시 차감, 제22대 국회 출범 이후 누적</p></div><div class="hp-actions">${dlBtn('homepulse', 'CSV')}</div></div><div id="hpulse-chart"><div class="skel"></div></div><div id="hpulse-detail" class="hp-detail" aria-live="polite">날짜를 누르면 당일 발의·처리와 누적 미처리 법안 수를 확인할 수 있습니다.</div></section>
 <section class="card" style="margin-top:14px"><h2 class="sec-h">국회 일정 캘린더<small>본회의·상임위원회 일정 · 날짜를 누르면 팝업 차트</small></h2><div class="next-plen"><h3 class="np-h">다음 본회의</h3><div id="sched">${skel(3)}</div></div><div id="hcal">${skel(4)}</div></section>
+    <section class="card hpulse" id="home-pulse" style="margin-top:14px"><div class="hp-head"><div><h2 class="sec-h">국회 활동 펄스 <small>22대 국회 미처리 법안 누적</small></h2><p class="sub">발의 시 잔고에 더하고 처리 시 차감, 제22대 국회 출범 이후 누적</p></div><div class="hp-actions">${dlBtn('homepulse', 'CSV')}</div></div><div id="hpulse-chart"><div class="skel"></div></div><div id="hpulse-detail" class="hp-detail" aria-live="polite">날짜를 누르면 당일 발의·처리와 누적 미처리 법안 수를 확인할 수 있습니다.</div></section>
     <section class="pflow" aria-labelledby="pfh"><div class="pflow-h"><h2 class="sec-h" id="pfh">최신 정책 자료 <small>의정보고서·정책세미나가 흐릅니다</small></h2><a class="more" href="#/policy">전체 ›</a></div><div class="pflow-vp" id="pflow">${skel(2)}</div></section>
     ${rec.length ? `<div class="recent"><span>최근 본 것</span>${rec.map(r => `<a class="tag" href="${esc(r.h)}" style="text-decoration:none">${esc(r.n)}</a>`).join('')}</div>` : ''}
     <div class="grid2 lead2">
