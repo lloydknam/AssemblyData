@@ -1279,7 +1279,7 @@ section.card,.vl-card{position:relative}
 /* 모바일 21차: 44px 미만 탭 목표 보정, 메뉴 한 줄 맞춤 */
 @media (max-width:719px){
   nav#tabs{gap:0!important;justify-content:space-between!important;padding-left:8px!important;padding-right:8px!important;overflow:hidden!important}
-  nav#tabs a{font-size:12.5px!important;letter-spacing:-.03em;padding-left:0!important;padding-right:0!important;flex:none;min-width:0!important}
+  nav#tabs a{font-size:14px!important;letter-spacing:-.04em;padding-left:0!important;padding-right:0!important;flex:none;min-width:0!important}
   nav#tabs a .nav-lab,nav#tabs a sup{font-size:9px!important}
   nav#tabs a .nav-lab svg{width:10px!important;height:10px!important}
   .sec-h .more,.card h2 .more{min-height:44px!important;padding:0 6px!important}
@@ -1290,7 +1290,7 @@ section.card,.vl-card{position:relative}
 /* 모바일 22차: 360px 이하에서도 메뉴 한 줄 유지 */
 @media (max-width:374px){
   nav#tabs{padding-left:4px!important;padding-right:4px!important}
-  nav#tabs a{font-size:11.5px!important;letter-spacing:-.05em}
+  nav#tabs a{font-size:12.5px!important;letter-spacing:-.05em}
   nav#tabs a .nav-lab,nav#tabs a sup{display:none!important}
 }
 
