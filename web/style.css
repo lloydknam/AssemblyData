@@ -1275,3 +1275,12 @@ section.card,.vl-card{position:relative}
   .btn,select.f,input.f{border-radius:12px!important}
   .tkp{min-height:20px!important}
 }
+
+/* 모바일 21차: 44px 미만 탭 목표 보정, 메뉴 한 줄 맞춤 */
+@media (max-width:719px){
+  nav#tabs{gap:0!important;justify-content:space-between!important;padding-left:10px!important;padding-right:10px!important}
+  nav#tabs a{font-size:13.5px!important;letter-spacing:-.02em;padding-left:0!important;padding-right:0!important;flex:none}
+  .sec-h .more,.card h2 .more{min-height:44px!important;padding:0 6px!important}
+  .chips a{min-height:44px!important;display:inline-flex;align-items:center}
+  footer a{display:inline-flex;align-items:center;min-height:44px}
+}
