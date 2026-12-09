@@ -38,12 +38,14 @@ def main():
     except Exception as e:
         rep["robots_error"] = type(e).__name__
         rp = None
+    # 샘플: 저장소의 의안 목록(data/bills_lite.json.gz)에서 법안ID 한 건을 쓴다
+    import gzip
     try:
-        bill = open_api_first_bill()
+        bl = json.load(gzip.open("data/bills_lite.json.gz", "rt", encoding="utf-8"))
+        bill_id = next((r[6] for r in bl["rows"] if r and r[6]), None)
     except Exception as e:
         rep["sample_error"] = type(e).__name__
-        bill = {}
-    bill_id = bill.get("BILL_ID")
+        bill_id = None
     rep["sample_has_id"] = bool(bill_id)
     if not bill_id:
         os.makedirs("catalog", exist_ok=True)
