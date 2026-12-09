@@ -1290,7 +1290,7 @@ section.card,.vl-card{position:relative}
 /* 모바일 22차: 360px 이하에서도 메뉴 한 줄 유지 */
 @media (max-width:374px){
   nav#tabs{padding-left:4px!important;padding-right:4px!important}
-  nav#tabs a{font-size:11.5px!important;letter-spacing:-.04em}
+  nav#tabs a{font-size:11.5px!important;letter-spacing:-.05em}
   nav#tabs a .nav-lab,nav#tabs a sup{display:none!important}
 }
 
