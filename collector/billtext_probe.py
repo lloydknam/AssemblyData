@@ -40,7 +40,7 @@ def main():
     report = {"checked": time.strftime("%Y-%m-%d %H:%M", time.gmtime(time.time() + 9 * 3600)) + " KST", "apis": {}}
     # 목록에서 법안 하나를 얻는다
     try:
-        lst = call("ALLBILL", {"AGE": "22"})
+        lst = call("BILLRCP", {"AGE": "22"})
         rows = next((v[1]["row"] for v in lst.values() if isinstance(v, list) and len(v) > 1 and isinstance(v[1], dict) and "row" in v[1]), [])
         bill_id = rows[0].get("BILL_ID") if rows else None
         bill_no = rows[0].get("BILL_NO") if rows else None
@@ -56,6 +56,18 @@ def main():
             report["apis"][code] = shape(call(code, params))
         except Exception as e:
             report["apis"][code] = {"error": type(e).__name__}
+    # 제안설명서 파일 주소: 주소의 호스트와 응답 형식만 기록 (키 없음, 파일은 받지 않는다)
+    try:
+        dl = call("VCONFATTEXPLANLIST", {})
+        rows2 = next((v[1]["row"] for v in dl.values() if isinstance(v, list) and len(v) > 1 and isinstance(v[1], dict) and "row" in v[1]), [])
+        url = rows2[0].get("DOWN_URL", "") if rows2 else ""
+        host = urllib.parse.urlsplit(url).netloc
+        req = urllib.request.Request(url, method="HEAD", headers={"User-Agent": UA})
+        with urllib.request.urlopen(req, timeout=60) as r:
+            ctype = r.headers.get("Content-Type", "")
+        report["download_probe"] = {"host": host, "content_type": ctype.split(";")[0], "file_ext": (rows2[0].get("FILE_CN") or "").rsplit(".", 1)[-1][:6] if rows2 else ""}
+    except Exception as e:
+        report["download_probe"] = {"error": type(e).__name__}
     os.makedirs("catalog", exist_ok=True)
     with open("catalog/billtext_probe.json", "w", encoding="utf-8") as f:
         json.dump(report, f, ensure_ascii=False, indent=2)
