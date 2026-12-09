@@ -1311,3 +1311,12 @@ section.card,.vl-card{position:relative}
   .chips a,.btn{min-height:0!important;height:34px!important;padding:0 12px!important;position:relative}
   .chips a::before,.btn::before{content:"";position:absolute;inset:-5px -4px}
 }
+
+/* 모바일 26차: 전체 메뉴가 폰 폭에 맞게 한 줄로 보이도록 글자 크기를 화면 폭에 비례, 간격 최소 */
+@media (max-width:719px){
+  nav#tabs{gap:0!important;padding-left:6px!important;padding-right:6px!important;justify-content:space-between!important}
+  nav#tabs a{font-size:clamp(12px,3.7vw,15px)!important;letter-spacing:-.05em!important;padding-left:0!important;padding-right:0!important}
+}
+@media (max-width:374px){
+  nav#tabs a{letter-spacing:-.06em!important}
+}
