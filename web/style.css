@@ -1305,3 +1305,9 @@ section.card,.vl-card{position:relative}
   nav#tabs a:first-child::before{left:0}
   nav#tabs a:last-child::before{right:0}
 }
+
+/* 모바일 25차: 타원 버튼 시각 크기 축소, 터치 영역은 바깥 여백으로 유지 */
+@media (max-width:719px){
+  .chips a,.btn{min-height:0!important;height:34px!important;padding:0 12px!important;position:relative}
+  .chips a::before,.btn::before{content:"";position:absolute;inset:-5px -4px}
+}
