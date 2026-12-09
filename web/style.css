@@ -1320,3 +1320,15 @@ section.card,.vl-card{position:relative}
 @media (max-width:374px){
   nav#tabs a{letter-spacing:-.06em!important}
 }
+
+/* 모바일 27차: 상임위 선택을 작은 글자·좁은 줄 간격의 목록으로 (휴대폰 기본 팝업 대체) */
+.cs-m{display:none}
+@media (max-width:719px){
+  .cs-d{display:none!important}
+  .cs-m{display:block;margin-top:4px}
+  .cs-m summary{list-style:none;padding:6px 14px;border:1px solid var(--line2);border-radius:999px;font-size:14px;cursor:pointer;min-height:36px;display:flex;align-items:center}
+  .cs-m summary::-webkit-details-marker{display:none}
+  .cs-m ul{list-style:none;margin:4px 0 0;padding:4px 0;max-height:320px;overflow:auto;border:1px solid var(--line2);border-radius:12px;background:var(--card)}
+  .cs-m li button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);color:var(--ink);font:inherit;font-size:13px;line-height:1.15;padding:5px 12px;cursor:pointer}
+  .cs-m li button[aria-pressed="true"]{color:var(--accent);font-weight:700}
+}

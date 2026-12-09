@@ -1458,9 +1458,11 @@ async function viewBills(qp) {
   }).catch(() => fill('bfate', '<p class="sub">집계를 준비하고 있습니다.</p>'));
   document.getElementById('bf').onsubmit = e => { e.preventDefault(); location.hash = hrefOf({ q: document.getElementById('bq').value.trim(), page: '' }); };
   cmitStats().then(cs => {
-    fill('bc', `<label class="sub" for="csel">상임위원회 (소관위)</label><select class="f" id="csel">
-      <option value="">전체</option>${cs.filter(c => c.rsvt > 0).sort((a, b) => b.rcp - a.rcp).map(c => `<option value="${esc(c.name)}" ${cm === c.name ? 'selected' : ''}>${esc(c.short)} (${fmt(c.rcp)}건)</option>`).join('')}</select>`);
+    const copts = [{ v: '', t: '전체' }, ...cs.filter(c => c.rsvt > 0).sort((a, b) => b.rcp - a.rcp).map(c => ({ v: c.name, t: `${c.short} (${fmt(c.rcp)}건)` }))];
+    const ccur = copts.find(o => o.v === (cm || '')) || copts[0];
+    fill('bc', `<label class="sub" for="csel">상임위원회 (소관위)</label><select class="f cs-d" id="csel">${copts.map(o => `<option value="${esc(o.v)}" ${o.v === ccur.v ? 'selected' : ''}>${esc(o.t)}</option>`).join('')}</select><details class="cs-m" id="csm"><summary>${esc(ccur.t)}</summary><ul>${copts.map(o => `<li><button type="button" data-v="${esc(o.v)}" aria-pressed="${o.v === ccur.v}">${esc(o.t)}</button></li>`).join('')}</ul></details>`);
     document.getElementById('csel').onchange = e => { location.hash = hrefOf({ c: e.target.value, page: '' }); };
+    document.querySelectorAll('#csm button').forEach(b => b.onclick = () => { location.hash = hrefOf({ c: b.dataset.v, page: '' }); });
   }).catch(() => fill('bc', ''));
   // 소관부처: 법안명 → 법령명 → 법제처 소관부처 (data/bill_ministry.json.gz, 매일 갱신)
   const MP = loadGz('bill_ministry');
