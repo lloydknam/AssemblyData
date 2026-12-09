@@ -1,0 +1,27 @@
+{
+  "checked": "2026-12-09 23:10 KST",
+  "apis": {
+    "BILLINFODETAIL": {
+      "RESULT.CODE": 9,
+      "RESULT.MESSAGE": 31
+    },
+    "BILLINFOPPSR": {
+      "RESULT.CODE": 9,
+      "RESULT.MESSAGE": 31
+    },
+    "VCONFATTEXPLANLIST": {
+      "VCONFATTEXPLANLIST.head.RESULT.CODE": 8,
+      "VCONFATTEXPLANLIST.head.RESULT.MESSAGE": 11,
+      "VCONFATTEXPLANLIST.row.CONF_ID": 7,
+      "VCONFATTEXPLANLIST.row.ERACO": 4,
+      "VCONFATTEXPLANLIST.row.SESS": 5,
+      "VCONFATTEXPLANLIST.row.DGR": 4,
+      "VCONFATTEXPLANLIST.row.FILE_CN": 13,
+      "VCONFATTEXPLANLIST.row.DOWN_URL": 81
+    }
+  },
+  "sample": {
+    "has_id": false,
+    "has_no": false
+  }
+}
