@@ -20,6 +20,7 @@ def get(url, data=None):
 
 def open_api_first_bill():
     q = urllib.parse.urlencode({"KEY": os.environ["ASSEMBLY_KEY"], "Type": "json", "pIndex": 1, "pSize": 1, "AGE": "22"})
+    # 주의: 응답이 400이면 키 누락 여부를 로그에 남기지 않도록 예외 타입만 기록한다
     with urllib.request.urlopen(f"https://open.assembly.go.kr/portal/openapi/BILLRCP?{q}", timeout=60) as r:
         d = json.loads(r.read().decode("utf-8", "replace"))
     rows = next((v[1]["row"] for v in d.values() if isinstance(v, list) and len(v) > 1 and isinstance(v[1], dict) and "row" in v[1]), [])
@@ -37,7 +38,11 @@ def main():
     except Exception as e:
         rep["robots_error"] = type(e).__name__
         rp = None
-    bill = open_api_first_bill()
+    try:
+        bill = open_api_first_bill()
+    except Exception as e:
+        rep["sample_error"] = type(e).__name__
+        bill = {}
     bill_id = bill.get("BILL_ID")
     rep["sample_has_id"] = bool(bill_id)
     if not bill_id:
