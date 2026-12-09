@@ -1,7 +1,7 @@
 {
-  "checked": "2026-12-09 23:19 KST",
+  "checked": "2026-12-09 23:21 KST",
   "robots_status": 200,
   "robots_disallow_count": 21,
-  "sample_error": "HTTPError",
-  "sample_has_id": false
+  "sample_has_id": true,
+  "detail_allowed_by_robots": false
 }
