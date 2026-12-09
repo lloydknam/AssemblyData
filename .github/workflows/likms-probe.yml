@@ -1,0 +1,30 @@
+name: likms-probe
+# 법안 제안이유 본문을 API로 받을 수 있는지 점검 (수동 실행). 키는 Secrets에서만 읽는다.
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: likms-probe
+  cancel-in-progress: false
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 의안정보시스템 구조 점검
+        env:
+          ASSEMBLY_KEY: ${{ secrets.ASSEMBLY_KEY }}
+        run: python3 collector/likms_probe.py
+      - name: 커밋
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add catalog/likms_probe.json
+          git diff --cached --quiet && exit 0
+          git commit -m "catalog: 의안정보시스템 구조 점검 결과 $(date -u +%F)"
+          for i in 1 2 3; do git pull --rebase origin main && git push && break; sleep 5; done
