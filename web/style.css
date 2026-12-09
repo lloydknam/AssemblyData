@@ -1299,3 +1299,9 @@ section.card,.vl-card{position:relative}
   nav#tabs a{position:relative}
   nav#tabs a::before{content:"";position:absolute;top:0;bottom:0;left:-6px;right:-6px}
 }
+
+/* 모바일 24차: 메뉴 양끝 터치 영역이 줄 밖으로 나가지 않게 */
+@media (max-width:719px){
+  nav#tabs a:first-child::before{left:0}
+  nav#tabs a:last-child::before{right:0}
+}
