@@ -1426,6 +1426,7 @@ async function viewBills(qp) {
     <h2 class="page-h">법안 찾기</h2>
     <form id="bf"><input class="f" id="bq" placeholder="법안 이름 (예: 연금, 기후)" value="${esc(q)}" enterkeyhint="search"></form>
     <details class="bfold" id="bfold"${cm || mn ? ' open' : ''}><summary>상임위·소관부처로 좁히기${cm || mn ? ' <span class="tag g">적용 중</span>' : ''}</summary><div class="bfilt"><div id="bc">${skel(1)}</div><div id="bm">${skel(1)}</div></div></details>
+    <section class="card" style="padding-top:6px"><h2 class="sec-h" style="margin-top:10px"><span id="bn">불러오는 중…</span><small id="bns">${esc(st.label)}${mn ? ' · ' + esc(mn) : ''} · 최근 발의순 · 누르면 진행 단계·표결까지</small></h2><div id="blist">${skel(8)}</div><div class="pager" id="bpg"></div><div class="toolbar tb-end">${dlBtn('bills', '검색 결과 CSV (최대 500건)')}</div></section>
     <section class="card bill-totals" aria-label="22대 국회 법안 발의·처리·계류 현황">
       <div class="bill-total"><span>발의 총수</span><strong id="bt-total">—</strong><small>제22대 국회 접수 의안</small></div><div class="bill-op">−</div>
       <div class="bill-total done"><span>처리 총수</span><strong id="bt-done">—</strong><small>처리일 기재 의안</small></div><div class="bill-op">=</div>
@@ -1436,7 +1437,6 @@ async function viewBills(qp) {
     <section class="card"><h2 class="sec-h">처리기간 차트<small>발의부터 처리까지 걸린 날짜</small></h2><div id="bdurvl">${skel(3)}</div></section>
     <section class="card"><h2 class="sec-h">법안 흐름 차트<small>월별 발의·소관위원회·발의주체→위원회→처리결과</small></h2><div id="btrendvl">${skel(3)}</div></section>
     <section class="card"><h2 class="sec-h">정책 키워드 <small>법안명에 키워드가 든 건수</small></h2><div id="bkeyvl">${skel(3)}</div></section>
-    <section class="card" style="padding-top:6px"><h2 class="sec-h" style="margin-top:10px"><span id="bn">불러오는 중…</span><small id="bns">${esc(st.label)}${mn ? ' · ' + esc(mn) : ''} · 최근 발의순 · 누르면 진행 단계·표결까지</small></h2><div id="blist">${skel(8)}</div><div class="pager" id="bpg"></div><div class="toolbar tb-end">${dlBtn('bills', '검색 결과 CSV (최대 500건)')}</div></section>
     <section class="card"><h2 class="sec-h">22대 법안은 어떻게 되었나 <small>지금까지 들어온 의안 전체</small></h2><div id="bfate">${skel(3)}</div><h3 class="h3">누가 내서, 어느 위원회를 거쳐, 어떻게 끝났나</h3><p class="how">띠 굵기는 법안 수입니다. 띠나 막대에 손가락을 대면 숫자가 나옵니다.</p><div id="bsankey">${skel(4)}</div></section><section class="bill-extras" id="bill-extras"><h2 class="sec-h">관심 의제, 국회 분석보고서</h2><div id="bill-extras-body"><p class="sub">추가 분석 기능을 불러오는 중입니다…</p></div></section></div>`;
   { const f = document.getElementById('bfold'); if (f && matchMedia('(min-width: 720px)').matches) f.open = true; }
   billFlow(st.k, hrefOf);
