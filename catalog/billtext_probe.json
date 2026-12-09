@@ -1,13 +1,37 @@
 {
-  "checked": "2026-12-09 23:10 KST",
+  "checked": "2026-12-09 23:12 KST",
   "apis": {
     "BILLINFODETAIL": {
-      "RESULT.CODE": 9,
-      "RESULT.MESSAGE": 31
+      "BILLINFODETAIL.head.RESULT.CODE": 8,
+      "BILLINFODETAIL.head.RESULT.MESSAGE": 11,
+      "BILLINFODETAIL.row.BILL_ID": 34,
+      "BILLINFODETAIL.row.BILL_NO": 7,
+      "BILLINFODETAIL.row.BILL_NM": 15,
+      "BILLINFODETAIL.row.PPSR_KIND": 2,
+      "BILLINFODETAIL.row.PPSR": 11,
+      "BILLINFODETAIL.row.PPSL_DT": 10,
+      "BILLINFODETAIL.row.PPSL_SESS": 3,
+      "BILLINFODETAIL.row.JRCMIT_NM": 12,
+      "BILLINFODETAIL.row.JRCMIT_CMMT_DT": 10,
+      "BILLINFODETAIL.row.JRCMIT_PRSNT_DT": 10,
+      "BILLINFODETAIL.row.RGS_CONF_NM": 1
     },
     "BILLINFOPPSR": {
-      "RESULT.CODE": 9,
-      "RESULT.MESSAGE": 31
+      "BILLINFOPPSR.head.RESULT.CODE": 8,
+      "BILLINFOPPSR.head.RESULT.MESSAGE": 11,
+      "BILLINFOPPSR.row.ERACO": 4,
+      "BILLINFOPPSR.row.BILL_ID": 34,
+      "BILLINFOPPSR.row.BILL_NO": 7,
+      "BILLINFOPPSR.row.BILL_NM": 15,
+      "BILLINFOPPSR.row.PPSL_DT": 10,
+      "BILLINFOPPSR.row.PPSR_KIND": 2,
+      "BILLINFOPPSR.row.PPSR_CN": 11,
+      "BILLINFOPPSR.row.PPSR_POLY_NM": 6,
+      "BILLINFOPPSR.row.PPSR_NM": 3,
+      "BILLINFOPPSR.row.PPSR_CH_NM": 3,
+      "BILLINFOPPSR.row.REP_DIV": 4,
+      "BILLINFOPPSR.row.PPSR_ROLE": 3,
+      "BILLINFOPPSR.row.NASS_CD": 8
     },
     "VCONFATTEXPLANLIST": {
       "VCONFATTEXPLANLIST.head.RESULT.CODE": 8,
@@ -21,7 +45,10 @@
     }
   },
   "sample": {
-    "has_id": false,
-    "has_no": false
+    "has_id": true,
+    "has_no": true
+  },
+  "download_probe": {
+    "error": "URLError"
   }
 }
