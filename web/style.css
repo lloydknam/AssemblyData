@@ -121,12 +121,13 @@ a.step:hover{background:rgba(40,204,149,.06)}
 a.step.on b{color:var(--accent)}
 a.step.on::before{border-color:var(--accent);background:var(--accent)}
 a.pub{color:var(--sub);text-decoration:none;display:inline-flex;align-items:center}a.pub:hover{color:var(--accent)}
-.bfilt{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 4px}
+.bfilt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:8px 0 4px}
+.bfilt>div{min-width:0}
+.bfilt .cs-m summary{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
 .bfilt label{display:block;margin:0 0 4px}.bfilt label small{color:var(--sub);font-size:12px;margin-left:4px}
 .bfilt .f{margin:0}
 .mrow{display:flex;gap:6px;align-items:center}.mrow .f{flex:1;min-width:0}.mrow .btn{flex:none}
 .mnote{font-size:12px;margin:4px 0 0}.mnote:empty{display:none}.mnote a{color:var(--accent)}
-@media (max-width:560px){.bfilt{grid-template-columns:1fr}}
 .bflow-note{font-size:12px;margin:8px 0 0;line-height:1.5}
 .bhead{display:flex;gap:22px;align-items:flex-start;flex-wrap:wrap}
 .bhead-t{flex:1 1 260px;min-width:0}

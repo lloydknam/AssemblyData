@@ -1425,7 +1425,7 @@ async function viewBills(qp) {
   app.innerHTML = `<div class="fade-in">${crumb([{ l: '국회', n: '22대', h: '#/' }, { l: '법안', n: '찾기', h: q || cm || mn || st.k !== 'all' ? '#/bills' : '' }, ...(st.k !== 'all' ? [{ l: '단계', n: st.label }] : []), ...(cm ? [{ l: '위원회', n: shortCmit(cm) }] : []), ...(mn ? [{ l: '소관부처', n: mn }] : []), ...(q ? [{ l: '검색', n: q }] : [])])}
     <h2 class="page-h">법안 찾기</h2>
     <form id="bf"><input class="f" id="bq" placeholder="법안 이름 (예: 연금, 기후)" value="${esc(q)}" enterkeyhint="search"></form>
-    <details class="bfold" id="bfold"${cm || mn ? ' open' : ''}><summary>상임위·소관부처로 좁히기${cm || mn ? ' <span class="tag g">적용 중</span>' : ''}</summary><div class="bfilt"><div id="bc">${skel(1)}</div><div id="bm">${skel(1)}</div></div></details>
+    <div class="bfilt" id="bfilt"><div id="bc">${skel(1)}</div><div id="bm">${skel(1)}</div></div>
     <section class="card" style="padding-top:6px"><h2 class="sec-h" style="margin-top:10px"><span id="bn">불러오는 중…</span><small id="bns">${esc(st.label)}${mn ? ' · ' + esc(mn) : ''} · 최근 발의순 · 누르면 진행 단계·표결까지</small></h2><div id="blist">${skel(8)}</div><div class="pager" id="bpg"></div><div class="toolbar tb-end">${dlBtn('bills', '검색 결과 CSV (최대 500건)')}</div></section>
     <section class="card bill-totals" aria-label="22대 국회 법안 발의·처리·계류 현황">
       <div class="bill-total"><span>발의 총수</span><strong id="bt-total">—</strong><small>제22대 국회 접수 의안</small></div><div class="bill-op">−</div>
@@ -1438,7 +1438,6 @@ async function viewBills(qp) {
     <section class="card"><h2 class="sec-h">법안 흐름 차트<small>월별 발의·소관위원회·발의주체→위원회→처리결과</small></h2><div id="btrendvl">${skel(3)}</div></section>
     <section class="card"><h2 class="sec-h">정책 키워드 <small>법안명에 키워드가 든 건수</small></h2><div id="bkeyvl">${skel(3)}</div></section>
     <section class="card"><h2 class="sec-h">22대 법안은 어떻게 되었나 <small>지금까지 들어온 의안 전체</small></h2><div id="bfate">${skel(3)}</div><h3 class="h3">누가 내서, 어느 위원회를 거쳐, 어떻게 끝났나</h3><p class="how">띠 굵기는 법안 수입니다. 띠나 막대에 손가락을 대면 숫자가 나옵니다.</p><div id="bsankey">${skel(4)}</div></section><section class="bill-extras" id="bill-extras"><h2 class="sec-h">관심 의제, 국회 분석보고서</h2><div id="bill-extras-body"><p class="sub">추가 분석 기능을 불러오는 중입니다…</p></div></section></div>`;
-  { const f = document.getElementById('bfold'); if (f && matchMedia('(min-width: 720px)').matches) f.open = true; }
   billFlow(st.k, hrefOf);
   import('./visual-lab.js?v=20261208-ab3').then(async m => { await m.renderBillTrendBox(document.getElementById('btrendvl')); await m.renderDurationBox(document.getElementById('bdurvl')); await m.renderBillKeywordBox(document.getElementById('bkeyvl')); }).catch(() => {});
   import('./deep-insights.js?v=20261207-billx2').then(m => m.renderBillExtras(document.getElementById('bill-extras-body'))).catch(() => {});
@@ -1470,22 +1469,11 @@ async function viewBills(qp) {
     const cnt = {};
     D.rows.forEach(r => D.dicts.m[r[6]].split(',').map(s => s.trim()).filter(Boolean).forEach(s => cnt[s] = (cnt[s] || 0) + 1));
     const names = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]);
-    fill('bm', `<label class="sub" for="msel">소관부처 <small>${names.length}곳, 눌러서 목록 보기</small></label>
-      <div class="mrow"><input class="f" id="msel" list="mlist" placeholder="소관부처 찾기 (예: 기획재정부)" value="${esc(mn)}" autocomplete="off" enterkeyhint="search">${mn ? `<a class="btn" href="${hrefOf({ m: '', page: '' })}">해제</a>` : ''}</div>
-      <datalist id="mlist">${names.map(n => `<option value="${esc(n)}">${fmt(cnt[n])}건</option>`).join('')}</datalist>
-      <p class="sub mnote" id="mnote"></p>`);
-    const inp = document.getElementById('msel'), set = new Set(names);
-    const pickM = () => {
-      const v = inp.value.trim();
-      if (v === mn) return;
-      if (!v) { location.hash = hrefOf({ m: '', page: '' }); return; }
-      if (set.has(v)) { location.hash = hrefOf({ m: v, page: '' }); return; }
-      const near = names.filter(n => n.includes(v)).slice(0, 5);
-      fill('mnote', near.length ? `목록에서 골라 주세요: ${near.map(n => `<a href="${hrefOf({ m: n, page: '' })}">${esc(n)}</a>`).join(' · ')}` : '그런 소관부처가 없습니다. 목록에서 골라 주세요.');
-    };
-    inp.addEventListener('input', () => { if (set.has(inp.value.trim())) pickM(); });
-    inp.addEventListener('change', pickM);
-    inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); pickM(); } });
+    const mopts = [{ v: '', t: '전체' }, ...names.map(n => ({ v: n, t: `${n} (${fmt(cnt[n])}건)` }))];
+    const mcur = mopts.find(o => o.v === (mn || '')) || mopts[0];
+    fill('bm', `<label class="sub" for="msel">소관부처 <small>${names.length}곳</small></label><select class="f cs-d" id="msel">${mopts.map(o => `<option value="${esc(o.v)}" ${o.v === mcur.v ? 'selected' : ''}>${esc(o.t)}</option>`).join('')}</select><details class="cs-m" id="msm"><summary>${esc(mcur.t)}</summary><ul>${mopts.map(o => `<li><button type="button" data-v="${esc(o.v)}" aria-pressed="${o.v === mcur.v}">${esc(o.t)}</button></li>`).join('')}</ul></details>`);
+    document.getElementById('msel').onchange = e => { location.hash = hrefOf({ m: e.target.value, page: '' }); };
+    document.querySelectorAll('#msm button').forEach(b => b.onclick = () => { location.hash = hrefOf({ m: b.dataset.v, page: '' }); });
   }).catch(() => fill('bm', `<label class="sub">소관부처</label><p class="sub" style="margin:4px 0 0">소관부처 자료를 준비하고 있습니다. 매일 아침 갱신됩니다.</p>`));
   try {
     let total, rows;
