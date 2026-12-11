@@ -1333,3 +1333,6 @@ section.card,.vl-card{position:relative}
   .cs-m li button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);color:var(--ink);font:inherit;font-size:13px;line-height:1.15;padding:5px 12px;cursor:pointer}
   .cs-m li button[aria-pressed="true"]{color:var(--accent);font-weight:700}
 }
+
+/* 법안 제안이유 원문: 문단·줄바꿈 보존 */
+.bill-reason-text{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.85;color:var(--ink);font-size:15px}
