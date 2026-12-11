@@ -60,19 +60,19 @@ export default {
       const page = await fetch(pageUrl.toString(), { headers: { "User-Agent": "Mozilla/5.0", "Accept-Language": "ko-KR,ko;q=0.9" } });
       if (!page.ok) return json({ error: "bill_page_unavailable", status: page.status }, 502, cors);
       const html = await page.text();
-      const anchors = [...html.matchAll(/<a\\b[^>]*>[\\s\\S]*?<\\/a>/gi)].map(m => m[0]);
+      const anchors = [...html.matchAll(/<a\b[^>]*>[\s\S]*?<\/a>/gi)].map(m => m[0]);
       const decode = s => s.replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;|&#x27;/g, "'");
       let fileUrl = null;
       let filename = "bill-original.pdf";
       for (const a of anchors) {
-        const title = decode((a.match(/title\\s*=\\s*["']([^"']*)["']/i) || [])[1] || "");
+        const title = decode((a.match(/title\s*=\s*["']([^"']*)["']/i) || [])[1] || "");
         const text = decode(a.replace(/<[^>]+>/g, " "));
-        const href = decode((a.match(/href\\s*=\\s*["']([^"']*)["']/i) || [])[1] || "");
+        const href = decode((a.match(/href\s*=\s*["']([^"']*)["']/i) || [])[1] || "");
         if (!/pdf/i.test(title + " " + text)) continue;
-        const path = href.match(/(?:goDownload|location\\.href)\\s*\\(?(?:\\s*['"])([^'"]+)/i)?.[1] || href;
+        const path = href.match(/(?:goDownload|location\.href)\s*\(?\s*['"]([^'"]+)/i)?.[1] || href;
         if (!path || path === "#" || path.startsWith("javascript:;")) continue;
         fileUrl = new URL(path, "https://likms.assembly.go.kr").toString();
-        filename = (title || text || filename).replace(/[\\r\\n"]/g, " ").trim();
+        filename = (title || text || filename).replace(/[\r\n"]/g, " ").trim();
         break;
       }
       if (!fileUrl) return json({ error: "pdf_not_attached" }, 404, cors);
@@ -83,7 +83,7 @@ export default {
       return new Response(pdf.body, { status: 200, headers: {
         ...cors,
         "Content-Type": "application/pdf",
-        "Content-Disposition": `${disposition}; filename="bill-original.pdf"; filename*=UTF-8''${encodeURIComponent(safeName)}`,
+        "Content-Disposition": disposition + '; filename="bill-original.pdf"; filename*=UTF-8\\'\\'' + encodeURIComponent(safeName),
         "Cache-Control": "private, max-age=300",
         "X-Content-Type-Options": "nosniff"
       }});
