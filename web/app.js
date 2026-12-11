@@ -311,6 +311,22 @@ function lineChart(id, labels, series, opt = {}) {
   svg.addEventListener('pointerdown', move);
   svg.addEventListener('pointerleave', () => { tip.style.opacity = 0; cross.style.opacity = 0; dots.forEach(d => { d.style.opacity = 0; }); });
   if (opt.onPick) svg.addEventListener('click', ev => { const r = svg.getBoundingClientRect(); const i = Math.round(((ev.clientX - r.left) / r.width * Wd - L) / ((Wd - L - R) / Math.max(1, labels.length - 1))); opt.onPick(labels[Math.max(0, Math.min(labels.length - 1, i))]); });
+  // 화면 폭·회전이 바뀌면 차트의 viewBox와 눈금 밀도를 다시 계산한다.
+  el.__lineChartSpec = { labels, series, opt };
+  if ('ResizeObserver' in window && !el.__lineChartRO) {
+    el.__lineChartWidth = Wd;
+    el.__lineChartRO = new ResizeObserver(entries => {
+      if (!el.isConnected) return;
+      const width = Math.max(300, Math.min(900, Math.round(entries[0].contentRect.width || 640)));
+      if (Math.abs(width - (el.__lineChartWidth || 0)) < 28) return;
+      el.__lineChartWidth = width;
+      const spec = el.__lineChartSpec;
+      if (spec) requestAnimationFrame(() => lineChart(id, spec.labels, spec.series, spec.opt));
+    });
+    el.__lineChartRO.observe(el);
+  } else if (el.__lineChartRO) {
+    el.__lineChartWidth = Wd;
+  }
 }
 // 점 그래프: 표결 하나가 점 하나. 누르면 법안으로
 function scatter(id, pts, opt = {}) {
@@ -1586,8 +1602,32 @@ async function viewBill(id) {
         ? '<div class="bill-receipt-grid">' + meta.map(x => '<div><small>' + esc(x[0]) + '</small><b>' + esc(x[1]) + '</b></div>').join('') + '</div>'
         : '';
       if (info.proposalReason) {
-        root.innerHTML = '<div class="bill-reason-text"></div>';
-        root.querySelector('.bill-reason-text').textContent = info.proposalReason;
+        const reason = String(info.proposalReason);
+        const longReason = reason.length > 720;
+        root.innerHTML = '<div class="bill-reason-text' + (longReason ? ' is-collapsed' : '') + '"></div>' +
+          '<div class="bill-reason-actions"><button class="btn" id="bill-reason-toggle" type="button" aria-expanded="' + (!longReason) + '"' + (longReason ? '' : ' hidden') + '>전체 내용 펼치기</button>' +
+          '<button class="btn" id="bill-reason-copy" type="button">내용 복사</button></div>';
+        root.querySelector('.bill-reason-text').textContent = reason;
+        const toggle = document.getElementById('bill-reason-toggle');
+        if (toggle) toggle.addEventListener('click', () => {
+          const body = root.querySelector('.bill-reason-text');
+          const expanded = toggle.getAttribute('aria-expanded') === 'true';
+          body.classList.toggle('is-collapsed', expanded);
+          toggle.setAttribute('aria-expanded', String(!expanded));
+          toggle.textContent = expanded ? '전체 내용 펼치기' : '접기';
+        });
+        document.getElementById('bill-reason-copy')?.addEventListener('click', async e => {
+          const button = e.currentTarget;
+          try {
+            if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(reason);
+            else {
+              const area = document.createElement('textarea'); area.value = reason;
+              area.style.position = 'fixed'; area.style.opacity = '0'; document.body.appendChild(area);
+              area.select(); document.execCommand('copy'); area.remove();
+            }
+            button.textContent = '복사 완료'; setTimeout(() => { if (button.isConnected) button.textContent = '내용 복사'; }, 1600);
+          } catch { button.textContent = '복사 실패'; }
+        });
       } else {
         root.innerHTML = '<p class="sub">국회 원문에서 제안이유 및 주요내용을 확인하지 못했습니다. 원문 링크에서 확인해 주세요.</p>';
       }
