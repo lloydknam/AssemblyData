@@ -1336,3 +1336,9 @@ section.card,.vl-card{position:relative}
 
 /* 법안 제안이유 원문: 문단·줄바꿈 보존 */
 .bill-reason-text{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.85;color:var(--ink);font-size:15px}
+
+
+/* 법안 상세: 원문 링크와 PDF */
+.bill-source-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.bill-pdf-viewer{margin-top:14px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+.bill-pdf-viewer iframe{display:block;width:100%;height:min(78vh,900px);min-height:520px;border:0;background:#fff}
