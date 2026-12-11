@@ -1571,7 +1571,7 @@ async function viewBill(id) {
   api('BPMBILLSUMMARY', { BILL_NO: d.BILL_NO }, 1).then(({ rows }) => {
     const root = document.getElementById('bsummary');
     if (!root) return;
-    const row = rows[0] || {};
+    const row = rows.find(x => nz(x.BILL_ID) === nz(d.BILL_ID)) || rows.find(x => !nz(x.BILL_ID) || nz(x.BILL_ID) === nz(id)) || {};
     const candidates = Object.entries(row)
       .filter(([k, v]) => /PPSR|REASON|SUMMARY|BILL_CN|CN|CONTENT|WHY/i.test(k) && nz(v))
       .filter(([k, v]) => !/BILL_NO|BILL_NM|BILL_NAME|CODE|URL|DATE|DT|KND|TYPE/i.test(k) && String(v).length > 15)
