@@ -1342,3 +1342,17 @@ section.card,.vl-card{position:relative}
 .bill-source-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
 .bill-pdf-viewer{margin-top:14px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
 .bill-pdf-viewer iframe{display:block;width:100%;height:min(78vh,900px);min-height:520px;border:0;background:#fff}
+
+
+/* 국회 원문 상세 데이터 */
+.bill-receipt{margin:12px 0 16px}
+.bill-receipt-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.bill-receipt-grid>div{display:flex;flex-direction:column;gap:5px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--panel,rgba(127,127,127,.05))}
+.bill-receipt-grid small{font-size:11px;color:var(--muted);font-weight:700}
+.bill-receipt-grid b{font-size:14px;font-weight:650;line-height:1.5}
+.bill-attachment-list{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
+.bill-attachment-list .btn{display:inline-flex;align-items:center;gap:6px}
+.bill-pdf-viewer{margin-top:14px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+.bill-pdf-viewer iframe{display:block;width:100%;height:min(78vh,900px);min-height:520px;border:0;background:#fff}
+.bill-reason-text{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.85;color:var(--ink);font-size:15px}
+@media(max-width:600px){.bill-pdf-viewer iframe{min-height:420px;height:70vh}.bill-receipt-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
