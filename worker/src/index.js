@@ -83,7 +83,7 @@ export default {
       return new Response(pdf.body, { status: 200, headers: {
         ...cors,
         "Content-Type": "application/pdf",
-        "Content-Disposition": disposition + '; filename="bill-original.pdf"; filename*=UTF-8\\'\\'' + encodeURIComponent(safeName),
+        "Content-Disposition": disposition + "; filename=bill-original.pdf; filename*=UTF-8''" + encodeURIComponent(safeName),
         "Cache-Control": "private, max-age=300",
         "X-Content-Type-Options": "nosniff"
       }});
