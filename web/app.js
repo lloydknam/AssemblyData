@@ -1559,13 +1559,34 @@ async function viewBill(id) {
       ${d.RGS_CONF_NM ? `<p class="sub">본회의: ${esc(d.RGS_CONF_NM)}</p>` : ''}${d.PROM_LAW_NM ? `<p class="sub">공포 법률: ${esc(d.PROM_LAW_NM)}</p>` : ''}
       <p><a class="btn" href="https://likms.assembly.go.kr/bill/billDetail.do?billId=${E(id)}" target="_blank" rel="noopener">의안정보시스템 원문 ›</a></p></section>
     <section class="card"><h2>제안이유 및 주요내용</h2>
-      <p class="sub">열린국회정보 법안 상세 정보에는 제안이유 본문이 없어 여기 싣지 못했습니다. 본문은 의안정보시스템 원문에서 볼 수 있습니다.</p>
-      <p><a class="btn" href="https://likms.assembly.go.kr/bill/billDetail.do?billId=${E(id)}" target="_blank" rel="noopener">제안이유 원문 보기 ›</a></p></section>
+      <div id="bsummary">${skel(3)}</div>
+      <p><a class="btn" href="https://likms.assembly.go.kr/bill/billDetail.do?billId=${E(id)}" target="_blank" rel="noopener">국회 원문 보기 ↗</a></p></section>
     <section class="card" id="bvote"><h2>본회의 표결</h2>${skel(4)}</section>
     <div class="grid2"><section class="card"><h2>제안자</h2><div id="bppsr">${skel(3)}</div></section>
       <section class="card"><h2>위원회 심사 이력</h2><div id="bjudge">${skel(3)}</div></section></div>
     <section class="card"><h2>관련 회의록</h2><div id="bconf">${skel(3)}</div></section>
     <p class="notice">출처: 열린국회정보 의안 상세정보·제안자정보·위원회 심사 회의정보·의안별 회의록·국회의원 본회의 표결정보</p>`);
+
+  // 국회 공식 BPMBILLSUMMARY API에서 제안이유·주요내용을 직접 불러온다.
+  api('BPMBILLSUMMARY', { BILL_NO: d.BILL_NO }, 1).then(({ rows }) => {
+    const root = document.getElementById('bsummary');
+    if (!root) return;
+    const row = rows[0] || {};
+    const candidates = Object.entries(row)
+      .filter(([k, v]) => /PPSR|REASON|SUMMARY|BILL_CN|CN|CONTENT|WHY/i.test(k) && nz(v))
+      .filter(([k, v]) => !/BILL_NO|BILL_NM|BILL_NAME|CODE|URL|DATE|DT|KND|TYPE/i.test(k) && String(v).length > 15)
+      .sort((a, b) => String(b[1]).length - String(a[1]).length);
+    const body = candidates[0]?.[1] || '';
+    if (!body) {
+      root.innerHTML = '<p class="sub">공식 API에서 제안이유 본문을 제공하지 않는 안건입니다. 국회 원문에서 확인해 주세요.</p>';
+      return;
+    }
+    root.innerHTML = '<div class="bill-reason-text"></div>';
+    root.querySelector('.bill-reason-text').textContent = String(body).replace(/\\r\\n?/g, '\\n').trim();
+  }).catch(() => {
+    const root = document.getElementById('bsummary');
+    if (root) root.innerHTML = '<p class="sub">제안이유를 불러오지 못했습니다. 잠시 후 다시 시도하거나 국회 원문을 확인해 주세요.</p>';
+  });
 
   apiAll('nojepdqqaweusdfbi', { AGE: 22, BILL_ID: id }).then(({ rows }) => {
     if (!rows.length) { fill('bvote', '<h2>본회의 표결</h2><p class="sub">아직 본회의 표결 기록이 없습니다.</p>'); return; }
