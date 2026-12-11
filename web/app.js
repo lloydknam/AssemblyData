@@ -1561,9 +1561,6 @@ async function viewBill(id) {
     <section class="card"><h2>제안이유 및 주요내용</h2>
       <div id="bsummary">${skel(3)}</div>
       <div id="billreceipt" class="bill-receipt"></div>
-      <div class="bill-source-actions">
-        <a class="btn" href="https://likms.assembly.go.kr/bill/billDetail.do?billId=${E(id)}" target="_blank" rel="noopener">제안이유 원문 보기 ↗</a>
-      </div>
       <div id="billattachments"><p class="sub">국회 원문 첨부파일을 확인하고 있습니다…</p></div>
       <div id="billpdf" class="bill-pdf-viewer" hidden><iframe id="billpdf-frame" title="법률안 원문 PDF" loading="lazy"></iframe></div>
     </section>
