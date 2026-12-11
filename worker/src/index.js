@@ -89,7 +89,7 @@ export default {
       const reason = reasonMatch ? strip(reasonMatch[1]).replace(/\n{3,}/g, "\n\n") : "";
       const getCell = (cls) => {
         const row = pageHtml.match(/<tr\b[^>]*id=["']insc-rcp-row["'][^>]*>([\s\S]*?)<\/tr>/i)?.[1] || pageHtml;
-        const cell = row.match(new RegExp('<td\\b[^>]*class=["\\\'][^"\\\']*' + cls + '[^"\\\']*["\\\'][^>]*>([\\s\\S]*?)<\\/td>', "i"))?.[1] || "";
+        const cell = row.match(new RegExp("<td\\b[^>]*class=[\"'][^\"']*" + cls + "[^\"']*[\"'][^>]*>([\\s\\S]*?)<\\/td>", "i"))?.[1] || "";
         return strip(cell.replace(/<span\b[^>]*>/gi, "").replace(/<\/span>/gi, ""));
       };
       const title = strip((pageHtml.match(/<h3\b[^>]*class=["'][^"']*detailh3[^"']*["'][^>]*>([\s\S]*?)<\/h3>/i) || [])[1] || "");
