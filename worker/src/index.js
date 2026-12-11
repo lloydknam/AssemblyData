@@ -49,6 +49,46 @@ export default {
     if (request.method !== "GET") return json({ error: "method" }, 405, cors);
     if (url.pathname === "/health") return json({ ok: true }, 200, cors);
 
+    // 국회 의안정보시스템 첨부 PDF를 찾아 프록시한다. billId는 PRC_ 식별자만 허용.
+    if (url.pathname === "/bill-pdf") {
+      const billId = (url.searchParams.get("billId") || "").trim();
+      if (!/^PRC_[A-Za-z0-9]+$/.test(billId)) return json({ error: "invalid_bill_id" }, 400, cors);
+      if (rateLimited(env, request.headers.get("CF-Connecting-IP") || "anon")) return json({ error: "rate_limited" }, 429, cors);
+      const pageUrl = new URL("https://likms.assembly.go.kr/bill/bi/billDetailPage.do");
+      pageUrl.searchParams.set("billId", billId);
+      pageUrl.searchParams.set("currMenuNo", "2600044");
+      const page = await fetch(pageUrl.toString(), { headers: { "User-Agent": "Mozilla/5.0", "Accept-Language": "ko-KR,ko;q=0.9" } });
+      if (!page.ok) return json({ error: "bill_page_unavailable", status: page.status }, 502, cors);
+      const html = await page.text();
+      const anchors = [...html.matchAll(/<a\\b[^>]*>[\\s\\S]*?<\\/a>/gi)].map(m => m[0]);
+      const decode = s => s.replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;|&#x27;/g, "'");
+      let fileUrl = null;
+      let filename = "bill-original.pdf";
+      for (const a of anchors) {
+        const title = decode((a.match(/title\\s*=\\s*["']([^"']*)["']/i) || [])[1] || "");
+        const text = decode(a.replace(/<[^>]+>/g, " "));
+        const href = decode((a.match(/href\\s*=\\s*["']([^"']*)["']/i) || [])[1] || "");
+        if (!/pdf/i.test(title + " " + text)) continue;
+        const path = href.match(/(?:goDownload|location\\.href)\\s*\\(?(?:\\s*['"])([^'"]+)/i)?.[1] || href;
+        if (!path || path === "#" || path.startsWith("javascript:;")) continue;
+        fileUrl = new URL(path, "https://likms.assembly.go.kr").toString();
+        filename = (title || text || filename).replace(/[\\r\\n"]/g, " ").trim();
+        break;
+      }
+      if (!fileUrl) return json({ error: "pdf_not_attached" }, 404, cors);
+      const pdf = await fetch(fileUrl, { headers: { "User-Agent": "Mozilla/5.0", "Referer": pageUrl.toString() } });
+      if (!pdf.ok) return json({ error: "pdf_download_failed", status: pdf.status }, 502, cors);
+      const disposition = url.searchParams.get("download") === "1" ? "attachment" : "inline";
+      const safeName = (filename.toLowerCase().endsWith(".pdf") ? filename : filename + ".pdf").replace(/[^가-힣A-Za-z0-9._() -]/g, "_");
+      return new Response(pdf.body, { status: 200, headers: {
+        ...cors,
+        "Content-Type": "application/pdf",
+        "Content-Disposition": `${disposition}; filename="bill-original.pdf"; filename*=UTF-8''${encodeURIComponent(safeName)}`,
+        "Cache-Control": "private, max-age=300",
+        "X-Content-Type-Options": "nosniff"
+      }});
+    }
+
     // 법제처 법령 검색 (소관부처 매핑용). 키(LAW_OC)는 secret에만 둔다.
     if (url.pathname === "/law") {
       if (rateLimited(env, request.headers.get("CF-Connecting-IP") || "anon")) {
