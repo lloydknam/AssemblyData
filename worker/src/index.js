@@ -69,7 +69,7 @@ export default {
         const text = decode(a.replace(/<[^>]+>/g, " "));
         const href = decode((a.match(/href\s*=\s*["']([^"']*)["']/i) || [])[1] || "");
         if (!/pdf/i.test(title + " " + text)) continue;
-        const path = href.match(/(?:goDownload|location\.href)\s*\(?\s*['"]([^'"]+)/i)?.[1] || href;
+        const path = href.match(/['"]([^'"]+)['"]/)?.[1] || href;
         if (!path || path === "#" || path.startsWith("javascript:;")) continue;
         fileUrl = new URL(path, "https://likms.assembly.go.kr").toString();
         filename = (title || text || filename).replace(/[\r\n"]/g, " ").trim();
