@@ -1560,11 +1560,11 @@ async function viewBill(id) {
       <p><a class="btn" href="https://likms.assembly.go.kr/bill/billDetail.do?billId=${E(id)}" target="_blank" rel="noopener">의안정보시스템 원문 ›</a></p></section>
     <section class="card"><h2>제안이유 및 주요내용</h2>
       <div id="bsummary">${skel(3)}</div>
+      <div id="billreceipt" class="bill-receipt"></div>
       <div class="bill-source-actions">
         <a class="btn" href="https://likms.assembly.go.kr/bill/billDetail.do?billId=${E(id)}" target="_blank" rel="noopener">제안이유 원문 보기 ↗</a>
-        <a class="btn" href="${W}/bill-pdf?billId=${E(d.BILL_ID)}&download=1" target="_blank" rel="noopener">PDF 다운로드 ↓</a>
-        <button class="btn" type="button" onclick="const p=document.getElementById('billpdf');p.hidden=false;const f=document.getElementById('billpdf-frame');if(!f.src)f.src='${W}/bill-pdf?billId=${E(d.BILL_ID)}';">PDF 미리보기</button>
       </div>
+      <div id="billattachments"><p class="sub">국회 원문 첨부파일을 확인하고 있습니다…</p></div>
       <div id="billpdf" class="bill-pdf-viewer" hidden><iframe id="billpdf-frame" title="법률안 원문 PDF" loading="lazy"></iframe></div>
     </section>
     <section class="card" id="bvote"><h2>본회의 표결</h2>${skel(4)}</section>
@@ -1573,26 +1573,51 @@ async function viewBill(id) {
     <section class="card"><h2>관련 회의록</h2><div id="bconf">${skel(3)}</div></section>
     <p class="notice">출처: 열린국회정보 의안 상세정보·제안자정보·위원회 심사 회의정보·의안별 회의록·국회의원 본회의 표결정보</p>`);
 
-  // 국회 공식 BPMBILLSUMMARY API에서 제안이유·주요내용을 직접 불러온다.
-  api('BPMBILLSUMMARY', { BILL_NO: d.BILL_NO }, 1).then(({ rows }) => {
-    const root = document.getElementById('bsummary');
-    if (!root) return;
-    const row = rows.find(x => nz(x.BILL_ID) === nz(d.BILL_ID)) || rows.find(x => !nz(x.BILL_ID) || nz(x.BILL_ID) === nz(id)) || {};
-    const candidates = Object.entries(row)
-      .filter(([k, v]) => /PPSR|REASON|SUMMARY|BILL_CN|CN|CONTENT|WHY/i.test(k) && nz(v))
-      .filter(([k, v]) => !/BILL_NO|BILL_NM|BILL_NAME|CODE|URL|DATE|DT|KND|TYPE/i.test(k) && String(v).length > 15)
-      .sort((a, b) => String(b[1]).length - String(a[1]).length);
-    const body = candidates[0]?.[1] || '';
-    if (!body) {
-      root.innerHTML = '<p class="sub">공식 API에서 제안이유 본문을 제공하지 않는 안건입니다. 국회 원문에서 확인해 주세요.</p>';
-      return;
-    }
-    root.innerHTML = '<div class="bill-reason-text"></div>';
-    root.querySelector('.bill-reason-text').textContent = String(body).replace(/\\r\\n?/g, '\\n').trim();
-  }).catch(() => {
-    const root = document.getElementById('bsummary');
-    if (root) root.innerHTML = '<p class="sub">제안이유를 불러오지 못했습니다. 잠시 후 다시 시도하거나 국회 원문을 확인해 주세요.</p>';
-  });
+  // 국회 의안정보시스템 원문 상세에서 접수정보·제안이유·첨부파일을 함께 수집한다.
+  fetch(`${W}/bill-detail?billId=${encodeURIComponent(d.BILL_ID)}`)
+    .then(r => { if (!r.ok) throw new Error('bill detail unavailable'); return r.json(); })
+    .then(info => {
+      const root = document.getElementById('bsummary');
+      const receipt = document.getElementById('billreceipt');
+      const files = document.getElementById('billattachments');
+      if (!root || !receipt || !files) return;
+      const meta = [
+        ['의안번호', info.billNo], ['제안일자', info.proposalDate],
+        ['제안자', info.proposer], ['제안회기', info.session]
+      ].filter(x => x[1]);
+      receipt.innerHTML = meta.length
+        ? '<div class="bill-receipt-grid">' + meta.map(x => '<div><small>' + esc(x[0]) + '</small><b>' + esc(x[1]) + '</b></div>').join('') + '</div>'
+        : '';
+      if (info.proposalReason) {
+        root.innerHTML = '<div class="bill-reason-text"></div>';
+        root.querySelector('.bill-reason-text').textContent = info.proposalReason;
+      } else {
+        root.innerHTML = '<p class="sub">국회 원문에서 제안이유 및 주요내용을 확인하지 못했습니다. 원문 링크에서 확인해 주세요.</p>';
+      }
+      const attachments = Array.isArray(info.attachments) ? info.attachments : [];
+      if (!attachments.length) {
+        files.innerHTML = '<p class="sub">이 의안에는 현재 확인 가능한 첨부파일이 없습니다.</p>';
+        return;
+      }
+      const pdf = attachments.find(x => x.type === 'pdf');
+      files.innerHTML = '<h3 class="sub">의안 원문 및 첨부파일</h3><div class="bill-attachment-list">' +
+        attachments.map(x => '<a class="btn" href="' + esc(x.url) + '" target="_blank" rel="noopener" download>' + esc(x.filename) + ' ↓</a>').join('') +
+        (pdf ? '<button class="btn" id="billpdf-open" type="button">PDF 미리보기</button>' : '') + '</div>';
+      const openPdf = document.getElementById('billpdf-open');
+      if (openPdf && pdf) openPdf.addEventListener('click', () => {
+        const panel = document.getElementById('billpdf');
+        const frame = document.getElementById('billpdf-frame');
+        panel.hidden = false;
+        if (!frame.src) frame.src = pdf.url + (pdf.url.includes('?') ? '&' : '?') + 'download=0';
+        panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      });
+    })
+    .catch(() => {
+      const root = document.getElementById('bsummary');
+      const files = document.getElementById('billattachments');
+      if (root) root.innerHTML = '<p class="sub">국회 원문 상세정보를 불러오지 못했습니다. 잠시 후 다시 시도하거나 원문 사이트를 확인해 주세요.</p>';
+      if (files) files.innerHTML = '';
+    });
 
   apiAll('nojepdqqaweusdfbi', { AGE: 22, BILL_ID: id }).then(({ rows }) => {
     if (!rows.length) { fill('bvote', '<h2>본회의 표결</h2><p class="sub">아직 본회의 표결 기록이 없습니다.</p>'); return; }
