@@ -1560,7 +1560,13 @@ async function viewBill(id) {
       <p><a class="btn" href="https://likms.assembly.go.kr/bill/billDetail.do?billId=${E(id)}" target="_blank" rel="noopener">의안정보시스템 원문 ›</a></p></section>
     <section class="card"><h2>제안이유 및 주요내용</h2>
       <div id="bsummary">${skel(3)}</div>
-      <p><a class="btn" href="https://likms.assembly.go.kr/bill/billDetail.do?billId=${E(id)}" target="_blank" rel="noopener">국회 원문 보기 ↗</a></p></section>
+      <div class="bill-source-actions">
+        <a class="btn" href="https://likms.assembly.go.kr/bill/billDetail.do?billId=${E(id)}" target="_blank" rel="noopener">제안이유 원문 보기 ↗</a>
+        <a class="btn" href="${W}/bill-pdf?billId=${E(d.BILL_ID)}&download=1" target="_blank" rel="noopener">PDF 다운로드 ↓</a>
+        <button class="btn" type="button" onclick="const p=document.getElementById('billpdf');p.hidden=false;const f=document.getElementById('billpdf-frame');if(!f.src)f.src='${W}/bill-pdf?billId=${E(d.BILL_ID)}';">PDF 미리보기</button>
+      </div>
+      <div id="billpdf" class="bill-pdf-viewer" hidden><iframe id="billpdf-frame" title="법률안 원문 PDF" loading="lazy"></iframe></div>
+    </section>
     <section class="card" id="bvote"><h2>본회의 표결</h2>${skel(4)}</section>
     <div class="grid2"><section class="card"><h2>제안자</h2><div id="bppsr">${skel(3)}</div></section>
       <section class="card"><h2>위원회 심사 이력</h2><div id="bjudge">${skel(3)}</div></section></div>
